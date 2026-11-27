@@ -4,17 +4,17 @@ import {Pieza, PiezaProps} from './Pieza';
 import {FPS, Video, duracionVideo} from './video/Video';
 import {Calendario, MEDIDAS, VideoGuardado, idVideo, piezaDeVideo, piezasDelMes, propsDeVideo} from './lib/calendario';
 import {Clinica} from './lib/clinica';
-import clinicaJson from '../datos/clinica/clinica.json';
+import clinicaJson from '@datos/clinica/clinica.json';
 
 const clinica = clinicaJson as Clinica;
 
 // Todos los meses de datos/meses aparecen solos en el estudio
-const ctx = require.context('../datos/meses', true, /calendario\.json$/);
+const ctx = require.context('@datos/meses', true, /calendario\.json$/);
 const meses = [...new Map(ctx.keys().map((k) => [ctx(k).mes, ctx(k) as Calendario])).values()].sort((a, b) =>
   a.mes.localeCompare(b.mes),
 );
 // Los videos creados en el panel (datos/meses/AAAA-MM/salida/videos/videos.json)
-const ctxVideos = require.context('../datos/meses', true, /videos\.json$/);
+const ctxVideos = require.context('@datos/meses', true, /videos\.json$/);
 const videosDe = (mes: string): VideoGuardado[] => {
   const k = ctxVideos.keys().find((x) => x.endsWith(`${mes}/salida/videos/videos.json`));
   return k ? Object.values(ctxVideos(k)) : [];

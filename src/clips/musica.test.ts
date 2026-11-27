@@ -1,4 +1,5 @@
 // Prueba de asegurarMusica (panel/musica.ts). Se corre con: npx tsx src/clips/musica.test.ts
+import {datosDe, empresaActiva} from '../../panel/empresa';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +23,7 @@ const datosMusica: DatosVideoClips = {
 {
   const m = asegurarMusica(datosMusica);
   assert.ok(m, 'asegurarMusica devuelve una ruta');
-  const archivo = path.resolve(__dirname, '..', '..', 'datos', m!.ruta);
+  const archivo = path.join(datosDe(empresaActiva()), m!.ruta);
   assert.ok(fs.existsSync(archivo), 'el WAV existe');
   assert.equal(fs.statSync(archivo).size, 44 + N * 4);
   const antes = fs.statSync(archivo).mtimeMs;

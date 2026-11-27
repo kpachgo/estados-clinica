@@ -1,5 +1,6 @@
 // Prueba de asegurarMusicaVideo (panel/musica.ts) y de la firma con música (panel/exportar.ts).
 // Se corre con: npx tsx src/video/musica-video.test.ts
+import {datosDe, empresaActiva} from '../../panel/empresa';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,7 @@ const datosPromo = {encabezado: 'Promociones', titulo: 'Noviembre', promos: [{pr
 
 // El WAV es 44.1 kHz estéreo 16 bits: 44 + N·4 bytes con N = 44100·DUR (la misma cuenta de la síntesis).
 const tamDe = (DUR: number) => 44 + 4 * Math.round(44100 * DUR);
-const archivoDe = (m: {ruta: string}) => path.resolve(__dirname, '..', '..', 'datos', m.ruta);
+const archivoDe = (m: {ruta: string}) => path.join(datosDe(empresaActiva()), m.ruta);
 
 // 1. Resaltar: 12 s, con las notas de PAPELES (logo, encabezado, promo, precio y botón) y los golpes del botón.
 {

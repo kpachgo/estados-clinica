@@ -51,7 +51,6 @@
   button, .boton { font: inherit; font-weight: 600; border: 1px solid var(--borde); background: #fff; border-radius: 10px; padding: 8px 14px; cursor: pointer; color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
   button:hover, .boton:hover { border-color: var(--p); }
   button.primario { background: var(--p); border-color: var(--p); color: #fff; }
-  button.peligro { background: #dc2626; border-color: #dc2626; color: #fff; }
   button:disabled { opacity: .4; cursor: default; }
   .mini { padding: 5px 9px; font-size: 14px; }
   .fila-promo { display: grid; grid-template-columns: 130px 1fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
@@ -228,7 +227,7 @@ const $vista = document.getElementById('vista');
 let opciones; // {temas, iconos, meses}
 let clinica;
 let pendiente = null; // {hayCambios, guardar} de la pantalla abierta: antes de salir se pregunta si se guarda
-
+const rubro = () => opciones.rubro;
 // clips: registros que llena panel/clips.js (cargado después del script principal): campos propios del editor,
 // pestañas propias de la Biblioteca, tipos de video de una plantilla, botones extra de la tarjeta y su título/resumen.
 var CAMPOS_EXTRA = {}; // clase de campo → (ctx) => nodos
@@ -275,7 +274,7 @@ function avisar(texto) {
 }
 
 // Días en que la clínica publica (0 = domingo … 6 = sábado): estados (historias) y publicaciones del feed.
-// Se configuran en Clínica → Días de publicación; los usan el calendario y la mezcla sugerida.
+// Se configuran en Marca → Días de publicación; los usan el calendario y la mezcla sugerida.
 const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const diasDePublicar = () => clinica.calendario || {estados: [0, 1, 2, 3, 4, 5, 6], publicaciones: [1, 3, 5]};
 // ¿Ese día del mes se publican estados ('estados') o publicaciones ('publicaciones')? Lo de la semana, salvo que el mes
@@ -321,6 +320,60 @@ function segmentado(lista, valor, alCambiar) {
 
 const seccion = (titulo, abierta, ...hijos) => h('details', {class: 'seccion', open: abierta}, h('summary', {}, titulo), h('div', {}, hijos));
 
+// Los íconos que puede elegir una tarjeta flotante del Beneficio (los mismos de la clase 'icono' del editor)
+const ICONOS_OPCION = [['candado', '🔒'], ['nube', '☁️'], ['hibrido', '🔄'], ['computadora', '💻'], ['escudo', '🛡️'], ['diente', '🦷'], ['reloj', '⏰'], ['calendario', '📅'], ['whatsapp', '💬'], ['telefono', '📞'], ['documento', '📄'], ['chat', '💭'], ['firma', '🖊️'], ['check', '✅'], ['brillo', '✨'], ['corazon', '❤️']];
+
+// Las dos tarjetas flotantes del Beneficio, editables. Sin d.tarjetas salen las automáticas (según la pantalla); una
+// tarjeta sin título no sale (Beneficio la filtra). cambio: la vista previa; repintar: redibuja esta sección (el ícono).
+const campoTarjetas = (d, cambio, repintar) => {
+  const fila = (i) => {
+    const t = (d.tarjetas || [])[i] || {};
+    const poner = (clave, val) => {
+      const lista = [...(d.tarjetas || [])];
+      while (lista.length < 2) lista.push({});
+      lista[i] = {...lista[i], [clave]: val};
+      d.tarjetas = lista;
+      cambio();
+    };
+    return h('div', {style: 'display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px'},
+      h('div', {style: 'font-weight:600'}, `Tarjeta ${i + 1}`),
+      segmentado(ICONOS_OPCION, t.icono || 'check', (val) => { poner('icono', val); repintar(); }),
+      h('input', {type: 'text', value: t.titulo || '', placeholder: 'Automática según la pantalla', oninput: (ev) => poner('titulo', ev.target.value)}),
+      h('input', {type: 'text', value: t.texto || '', placeholder: 'Texto', oninput: (ev) => poner('texto', ev.target.value)}));
+  };
+  return [
+    h('label', {}, 'Tarjetas flotantes'),
+    fila(0),
+    fila(1),
+    d.tarjetas && h('button', {class: 'mini', onclick: () => { delete d.tarjetas; cambio(); repintar(); }}, 'Usar las de la pantalla'),
+  ];
+};
+
+// Las novedades de "Nuevo en InciSoft" (2 a 4), cada una con su ícono, título y una línea. cambio: la vista previa;
+// repintar: redibuja esta sección (el ícono o quitar/agregar cambia la estructura).
+const campoNovedades = (d, cambio, repintar) => {
+  const lista = d.novedades || [];
+  const poner = (i, clave, val) => {
+    const nueva = [...lista];
+    nueva[i] = {...nueva[i], [clave]: val};
+    d.novedades = nueva;
+    cambio();
+  };
+  return [
+    h('label', {}, 'Novedades (de 2 a 4)'),
+    lista.map((n, i) =>
+      h('div', {style: 'display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px'},
+        h('div', {style: 'display:flex;align-items:center;justify-content:space-between;gap:8px'},
+          h('span', {style: 'font-weight:600'}, `Novedad ${i + 1}`),
+          lista.length > 2 && h('button', {class: 'mini', onclick: () => { d.novedades = lista.filter((_, j) => j !== i); cambio(); repintar(); }}, '🗑')),
+        segmentado(ICONOS_OPCION, n.icono || 'check', (val) => { poner(i, 'icono', val); repintar(); }),
+        h('input', {type: 'text', value: n.titulo || '', placeholder: 'Título (*palabra* en color)', oninput: (ev) => poner(i, 'titulo', ev.target.value)}),
+        h('input', {type: 'text', value: n.texto || '', placeholder: 'Una línea de texto', oninput: (ev) => poner(i, 'texto', ev.target.value)})),
+    ),
+    lista.length < 4 && h('button', {class: 'mini', onclick: () => { d.novedades = [...lista, {icono: 'check', titulo: '', texto: ''}]; cambio(); repintar(); }}, '+ Agregar novedad'),
+  ];
+};
+
 // ---------- Pantallas ----------
 
 async function verMeses() {
@@ -337,7 +390,7 @@ async function verMeses() {
         h('button', {class: 'mini quitar', title: 'Borrar mes', style: 'position:absolute;top:10px;right:10px',
           onclick: (e) => { e.preventDefault(); e.stopPropagation(); confirmarBorrarMes(m); }}, '🗑'),
         h('div', {style: 'font-size:21px;font-weight:700;padding-right:34px'}, nombreMes(m.mes)),
-        h('div', {style: 'margin-top:12px'}, h('span', {class: 'chip' + (m.aprobada ? ' ok' : '')}, m.aprobada ? 'Promo aprobada ✓' : 'Promo pendiente')))),
+        h('div', {style: 'margin-top:12px'}, h('span', {class: 'chip' + (m.aprobada ? ' ok' : '')}, m.aprobada ? `${rubro().nombrePrincipal} aprobada ✓` : `${rubro().nombrePrincipal} pendiente`)))),
       h('div', {class: 'tarjeta'},
         h('div', {style: 'font-weight:700;margin-bottom:10px'}, 'Nuevo mes'),
         $mes,
@@ -395,18 +448,18 @@ async function verMes(mes) {
   poner($vista, 
     h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' ›'),
     h('h1', {}, nombreMes(mes)),
-    h('p', {class: 'sub'}, 'Un paso a la vez: primero la promo del mes; cuando la apruebes, sigue lo demás.'),
+    h('p', {class: 'sub'}, `Un paso a la vez: primero la ${rubro().nombrePrincipalMinuscula} del mes; cuando la apruebes, sigue lo demás.`),
     h('div', {class: 'pasos'},
-      paso(1, 'Promos del mes', 'La pieza principal: foto, título y lista de promociones.', `#/mes/${mes}/promos`,
+      paso(1, rubro().nombrePasoPrincipal, rubro().descripcionPasoPrincipal, `#/mes/${mes}/promos`,
         h('span', {class: 'chip' + (ok ? ' ok' : '')}, ok ? 'Aprobada ✓' : 'Pendiente')),
       paso(2, 'Variaciones', 'Piezas que salen de las promos: promo de la semana, últimos días…', ok ? `#/mes/${mes}/variaciones` : null,
-        ok ? h('span', {class: 'chip' + (enUso ? ' ok' : '')}, enUso ? `${enUso} en uso ✓` : 'Pendiente') : h('span', {class: 'chip'}, 'Primero aprueba la promo')),
-      paso(3, 'Contenido del mes', 'Resultados, tips, testimonios, recordatorios y fechas especiales.', ok ? `#/mes/${mes}/contenido` : null,
-        ok ? h('span', {class: 'chip' + (contenido ? ' ok' : '')}, contenido ? `${contenido} piezas ✓` : 'Pendiente') : h('span', {class: 'chip'}, 'Primero aprueba la promo')),
+        ok ? h('span', {class: 'chip' + (enUso ? ' ok' : '')}, enUso ? `${enUso} en uso ✓` : 'Pendiente') : h('span', {class: 'chip'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula}`)),
+      paso(3, 'Contenido del mes', rubro().descripcionContenido, ok ? `#/mes/${mes}/contenido` : null,
+        ok ? h('span', {class: 'chip' + (contenido ? ' ok' : '')}, contenido ? `${contenido} piezas ✓` : 'Pendiente') : h('span', {class: 'chip'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula}`)),
       paso(4, 'Calendario', 'Acomoda todo en los días del mes.', ok ? `#/mes/${mes}/calendario` : null,
-        ok ? h('span', {class: 'chip' + (sinDia ? ' aviso' : ' ok')}, sinDia ? `${sinDia} por acomodar` : 'Todo con día ✓') : h('span', {class: 'chip'}, 'Primero aprueba la promo')),
+        ok ? h('span', {class: 'chip' + (sinDia ? ' aviso' : ' ok')}, sinDia ? `${sinDia} por acomodar` : 'Todo con día ✓') : h('span', {class: 'chip'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula}`)),
       paso(5, 'Descargar', 'Las imágenes listas por semana y el texto para publicar.', ok ? `#/mes/${mes}/descargar` : null,
-        ok ? h('span', {class: 'chip' + (sinDia ? ' aviso' : '')}, sinDia ? 'Hay piezas sin día' : 'Generar y descargar') : h('span', {class: 'chip'}, 'Primero aprueba la promo'))),
+        ok ? h('span', {class: 'chip' + (sinDia ? ' aviso' : '')}, sinDia ? 'Hay piezas sin día' : 'Generar y descargar') : h('span', {class: 'chip'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula}`))),
     h('h3', {style: 'margin-top:34px'}, 'Archivos de este mes'),
     h('a', {class: 'boton', href: `#/mes/${mes}/archivos`}, `Imágenes (${imgs.length})  ·  Videos (${vids.length})`));
 }
@@ -520,6 +573,8 @@ const TIPOS_VIDEO = [
   ['resaltar', 'Resaltar', 'La misma pieza, con sus partes entrando animadas y luego saltando · 12 s'],
   ['guion', 'Guion completo', 'Un comercial corto por escenas: gancho, la promo o la lista, el precio y el cierre · 15 s (la cuenta regresiva, 10 s)'],
 ];
+// Las plantillas de software tienen su propio "Guion completo" (src/video/GuionSoftware.tsx: dolor → beneficio → oferta → botón)
+const SOFTWARE_GUION = ['Beneficio', 'Comparativo', 'Opciones', 'Funcion', 'Lista', 'Mosaico', 'Demo', 'Consejo', 'Novedades'];
 // Los videos hechos de un mes (GET /api/videos): [{slug, formato, modo, archivo, fecha, alDia, estudio}]
 const videoDe = (videos, slug, formato, modo) => videos.find((z) => z.slug === slug && z.formato === formato && (!modo || z.modo === modo));
 // "Historia 9:16 · Guion completo": así se sabe cuál es cuando una pieza tiene varios
@@ -564,9 +619,9 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
   let tam = canales.includes(formato) ? formato : canales[0];
   // clips: VideoClips tiene un solo tipo, "Video con clips" (por dentro modo guion), y no edita los textos del guion
   const clipsTipos = TIPOS_VIDEO_PARA && plantilla ? TIPOS_VIDEO_PARA(plantilla) : null;
-  // El "Guion completo" está hecho para las promos (src/video/Guion.tsx); los demás tipos de contenido (tips,
-  // testimonios…) solo tienen "Resaltar"
-  const tipos = clipsTipos ?? (guion && !/^Promos/.test(guion.pieza().plantilla) ? TIPOS_VIDEO.slice(0, 1) : TIPOS_VIDEO);
+  // El "Guion completo" está hecho para las promos (src/video/Guion.tsx) y para el software (GuionSoftware.tsx);
+  // los demás tipos de contenido (tips, testimonios…) solo tienen "Resaltar"
+  const tipos = clipsTipos ?? (guion && !/^Promos/.test(guion.pieza().plantilla) && !SOFTWARE_GUION.includes(guion.pieza().plantilla) ? TIPOS_VIDEO.slice(0, 1) : TIPOS_VIDEO);
   let modo = pedido ?? videoDe(videos, slug, tam)?.modo ?? (clipsTipos ? clipsTipos[0][0] : 'resaltar'); // abre en el que se pidió o en el que ya tiene
   if (!tipos.some((t) => t[0] === modo)) modo = tipos[0][0];
   let musica = videoDe(videos, slug, tam, modo)?.musica ?? false; // música: arranca con lo del video ya hecho de ese tamaño y tipo, o sin marcar
@@ -587,7 +642,7 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
   async function pintarTextos() {
     if (modo !== 'guion' || !guion) return poner($textos);
     try {
-      escenasGuion ??= (await api('/api/guion', json('POST', {datos: guion.pieza().datos, cuenta: guion.cuenta}))).escenas;
+      escenasGuion ??= (await api('/api/guion', json('POST', {datos: guion.pieza().datos, cuenta: guion.cuenta, plantilla: guion.pieza().plantilla}))).escenas;
     } catch (e) { return poner($textos, h('p', {class: 'problema'}, 'No se pudieron leer los textos del guion: ' + e.message)); }
     const propios = guion.entrada.guion || {};
     const valor = (c) => propios[c.clave] ?? c.auto;
@@ -665,7 +720,7 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
       tipos.map(([clave, et, desc]) => h('label', {class: 'casilla opcion-video'},
         h('input', {type: 'radio', name: 'tipo-video', checked: clave === modo, onchange: () => { modo = clave; musica = videoDe(videos, slug, tam, modo)?.musica ?? false; pintar(); }}), // música
         h('span', {}, h('b', {}, et), h('div', {class: 'nota'}, desc)))),
-      plantilla !== 'VideoClips' && h('label', {class: 'casilla', style: 'margin:10px 0 0'}, // clips: su música se elige en el editor (paso 3 · Sonido)
+      plantilla !== 'VideoClips' && h('label', {class: 'casilla', style: 'margin:10px 0 0'}, // música
         h('input', {type: 'checkbox', checked: musica, onchange: (ev) => { musica = ev.target.checked; pintar(); }}), // música
         h('span', {}, '🎵 Con música y efectos')), // música
       h('label', {}, 'Calidad'),
@@ -698,7 +753,7 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
   function pintarAccion() {
     const corriendo = trabajo && trabajo.corriendo;
     const este = corriendo && trabajo.slug === slug && trabajo.formato === tam && trabajo.modo === modo;
-    let texto = 'Se está haciendo otro video; espera a que termine.';
+    let texto = 'Se está haciendo otro video; espera a que termine.'; // clips
     let sinValor = false; // clips: true = barra indeterminada (mientras se genera la voz no hay %)
     if (este) {
       if (trabajo.paso === 'voz') { // clips
@@ -709,16 +764,16 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
           : '🎙 Preparando la voz del narrador…';
         if (!f || f === 1) texto += ' (la 1.ª tarda ~20 s)'; // clips
         sinValor = true; // clips
-      } else if (trabajo.paso === 'musica') { // música
+      } else if (trabajo.paso === 'musica') { // clips
         texto = '🎵 Preparando la música…';
-        sinValor = true; // música
+        sinValor = true; // clips
       } else {
-        texto = `Haciendo el video… ${Math.round(trabajo.progreso * 100)} % (tarda ~1 minuto)`;
+        texto = `🎬 Armando el video… ${Math.round(trabajo.progreso * 100)} %`; // clips
       }
     }
     poner($accion,
       h('button', {class: 'primario', disabled: corriendo, onclick: generar}, videoDe(videos, slug, tam, modo) ? '🎬 Generar de nuevo' : '🎬 Generar video'),
-      corriendo && h('progress', sinValor ? {max: 1} : {value: trabajo.progreso, max: 1}), // música
+      corriendo && h('progress', sinValor ? {max: 1} : {value: trabajo.progreso, max: 1}), // clips
       corriendo && h('span', {class: 'nota', style: 'margin:0'}, texto),
       trabajo && trabajo.error && !corriendo && h('span', {class: 'problema'}, 'No se pudo hacer: ' + trabajo.error));
   }
@@ -728,7 +783,7 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
       if (!(await antes())) return;
       await api(`/api/videos?mes=${mes}`, json('POST', {slug, formato: tam, modo, musica})); // música
     } catch (e) { return avisar(e.message); }
-    trabajo = {slug, formato: tam, modo, corriendo: true, progreso: 0, paso: plantilla === 'VideoClips' ? 'voz' : 'video'}; // clips: su primer paso es la voz
+    trabajo = {slug, formato: tam, modo, corriendo: true, progreso: 0, paso: plantilla === 'VideoClips' ? 'voz' : 'video'}; // clips
     pintarAccion();
     seguir();
   }
@@ -1212,6 +1267,133 @@ async function verPromos(mes) {
   v.pedir().then(pedirMiniaturas);
 }
 
+// ---------- Paso 1: campaña del mes ----------
+
+async function verCampana(mes) {
+  const cal = await api(`/api/mes?mes=${mes}`);
+  cal.global = cal.global || {dia: 1, aprobada: false, datos: {}};
+  const g = cal.global;
+  // Un mes creado antes de la campaña trae la semilla de las promos ("Promociones", el mes, sin promos): sin usar, se limpia
+  if (g.plantilla !== 'Beneficio' && !g.aprobada && !(g.datos.promos || []).length) g.datos = {};
+  g.plantilla = 'Beneficio';
+  const d = g.datos;
+  // Datos por defecto si faltan (solo si la clave no existe); nada de promos, encabezado ni frase
+  const mesNombre = opciones.meses[Number(mes.slice(5)) - 1].toLowerCase();
+  const ultimoDia = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0).getDate();
+  const campana = rubro().campanaDefecto;
+  const textoCampana = (t) => String(t || '').replaceAll('{mes}', mesNombre).replaceAll('{ultimoDia}', ultimoDia).replaceAll('{nombre}', clinica.nombre || '').replaceAll('{cta}', clinica.cta || '');
+  d.etiqueta = d.etiqueta ?? textoCampana(campana.etiqueta);
+  d.titulo = d.titulo ?? '';
+  d.texto = d.texto ?? '';
+  d.oferta = d.oferta ?? textoCampana(campana.oferta);
+  d.hasta = d.hasta ?? textoCampana(campana.hasta);
+  d.cta = d.cta ?? textoCampana(campana.cta);
+
+  const b = borrador(cal, `/api/mes?mes=${mes}`, () => verCampana(mes), () => pintarAprobar());
+  const v = vistaPrevia(
+    () => ({plantilla: 'Beneficio', tema: 'marca', datos: d}),
+    (f) => `campana-${mes}-${sufijo(f)}.png`);
+  const cambio = () => { b.pintar(); v.cambio(); pintarAprobar(); };
+
+  // Aprobar también guarda: se aprueba lo que se ve. Ya aprobada y con cambios, aprueba los cambios (no la quita).
+  const $aprobar = h('button', {style: 'width:100%;justify-content:center;padding:13px;margin-top:10px', onclick: async () => {
+    const antes = g.aprobada;
+    const conCambios = b.hayCambios();
+    g.aprobada = (antes && conCambios) || !antes;
+    try {
+      await b.guardar();
+      avisar(!g.aprobada ? 'Se quitó la aprobación' : antes ? 'Cambios aprobados y guardados' : `${rubro().nombrePasoPrincipal} aprobada y guardada`);
+    } catch (e) {
+      g.aprobada = antes;
+      avisar('No se guardó: ' + e.message);
+    }
+    pintarAprobar();
+  }});
+  const pintarAprobar = () => {
+    const porAprobar = g.aprobada && b.hayCambios();
+    $aprobar.textContent = porAprobar ? 'Aprobar con los cambios' : g.aprobada ? '✓ Aprobada · clic para quitar' : 'Aprobar campaña del mes';
+    $aprobar.style.background = porAprobar ? 'var(--ok)' : g.aprobada ? '#e2f3e9' : '#fff';
+    $aprobar.style.color = porAprobar ? '#fff' : 'var(--ok)';
+    $aprobar.style.borderColor = g.aprobada && !porAprobar ? '#bfe3cd' : 'var(--ok)';
+  };
+
+  // ----- formulario -----
+  const texto = (etiqueta, obj, clave, ayuda) => [
+    h('label', {}, etiqueta),
+    h('input', {type: 'text', value: obj[clave] ?? '', placeholder: ayuda || '', oninput: (e) => { obj[clave] = e.target.value; cambio(); }}),
+  ];
+  const area = (etiqueta, obj, clave) => [
+    h('label', {}, etiqueta),
+    h('textarea', {rows: 3, oninput: (e) => { obj[clave] = e.target.value; cambio(); }}, obj[clave] ?? ''),
+  ];
+
+  const carpetasFoto = [['biblioteca/fotos', 'Fotos'], ['biblioteca/recortes', 'Recortes'], [`meses/${mes}/imagenes`, 'Imágenes del mes']];
+  const $foto = h('div');
+  const deslizador = (etiqueta, clave, min, max, inicial, extremos) => [
+    h('label', {}, etiqueta),
+    h('input', {type: 'range', min, max, value: d[clave] ?? inicial, oninput: (e) => { d[clave] = Number(e.target.value); cambio(); }}),
+    h('div', {class: 'nota', style: 'display:flex;justify-content:space-between;margin:0'}, h('span', {}, extremos[0]), h('span', {}, extremos[1])),
+  ];
+  const pintarFoto = () => poner($foto,
+    !d.foto && h('p', {class: 'nota'}, textoCampana(campana.sinFoto)),
+    d.foto && [
+      deslizador('Horizontal', 'fotoPosicionX', 0, 100, 50, ['Izquierda', 'Derecha']),
+      deslizador('Vertical', 'fotoPosicion', 0, 100, 30, ['Arriba', 'Abajo']),
+      deslizador('Acercar', 'fotoZoom', 100, 300, 100, ['Normal', '3 veces']),
+      h('button', {class: 'mini', style: 'margin-top:12px', onclick: () => {
+        delete d.fotoPosicionX;
+        delete d.fotoPosicion;
+        delete d.fotoZoom;
+        pintarFoto();
+        cambio();
+      }}, 'Restablecer encuadre'),
+    ],
+    h('div', {style: 'display:flex;gap:8px;margin-top:12px'},
+      h('button', {onclick: () => elegirImagen(carpetasFoto, (ruta) => { d.foto = ruta; pintarFoto(); cambio(); })}, d.foto ? 'Cambiar foto' : 'Elegir foto'),
+      d.foto && h('button', {onclick: () => { delete d.foto; pintarFoto(); cambio(); }}, 'Quitar')));
+
+  const $fondoPantalla = h('div');
+  const pintarFondoPantalla = () => poner($fondoPantalla,
+    h('label', {}, 'Fondo'),
+    segmentado([['claro', 'Claro'], ['noche', 'Azul noche']], d.fondo || 'claro', (val) => { if (val === 'claro') delete d.fondo; else d.fondo = val; pintarFondoPantalla(); cambio(); }),
+    h('label', {}, 'Dispositivo'),
+    segmentado([['laptop', 'Laptop'], ['tablet', 'Tablet']], d.dispositivo || 'laptop', (val) => { if (val === 'laptop') delete d.dispositivo; else d.dispositivo = val; pintarFondoPantalla(); cambio(); }),
+    h('label', {}, 'Pantalla'),
+    segmentado([['agenda', 'Agenda'], ['odontograma', 'Odontograma'], ['cuentas', 'Cuentas'], ['pacientes', 'Pacientes'], ['expediente', 'Expediente']], d.pantalla || 'agenda', (val) => { if (val === 'agenda') delete d.pantalla; else d.pantalla = val; pintarFondoPantalla(); cambio(); }),
+    campoTarjetas(d, cambio, () => { pintarFondoPantalla(); cambio(); }),
+    h('p', {class: 'nota'}, 'La pantalla se ve en la laptop o la tablet cuando no hay foto.'));
+
+  const capa = capaDecoraciones(v);
+  const $decos = listaDecoraciones(d, capa, cambio);
+
+  pintarFoto();
+  pintarFondoPantalla();
+  pintarAprobar();
+
+  poner($vista,
+    h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' › ', h('a', {href: `#/mes/${mes}`}, nombreMes(mes)), ' ›'),
+    h('h1', {}, rubro().nombrePasoPrincipal),
+    h('p', {class: 'sub'}, 'La oferta del mes: de ella salen las variaciones. La vista previa se actualiza al dejar de escribir; los cambios se guardan con "Guardar cambios".'),
+    h('div', {class: 'editor'},
+      h('div', {},
+        seccion('Mensaje', true,
+          texto('Etiqueta', d, 'etiqueta', 'Solo en octubre'),
+          texto('Título', d, 'titulo', textoCampana(campana.tituloEjemplo)),
+          h('p', {class: 'nota'}, '*palabra* sale en azul y [palabra] en una píldora.'),
+          area('Texto (opcional)', d, 'texto')),
+        seccion('Oferta', true,
+          texto('Oferta', d, 'oferta', textoCampana(campana.oferta)),
+          texto('Fecha límite', d, 'hasta', textoCampana(campana.hasta)),
+          texto('Botón', d, 'cta', textoCampana(campana.cta)),
+          h('p', {class: 'nota'}, 'Solo ofertas reales. Las variaciones del mes repiten esta oferta.')),
+        seccion('Fondo y pantalla', true, $fondoPantalla),
+        seccion('Foto', true, $foto),
+        seccion('Decoraciones', false, $decos)),
+      h('div', {class: 'vista'}, v.$tabs, v.$marco, v.$estado, b.$aviso, b.$botones, v.$descargar, $aprobar)));
+
+  v.pedir();
+}
+
 // ---------- Paso 2: variaciones ----------
 
 const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -1228,11 +1410,16 @@ function firma(g) {
 // - Promo de la semana: el primer día de feed de cada semana (menos la de la promo del mes), antes de los últimos días.
 // - ¡Aún estás a tiempo! el día de feed más cercano al 15; Últimos días, el último día de feed antes de la cuenta regresiva.
 // - Cuenta regresiva: los 3 últimos días del mes con historia, solo en estado.
-function proponerVariaciones(cal) {
+// Con la campaña del mes (Beneficio), en vez de la promo de la semana va un beneficio de la semana: uno distinto de la
+// biblioteca (beneficios), sin foto para que se vea su pantalla, y con la oferta de la campaña. Sin la lista, los días
+// salen igual (el acomodo del calendario solo necesita los días).
+function proponerVariaciones(cal, beneficios = []) {
   const g = cal.global;
+  const campana = g.plantilla === 'Beneficio';
   const [anio, m] = cal.mes.split('-').map(Number);
   const diasMes = new Date(anio, m, 0).getDate();
-  const promos = (g.datos.promos || []).filter((p) => p.precio || p.texto);
+  const promos = campana ? (beneficios.length ? beneficios : [null]) : (g.datos.promos || []).filter((p) => p.precio || p.texto);
+  const todo = campana ? 'La campaña' : 'Todas las promos';
   // Todas con el diseño elegido para el mes; cada una se puede cambiar después
   const plantilla = g.plantilla || 'Promos';
   const base = firma(g);
@@ -1262,27 +1449,34 @@ function proponerVariaciones(cal) {
     usadas.add(semana(dia));
     const p = promos[n % promos.length];
     n++;
-    proponer(`promo-semana-${n}`, `Promo de la semana ${n}`, 'Una sola promo, en grande.', dia, ['estado', 'publicacion'],
-      {encabezado: 'Promo de la semana', promos: [p]});
+    if (campana) {
+      const {etiqueta, encabezado, cta, oferta, hasta, ...beneficio} = p ? p.datos : {};
+      proponer(`beneficio-semana-${n}`, `Beneficio de la semana ${n}`, 'Un beneficio distinto, con la oferta de la campaña.', dia,
+        ['estado', 'publicacion'], {...beneficio, foto: undefined});
+    } else {
+      proponer(`promo-semana-${n}`, `Promo de la semana ${n}`, 'Una sola promo, en grande.', dia, ['estado', 'publicacion'],
+        {encabezado: 'Promo de la semana', promos: [p]});
+    }
   }
-  proponer('aun-a-tiempo', '¡Aún estás a tiempo!', 'Todas las promos, a mitad de mes.', cercano(15), ['estado', 'publicacion'], {encabezado: '¡Aún estás a tiempo!'});
-  proponer('ultimos-dias', 'Últimos días', 'Todas las promos, cuando el mes se acaba.', ultimos, ['estado', 'publicacion'], {encabezado: 'Últimos días'});
+  proponer('aun-a-tiempo', '¡Aún estás a tiempo!', `${todo}, a mitad de mes.`, cercano(15), ['estado', 'publicacion'], {encabezado: '¡Aún estás a tiempo!'});
+  proponer('ultimos-dias', 'Últimos días', `${todo}, cuando el mes se acaba.`, ultimos, ['estado', 'publicacion'], {encabezado: 'Últimos días'});
   [[3, 'Quedan 3 días'], [2, 'Quedan 2 días'], [1, '¡Último día!']].forEach(([q, texto], i) => {
     const dia = cuenta[cuenta.length - 3 + i];
-    if (dia) proponer(`quedan-${q}`, `Cuenta regresiva: ${texto}`, 'Todas las promos, solo en historia.', dia, ['estado'], {encabezado: texto});
+    if (dia) proponer(`quedan-${q}`, `Cuenta regresiva: ${texto}`, `${todo}, solo en historia.`, dia, ['estado'], {encabezado: texto});
   });
   return lista;
 }
 
 async function verVariaciones(mes) {
-  const [cal, hechos] = await Promise.all([api(`/api/mes?mes=${mes}`), api(`/api/videos?mes=${mes}`)]);
+  const [cal, hechos, {biblioteca}] = await Promise.all([api(`/api/mes?mes=${mes}`), api(`/api/videos?mes=${mes}`), api('/api/contenido')]);
+  const beneficios = (biblioteca.beneficios || []).filter((x) => x.datos.titulo);
   let videos = hechos.videos; // los videos ya hechos (src/video): a la par de su imagen
   const g = cal.global;
   const migas = h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' › ', h('a', {href: `#/mes/${mes}`}, nombreMes(mes)), ' ›');
   if (!g || !g.aprobada) {
     return poner($vista, migas, h('h1', {}, 'Variaciones'),
-      h('p', {class: 'sub'}, 'Primero aprueba la promo del mes: las variaciones salen de ella.'),
-      h('a', {class: 'boton', href: `#/mes/${mes}/promos`}, 'Ir a Promos del mes'));
+      h('p', {class: 'sub'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula} del mes: las variaciones salen de ella.`),
+      h('a', {class: 'boton', href: `#/mes/${mes}/promos`}, `Ir a ${rubro().nombrePasoPrincipal}`));
   }
   const [anio, m] = mes.split('-').map(Number);
   const diaConNombre = (dia) => `${DIAS_CORTOS[new Date(anio, m - 1, dia).getDay()]} ${dia}`;
@@ -1292,11 +1486,11 @@ async function verVariaciones(mes) {
   const carpetasFoto = [['biblioteca/fotos', 'Fotos'], ['biblioteca/recortes', 'Recortes'], [`meses/${mes}/imagenes`, 'Imágenes del mes']];
 
   const usada = (clave) => cal.entradas.find((e) => e.variacion === clave && !e.repetida);
-  const propuestas = proponerVariaciones(cal);
+  const propuestas = proponerVariaciones(cal, beneficios);
   // Las propuestas, y las variaciones en uso que ya no se proponen (por ejemplo, si cambiaron las promos)
   const items = [...propuestas, ...cal.entradas
     .filter((e) => e.variacion && !e.repetida && !propuestas.some((p) => p.clave === e.variacion))
-    .map((e) => ({clave: e.variacion, nombre: e.datos.encabezado || e.variacion, descripcion: 'Ya no se propone con la promo de ahora.'}))];
+    .map((e) => ({clave: e.variacion, nombre: e.datos.encabezado || e.variacion, descripcion: g.plantilla === 'Beneficio' ? 'Ya no se propone con la campaña de ahora.' : 'Ya no se propone con la promo de ahora.'}))];
   let elegida = items[0] && items[0].clave;
   const pieza = (x) => usada(x.clave) || x.entrada;
   const actual = () => pieza(items.find((x) => x.clave === elegida));
@@ -1367,8 +1561,20 @@ async function verVariaciones(mes) {
     return h('div', {style: 'margin-top:4px'},
       h('div', {class: 'rejilla2'},
         h('div', {}, h('label', {}, 'Día'), seleccion(dias, String(e.dia), (val) => { e.dia = Number(val); pintar(); b.pintar(); })),
-        h('div', {}, h('label', {}, 'Diseño'),
+        // La campaña (Beneficio) tiene un solo diseño; los de las promos no leen sus datos
+        e.plantilla !== 'Beneficio' && h('div', {}, h('label', {}, 'Diseño'),
           seleccion(opciones.disenos.map((z) => [z.plantilla, z.nombre]), e.plantilla, (val) => { e.plantilla = val; cambio(true); }))),
+      x.clave.startsWith('beneficio-semana-') && beneficios.length > 1 && [
+        h('label', {}, 'Beneficio'),
+        seleccion(beneficios.map((z, i) => [String(i), sinMarcas(z.datos.titulo)]),
+          String(Math.max(0, beneficios.findIndex((z) => z.datos.titulo === d.titulo))),
+          (val) => {
+            const {etiqueta, encabezado, cta, oferta, hasta, ...beneficio} = beneficios[Number(val)].datos;
+            for (const k of ['titulo', 'texto', 'pantalla', 'fondo', 'tarjetas', 'dispositivo']) delete d[k];
+            Object.assign(d, structuredClone(beneficio));
+            cambio(true);
+          }),
+      ],
       h('label', {}, 'Encabezado'),
       h('input', {type: 'text', value: d.encabezado ?? '', oninput: (ev) => { d.encabezado = ev.target.value; cambio(); }}),
       x.clave.startsWith('promo-semana-') && promos.length > 1 && [
@@ -1522,7 +1728,7 @@ async function verVariaciones(mes) {
   pintar();
   poner($vista, migas,
     h('h1', {}, 'Variaciones'),
-    h('p', {class: 'sub'}, 'Piezas que salen de la promo del mes. Usa las que quieras y edítalas; el día se puede cambiar después en el calendario.'),
+    h('p', {class: 'sub'}, `Piezas que salen de la ${rubro().nombrePrincipalMinuscula} del mes. Usa las que quieras y edítalas; el día se puede cambiar después en el calendario.`),
     h('div', {class: 'editor'},
       $lista,
       h('div', {class: 'vista'}, v.$tabs, v.$marco, v.$estado, b.$aviso, b.$botones, $video)));
@@ -1537,28 +1743,7 @@ async function verVariaciones(mes) {
 
 // Cada pestaña es un tipo de la biblioteca (datos/biblioteca/contenido.json) con su plantilla.
 // campos: [clave, etiqueta, clase (texto | area | lineas | estrellas | foto), ayuda]
-const TIPOS_CONTENIDO = [
-  {clave: 'resultados', nombre: 'Resultados', plantilla: 'AntesDespues', prefijo: 'resultado', canales: ['estado', 'publicacion'],
-    ayuda: 'Antes y después de un tratamiento. Las fotos se suben a la Biblioteca → Casos.',
-    nuevo: {titulo: 'Resultados reales', tratamiento: ''},
-    campos: [['titulo', 'Título', 'texto'], ['tratamiento', 'Tratamiento', 'texto', 'Rellenos de resina estética'], ['forma', 'Forma de los cuadros', 'forma'], ['antes', 'Foto de antes', 'caso'], ['despues', 'Foto de después', 'caso']]},
-  {clave: 'tips', nombre: 'Tips', plantilla: 'Tip', prefijo: 'tip', canales: ['estado'],
-    ayuda: 'Consejos cortos de salud dental.',
-    nuevo: {titulo: '', texto: ''},
-    campos: [['titulo', 'Título', 'texto', 'Cepíllate 2 minutos'], ['texto', 'Texto', 'area'], ['etiqueta', 'Etiqueta (opcional)', 'texto', 'Tip de salud dental']]},
-  {clave: 'testimonios', nombre: 'Testimonios', plantilla: 'Testimonio', prefijo: 'testimonio', canales: ['estado', 'publicacion'],
-    ayuda: 'Comentarios reales de pacientes, copiados tal cual (de Google, Facebook o WhatsApp).',
-    nuevo: {texto: '', nombre: '', estrellas: 5},
-    campos: [['texto', 'Comentario', 'area'], ['nombre', 'Nombre del paciente', 'texto', 'María G.'], ['estrellas', 'Estrellas', 'estrellas']]},
-  {clave: 'recordatorios', nombre: 'Recordatorios', plantilla: 'Recordatorio', prefijo: 'recordatorio', canales: ['estado'],
-    ayuda: 'Horarios, controles, formas de pago…',
-    nuevo: {etiqueta: '', titulo: '', lineas: [], cta: 'Agenda tu cita'},
-    campos: [['etiqueta', 'Etiqueta (opcional)', 'texto', 'Horarios'], ['titulo', 'Título', 'texto'], ['lineas', 'Líneas (una por renglón)', 'lineas'], ['cta', 'Botón (opcional)', 'texto', 'Agenda tu cita']]},
-  {clave: 'fechas', nombre: 'Fechas especiales', plantilla: 'Anuncio', prefijo: 'fecha', canales: ['estado', 'publicacion'],
-    ayuda: 'Las fechas de este mes salen con su día. Sirve también para otros anuncios (conoce la clínica, cerramos por feriado…).',
-    nuevo: {etiqueta: '', titulo: '', subtitulo: '', texto: ''},
-    campos: [['etiqueta', 'Etiqueta (opcional)', 'texto', '10 de mayo'], ['titulo', 'Título', 'texto'], ['subtitulo', 'Subtítulo en manuscrita (opcional)', 'texto'], ['texto', 'Texto (opcional)', 'area'], ['cta', 'Botón (opcional)', 'texto', 'Agenda tu cita']]},
-];
+const TIPOS_CONTENIDO = []; // /api/opciones lo llena desde src/lib/rubros.ts; clips.js agrega VideoClips
 // Una pieza del mes a partir de un elemento de la biblioteca: los datos son una copia
 const entradaDeBiblioteca = (t, x) => ({plantilla: t.plantilla, slug: x.id, ...(x.tema ? {tema: x.tema} : {}), canales: [...t.canales],
   contenido: x.id, datos: structuredClone(x.datos)});
@@ -1566,10 +1751,9 @@ const entradaDeBiblioteca = (t, x) => ({plantilla: t.plantilla, slug: x.id, ...(
 const tipoDe = (e) => !e.variacion && TIPOS_CONTENIDO.find((t) => t.plantilla === e.plantilla);
 const aSlug = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const slugDe = (t, d) => [t.prefijo, aSlug(d.titulo || d.nombre || '')].filter(Boolean).join('-');
-// clips: quita las marcas *x* (color) y [x] (píldora) para el texto plano de las tarjetas; la usa también panel/clips.js
-const sinMarcas = (t) => (t || '').replace(/\*([^*]+)\*/g, '$1').replace(/\[([^\]]+)\]/g, '$1');
-const tituloDe = (x) => (CLIPS_DE && x.datos && x.datos.clips ? CLIPS_DE.titulo(x) : x.nombre || x.datos.titulo || x.datos.nombre || 'Sin título'); // clips
-const resumenDe = (d) => (CLIPS_DE && d.clips ? CLIPS_DE.resumen(d) : [d.texto, (d.lineas || []).join(' · '), d.tratamiento, d.subtitulo].find(Boolean) || ''); // clips
+const sinMarcas = (t) => (t || '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/==([^=]+)==/g, '$1').replace(/\*([^*]+)\*/g, '$1').replace(/\[([^\]]+)\]/g, '$1');
+const tituloDe = (x) => (CLIPS_DE && x.datos && x.datos.clips ? CLIPS_DE.titulo(x) : sinMarcas(x.nombre || x.datos.titulo || x.datos.nombre || 'Sin título')); // clips
+const resumenDe = (d) => (CLIPS_DE && d.clips ? CLIPS_DE.resumen(d) : [sinMarcas(d.texto), (d.lineas || []).join(' · '), d.tratamiento, d.subtitulo].find(Boolean) || ''); // clips
 
 // "11-02", o "11-jue4+1" (4.º jueves del mes más 1 día: Black Friday) → el día en ese mes, o null si es de otro mes
 function diaDeFecha(cuando, anio, mes) {
@@ -1581,17 +1765,16 @@ function diaDeFecha(cuando, anio, mes) {
   return d + 7 * (r[4] - 1) + Number(r[5] || 0);
 }
 
-// Reglas de contenido: un estado diario, con ~30 % promos, ~30 % tips, ~20 % casos y testimonios y ~20 % lo demás
+// Mezcla sugerida del rubro (src/lib/rubros.ts).
 function mezcla(cal) {
   const [anio, m] = cal.mes.split('-').map(Number);
   const diasMes = Array.from({length: new Date(anio, m, 0).getDate()}, (_, i) => i + 1).filter((d) => sePublica(cal, d, 'estados')).length;
   const de = (...claves) => cal.entradas.filter((e) => claves.includes((tipoDe(e) || {}).clave)).length;
-  return [
-    ['Promos', (cal.global ? 1 : 0) + cal.entradas.filter((e) => e.variacion || /^Promos/.test(e.plantilla)).length, 0.3],
-    ['Tips', de('tips'), 0.3],
-    ['Resultados y testimonios', de('resultados', 'testimonios', 'videosClips'), 0.2], // clips
-    ['Recordatorios y fechas', de('recordatorios', 'fechas'), 0.2],
-  ].map(([nombre, hay, parte]) => ({nombre, hay, meta: Math.round(diasMes * parte)}));
+  return rubro().mezclaContenido.map(({nombre, claves, parte, principal}) => ({
+    nombre,
+    hay: de(...claves) + (principal ? (cal.global ? 1 : 0) + cal.entradas.filter((e) => e.variacion || /^Promos/.test(e.plantilla)).length : 0),
+    meta: Math.round(diasMes * parte),
+  }));
 }
 
 let pestanaContenido = 'tips';
@@ -1600,8 +1783,8 @@ async function verContenido(mes) {
   const migas = h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' › ', h('a', {href: `#/mes/${mes}`}, nombreMes(mes)), ' ›');
   if (!cal.global || !cal.global.aprobada) {
     return poner($vista, migas, h('h1', {}, 'Contenido del mes'),
-      h('p', {class: 'sub'}, 'Primero aprueba la promo del mes.'),
-      h('a', {class: 'boton', href: `#/mes/${mes}/promos`}, 'Ir a Promos del mes'));
+      h('p', {class: 'sub'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula} del mes.`),
+      h('a', {class: 'boton', href: `#/mes/${mes}/promos`}, `Ir a ${rubro().nombrePasoPrincipal}`));
   }
   const [anio, m] = mes.split('-').map(Number);
   const diaConNombre = (dia) => `${DIAS_CORTOS[new Date(anio, m - 1, dia).getDay()]} ${dia}`;
@@ -1727,13 +1910,56 @@ async function verContenido(mes) {
         return [h('label', {}, etiqueta), segmentado([['vertical', 'Vertical'], ['cuadrada', 'Cuadrada'], ['horizontal', 'Horizontal (una arriba de otra)']],
           d.forma || 'vertical', (val) => { if (val === 'vertical') delete d.forma; else d.forma = val; repintar(); })];
       }
-      if (clase === 'fondo') { // clips: el fondo del cierre del video con clips (claro o noche)
+      if (clase === 'fondo') {
+        // El fondo por defecto es claro en casi todos, pero la Demo es noche (fondoDefecto en el tipo)
         const def = t.fondoDefecto || 'claro';
         return [h('label', {}, etiqueta), segmentado([['claro', 'Claro'], ['noche', 'Noche']],
           d.fondo || def, (val) => { if (val === def) delete d.fondo; else d.fondo = val; repintar(); })];
       }
+      if (clase === 'pantalla') {
+        return [h('label', {}, etiqueta), segmentado([['agenda', 'Agenda'], ['odontograma', 'Odontograma'], ['cuentas', 'Cuentas'], ['pacientes', 'Pacientes'], ['expediente', 'Expediente']],
+          d.pantalla || 'agenda', (val) => { if (val === 'agenda') delete d.pantalla; else d.pantalla = val; repintar(); })];
+      }
+      if (clase === 'pantallaOpcional') {
+        // La pantalla es opcional de verdad: "Sin pantalla" no dibuja la laptop (Novedades)
+        return [h('label', {}, etiqueta), segmentado([['', 'Sin pantalla'], ['agenda', 'Agenda'], ['odontograma', 'Odontograma'], ['cuentas', 'Cuentas'], ['pacientes', 'Pacientes'], ['expediente', 'Expediente']],
+          d.pantalla || '', (val) => { if (!val) delete d.pantalla; else d.pantalla = val; repintar(); })];
+      }
+      if (clase === 'dispositivo') {
+        return [h('label', {}, etiqueta), segmentado([['laptop', 'Laptop'], ['tablet', 'Tablet']],
+          d.dispositivo || 'laptop', (val) => { if (val === 'laptop') delete d.dispositivo; else d.dispositivo = val; repintar(); })];
+      }
+      if (clase === 'rango') {
+        // Un deslizador 0–100 con su número, como los del encuadre (la ayuda trae el valor por defecto)
+        const inicial = Number(ayuda) || 0;
+        const $num = h('input', {type: 'number', min: 0, max: 100, value: d[clave] ?? inicial, style: 'width:72px;font:inherit;padding:2px 6px;border:1px solid var(--borde);border-radius:8px',
+          oninput: (ev) => {
+            const v = Number(ev.target.value);
+            if (ev.target.value === '' || Number.isNaN(v)) return;
+            const limitado = Math.min(100, Math.max(0, v));
+            $rango.value = limitado;
+            d[clave] = limitado;
+            cambio();
+          }});
+        const $rango = h('input', {type: 'range', min: 0, max: 100, value: d[clave] ?? inicial, oninput: (ev) => { $num.value = ev.target.value; d[clave] = Number(ev.target.value); cambio(); }});
+        return [h('label', {style: 'display:flex;justify-content:space-between;align-items:center;gap:8px'}, etiqueta,
+          h('span', {style: 'display:flex;align-items:center;gap:4px;color:var(--o)'}, $num, '%')), $rango];
+      }
+      if (clase === 'icono') {
+        return [h('label', {}, etiqueta), segmentado(ICONOS_OPCION,
+          d[clave] || 'check', (val) => { if (val === 'check') delete d[clave]; else d[clave] = val; repintar(); })];
+      }
+      if (clase === 'tarjetas') return campoTarjetas(d, () => cambio(), repintar);
+      if (clase === 'novedades') return campoNovedades(d, () => cambio(), repintar);
       if (clase === 'estrellas') {
         return [h('label', {}, etiqueta), seleccion([5, 4, 3].map((n) => [String(n), '★'.repeat(n)]), String(d.estrellas ?? 5), (val) => { d.estrellas = Number(val); cambio(true); })];
+      }
+      if (clase === 'casilla') {
+        // Una casilla sí/no: true = "Y mucho más…"; el nuevo ya trae masLineas: true
+        return [h('label', {}, etiqueta),
+          h('label', {class: 'casilla'},
+            h('input', {type: 'checkbox', checked: d[clave] === true, onchange: (ev) => { d[clave] = ev.target.checked; cambio(true); }}),
+            h('span', {}, ayuda || 'Sí'))];
       }
       const lineas = clase === 'lineas';
       return [
@@ -1755,7 +1981,7 @@ async function verContenido(mes) {
           b.pintar();
         })),
         !t.marcoPropio && h('div', {}, h('label', {}, 'Colores'), seleccion(opciones.temas.map((z) => [z, nombreTema(z)]), e.tema || cal.temaBase, (val) => { e.tema = val; cambio(true); }))),
-      !t.marcoPropio && h('label', {}, 'Estilo'), // clips: VideoClips dibuja su propio marco, sin tema ni estilo
+      !t.marcoPropio && h('label', {}, 'Estilo'),
       !t.marcoPropio && seleccion([['', `Como la promo del mes (${nombreDiseno(disenoMes)})`],
         ...opciones.disenos.map((z) => [z.plantilla, z.estilo ? z.nombre : `${z.nombre} (todavía se ve como el Clásico)`])],
         e.estilo || '', (val) => { if (val) e.estilo = val; else delete e.estilo; cambio(true); }),
@@ -1814,6 +2040,7 @@ async function verContenido(mes) {
                       b.pintar();
                     }}, libro ? 'Actualizar en la biblioteca' : 'Guardar en la biblioteca')
                   : !libro && h('span', {class: 'nota', style: 'margin:0'}, 'Nuevo: entra a la biblioteca al guardar'),
+                ...(BOTONES_TARJETA[t.clave] ? BOTONES_TARJETA[t.clave]({mes, t, x, b}) : []), // clips
               ]
             : [
                 h('button', {class: 'mini primario', onclick: (ev) => {
@@ -1898,7 +2125,7 @@ async function verContenido(mes) {
   pintar();
   poner($vista, migas,
     h('h1', {}, 'Contenido del mes'),
-    h('p', {class: 'sub'}, `Qué sale este mes además de las promos, con el estilo de la promo del mes (${nombreDiseno(disenoMes)}). El día se elige después, en el calendario; las fechas especiales ya traen el suyo.`),
+    h('p', {class: 'sub'}, `${rubro().textoContenidoMes} (${nombreDiseno(disenoMes)}). El día se elige después, en el calendario; las fechas especiales ya traen el suyo.`),
     h('div', {class: 'editor'},
       $lista,
       h('div', {class: 'vista'}, v.$tabs, v.$marco, v.$estado, b.$aviso, b.$botones, v.$descargar)));
@@ -1912,14 +2139,24 @@ async function verContenido(mes) {
 
 // De qué es cada pieza del mes, con su color en el calendario
 const TIPOS_CAL = {
-  mes: ['Promo del mes', '#1d4ed8'],
+  mes: ['Promos del mes', '#1d4ed8'],
   variacion: ['Variación', '#60a5fa'],
   promo: ['Promo', '#2563eb'],
   tips: ['Tip', '#16a34a'],
   testimonios: ['Testimonio', '#d97706'],
-  resultados: ['Resultado', '#9333ea'],
-  recordatorios: ['Recordatorio', '#0891b2'],
-  fechas: ['Fecha especial', '#dc2626'],
+  resultados: ['Antes y después', '#9333ea'],
+  recordatorios: ['Llamado a la acción', '#0891b2'],
+  fechas: ['Anuncio', '#dc2626'],
+  beneficios: ['Beneficio', '#db2777'],
+  consejos: ['Consejo de gestión', '#6366f1'],
+  demos: ['Demo en vivo', '#f43f5e'],
+  comparativos: ['Comparativo', '#0f766e'],
+  opciones: ['Tú eliges', '#7c3aed'],
+  funciones: ['Función destacada', '#0ea5e9'],
+  listas: ['Lista', '#f97316'],
+  mosaicos: ['Mosaico de módulos', '#f59e0b'],
+  novedades: ['Nuevo en InciSoft', '#10b981'],
+  preguntas: ['Pregunta', '#8b5cf6'],
   otro: ['Otra', '#64748b'],
 };
 
@@ -1946,8 +2183,8 @@ async function verCalendario(mes) {
   const migas = h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' › ', h('a', {href: `#/mes/${mes}`}, nombreMes(mes)), ' ›');
   if (!g || !g.aprobada) {
     return poner($vista, migas, h('h1', {}, 'Calendario'),
-      h('p', {class: 'sub'}, 'Primero aprueba la promo del mes.'),
-      h('a', {class: 'boton', href: `#/mes/${mes}/promos`}, 'Ir a Promos del mes'));
+      h('p', {class: 'sub'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula} del mes.`),
+      h('a', {class: 'boton', href: `#/mes/${mes}/promos`}, `Ir a ${rubro().nombrePasoPrincipal}`));
   }
   const [anio, m] = mes.split('-').map(Number);
   const diasMes = new Date(anio, m, 0).getDate();
@@ -1962,7 +2199,7 @@ async function verCalendario(mes) {
   const canales = (x) => (x === g ? ['estado', 'publicacion'] : x.canales);
   const esPromoMes = (x) => x === g || x.repetida === 'promo-del-mes';
   const tipoCal = (x) => (esPromoMes(x) ? 'mes' : x.variacion ? 'variacion' : tipoDe(x) ? tipoDe(x).clave : /^Promos/.test(x.plantilla) ? 'promo' : 'otro');
-  const titulo = (x) => (esPromoMes(x) ? 'Promo del mes' : x.variacion ? x.datos.encabezado || x.variacion : tipoDe(x) ? tituloDe(x) : x.datos.titulo || x.datos.encabezado || x.slug);
+  const titulo = (x) => (esPromoMes(x) ? rubro().nombrePasoPrincipal : x.variacion ? x.datos.encabezado || sinMarcas(x.datos.titulo) || x.variacion : tipoDe(x) ? tituloDe(x) : x.datos.titulo || x.datos.encabezado || x.slug);
   const pieza = (x) => (x.repetida === 'promo-del-mes' ? pieza(g) : {plantilla: x === g ? g.plantilla || 'Promos' : x.plantilla, tema: x.tema || cal.temaBase, datos: x.datos,
     ...(tipoDe(x) ? {estilo: x.estilo || g.plantilla || 'Promos'} : {})});
   // Repetir una pieza otro día: una copia con ese día (la de la promo del mes no copia los datos: usa los de ahora)
@@ -2083,7 +2320,7 @@ async function verCalendario(mes) {
         }}, 'Volver a lo normal'),
         h('button', {class: 'primario', onclick: () => dlg.close()}, 'Listo')));
     dlg.append(h('h3', {style: 'margin:0 0 4px;font-size:20px'}, `${DIAS_SEMANA[dow(d)]} ${d} de ${opciones.meses[m - 1].toLowerCase()}`),
-      h('p', {class: 'nota', style: 'margin:0'}, 'Solo para este día de este mes: un feriado en que la clínica cierra, un domingo especial…'),
+      h('p', {class: 'nota', style: 'margin:0'}, 'Solo para este día de este mes: un feriado, un domingo especial…'),
       $cuerpo);
     pintarDia();
     dlg.addEventListener('close', () => dlg.remove());
@@ -2096,7 +2333,7 @@ async function verCalendario(mes) {
     const dias = structuredClone(diasDePublicar());
     const dlg = h('dialog', {style: 'width:min(640px,94vw)'},
       h('h3', {style: 'margin:0 0 4px;font-size:20px'}, 'Días de la semana'),
-      h('p', {class: 'nota', style: 'margin:0'}, 'Los días en que la clínica publica, para todos los meses (también está en Clínica). Para un día suelto, haz clic en su número en el calendario.'),
+      h('p', {class: 'nota', style: 'margin:0'}, rubro().textoDiasPublicacion),
       casillasDias(dias),
       h('div', {style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:18px'},
         h('button', {onclick: () => dlg.close()}, 'Cancelar'),
@@ -2329,8 +2566,9 @@ async function verCalendario(mes) {
     h('div', {class: 'editor'},
       h('div', {style: 'display:flex;flex-direction:column;gap:12px;min-width:0'},
         $resumen,
-        h('div', {style: 'display:flex;gap:10px;flex-wrap:wrap'}, Object.values(TIPOS_CAL).map(([n, color]) =>
-          h('span', {class: 'nota', style: 'margin:0;display:flex;align-items:center;gap:5px'}, h('span', {style: `width:12px;height:12px;border-radius:3px;background:${color}`}), n))),
+        h('div', {style: 'display:flex;gap:10px;flex-wrap:wrap'}, Object.entries(TIPOS_CAL)
+          .filter(([clave]) => clave in rubro().nombresCalendario)
+          .map(([, [n, color]]) => h('span', {class: 'nota', style: 'margin:0;display:flex;align-items:center;gap:5px'}, h('span', {style: `width:12px;height:12px;border-radius:3px;background:${color}`}), n))),
         $bandeja, $cal),
       h('div', {class: 'vista'}, v.$tabs, v.$marco, v.$estado, $info, h('div', {style: 'margin-top:14px'}), b.$aviso, b.$botones, v.$descargar)));
   v.elegirFormato('publicacion');
@@ -2341,7 +2579,7 @@ async function verCalendario(mes) {
 
 // De qué es una pieza y su título (como en el calendario); g es la promo del mes
 const tipoPieza = (x, g) => (x === g || x.repetida === 'promo-del-mes' ? 'mes' : x.variacion ? 'variacion' : tipoDe(x) ? tipoDe(x).clave : /^Promos/.test(x.plantilla) ? 'promo' : 'otro');
-const tituloPieza = (x, g) => (x === g || x.repetida === 'promo-del-mes' ? 'Promo del mes' : x.variacion ? x.datos.encabezado || x.variacion
+const tituloPieza = (x, g) => (x === g || x.repetida === 'promo-del-mes' ? rubro().nombrePasoPrincipal : x.variacion ? x.datos.encabezado || sinMarcas(x.datos.titulo) || x.variacion
   : tipoDe(x) ? tituloDe(x) : x.datos.titulo || x.datos.encabezado || x.slug);
 const hashtagsClinica = () => clinica.hashtags ?? '#' + clinica.nombre.replace(/\s+/g, '');
 
@@ -2352,8 +2590,8 @@ async function verDescargar(mes) {
   const migas = h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' › ', h('a', {href: `#/mes/${mes}`}, nombreMes(mes)), ' ›');
   if (!g || !g.aprobada) {
     return poner($vista, migas, h('h1', {}, 'Descargar'),
-      h('p', {class: 'sub'}, 'Primero aprueba la promo del mes.'),
-      h('a', {class: 'boton', href: `#/mes/${mes}/promos`}, 'Ir a Promos del mes'));
+      h('p', {class: 'sub'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula} del mes.`),
+      h('a', {class: 'boton', href: `#/mes/${mes}/promos`}, `Ir a ${rubro().nombrePasoPrincipal}`));
   }
   const [anio, m] = mes.split('-').map(Number);
   const diaConNombre = (d) => `${DIAS_SEMANA[new Date(anio, m - 1, d).getDay()]} ${d}`;
@@ -2576,10 +2814,10 @@ async function verArchivosMes(mes) {
 let pestanaBiblioteca = 'fotos';
 async function verBiblioteca() {
   const tipos = [
-    ['fotos', 'Fotos', 'Sonrisas, consultorio, equipo: las que se reutilizan cada mes.'],
+    ['fotos', 'Fotos', 'Dentistas, consultorios, equipo: las que se reutilizan cada mes.'],
     ['recortes', 'Recortes', 'Personas en PNG sin fondo, para el estilo "recorte".'],
-    ['decoraciones', 'Decoraciones', 'Corazones, muela 3D, lentes… en PNG sin fondo.'],
-    ['casos', 'Casos', 'Fotos de antes y después para los resultados. Los textos (tips, testimonios…) se escriben en el paso ③ de cada mes.'],
+    ['decoraciones', 'Decoraciones', 'Íconos, dientes 3D, aparatos… en PNG sin fondo.'],
+    ['casos', 'Casos', rubro().bibliotecaCasosAyuda.replaceAll('{nombre}', clinica.nombre || '')],
     ...(BIBLIOTECA_EXTRA.tabs || []), // clips: pestañas propias (p. ej. "🎬 Clips", con su galería)
   ];
   const [, , ayuda] = tipos.find(([t]) => t === pestanaBiblioteca);
@@ -2648,7 +2886,7 @@ async function verClinica() {
   pintarValores();
 
   poner($vista, 
-    h('h1', {}, 'Clínica'),
+    h('h1', {}, rubro().nombreConfiguracion),
     h('p', {class: 'sub'}, 'Lo que sale en todas las piezas. Se escribe una sola vez.'),
     h('div', {style: 'max-width:820px'},
       seccion('Datos de contacto', true,
@@ -2682,7 +2920,7 @@ async function verClinica() {
 const rutas = [
   [/^#\/?$/, verMeses, 'meses'],
   [/^#\/mes\/(\d{4}-\d{2})$/, verMes, 'meses'],
-  [/^#\/mes\/(\d{4}-\d{2})\/promos$/, verPromos, 'meses'],
+  [/^#\/mes\/(\d{4}-\d{2})\/promos$/, (mes) => rubro().rubro === 'software' ? verCampana(mes) : verPromos(mes), 'meses'],
   [/^#\/mes\/(\d{4}-\d{2})\/variaciones$/, verVariaciones, 'meses'],
   [/^#\/mes\/(\d{4}-\d{2})\/contenido$/, verContenido, 'meses'],
   [/^#\/mes\/(\d{4}-\d{2})\/calendario$/, verCalendario, 'meses'],
@@ -2752,12 +2990,17 @@ window.addEventListener('hashchange', navegar);
 window.addEventListener('beforeunload', (e) => { if (pendiente && pendiente.hayCambios()) e.preventDefault(); });
 (async () => {
   [opciones, clinica] = await Promise.all([api('/api/opciones'), api('/api/clinica')]);
+  const extras = [...TIPOS_CONTENIDO]; // VideoClips y futuras extensiones registradas por scripts externos
+  TIPOS_CONTENIDO.splice(0, TIPOS_CONTENIDO.length, ...opciones.rubro.tiposContenido, ...extras);
+  for (const [clave, nombre] of Object.entries(opciones.rubro.nombresCalendario)) if (TIPOS_CAL[clave]) TIPOS_CAL[clave][0] = nombre;
+  document.querySelector('a[data-nav="clinica"]').textContent = opciones.rubro.nombreConfiguracion;
   document.documentElement.style.setProperty('--p', clinica.colores.principal);
   document.title = `Panel · ${clinica.nombre}`;
   vigilarMotor();
   navegar();
 })();
 </script>
-<script src="clips.js"></script>
+<script src="clips.js"></script><!-- clips -->
+<script src="empresas.js"></script>
 </body>
 </html>

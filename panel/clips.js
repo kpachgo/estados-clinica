@@ -1,8 +1,7 @@
 // Panel: "Video con clips" (plantilla VideoClips). Todo lo nuevo de esta plantilla vive aquí (REGLA DE AISLAMIENTO).
 // Se carga después del script principal (index.html) y usa sus funciones y variables globales: h, poner, api, subir,
-// segmentado, avisar, abrirVideo, tituloDe, sinMarcas, clinica, TIPOS_CONTENIDO, TIPOS_CAL, CAMPOS_EXTRA,
-// BIBLIOTECA_EXTRA, TIPOS_VIDEO_PARA, BOTONES_TARJETA, CLIPS_DE. El espejo de las guías (src/clips/guias.ts) no
-// necesita el bundle de Remotion.
+// segmentado, avisar, abrirVideo, tituloDe, TIPOS_CONTENIDO, TIPOS_CAL, CAMPOS_EXTRA, BIBLIOTECA_EXTRA, TIPOS_VIDEO_PARA,
+// BOTONES_TARJETA, CLIPS_DE. El espejo de las guías (src/clips/guias.ts) no necesita el bundle de Remotion.
 (() => {
   // ---- Las guías (espejo de src/clips/guias.ts): cuánto dura cada espacio y qué grabar ----
   const CIERRE = {clave: 'cierre', nombre: 'Cierre', segundos: 4, queGrabar: 'No se graba: es el cierre de la marca (logo, titular, botón y contacto)'};
@@ -113,6 +112,8 @@
   };
 
   // ---- Biblioteca: la pestaña "🎬 Clips" con su galería propia (miniatura, duración, vertical/horizontal) ----
+  // La ayuda de los clips va SOLO en la línea de ayuda dentro de la pestaña (verBiblio pone el tercer elemento como
+  // subtítulo de la página, y aquí no toca: el subtítulo queda "Lo que se reutiliza mes a mes.").
   BIBLIOTECA_EXTRA.tabs.push(['clips', '🎬 Clips', '']);
   BIBLIOTECA_EXTRA.galeria.clips = async (carpeta) => {
     const cont = h('div');
@@ -277,7 +278,7 @@
     const nCta = palabras(d.cta);
     if (nCta > LIMITE_CTA) lista.push({nivel: 'error', texto: `Cierre: el botón tiene ${nCta} palabras (máximo ${LIMITE_CTA}). Acórtalo para que se lea.`});
     const {sobraC} = programarNarracion(d);
-    if (sobraC > 0 && !sinNarrador()) { // sin narrador no hay voz que no quepa (el video se hace sin voz)
+    if (sobraC > 0 && !sinNarrador()) { // clips: sin narrador no hay voz que no quepa (el video se hace sin voz)
       const sobra = sobraC / FPS;
       const s = Math.max(1, Math.round(sobra));
       lista.push(sobra <= 3 // el servidor alarga el cierre hasta 3 s (MAX_EXTRA_CIERRE); más, detiene con un mensaje
@@ -285,41 +286,6 @@
         : {nivel: 'aviso', texto: `La voz parece durar ~${s} s más que el video: acorta alguna frase o elige una guía más larga.`});
     }
     return lista;
-  };
-
-  // La marca mal escrita: una palabra parecida al nombre de la clínica (sin contar mayúsculas ni acentos) que no sea
-  // el nombre exacto. Se avisa "¿Quisiste decir <nombre>?" y se puede corregir de un clic. El nombre se lee al usarlo
-  // (clinica llega después de cargar este archivo), por eso son funciones y no constantes.
-  const nombreMarca = () => ((clinica && clinica.nombre) || '').trim();
-  const plano = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-  const nombrePlano = () => plano(nombreMarca());
-  // Distancia de Levenshtein: cuántas letras hay que cambiar para llegar de a a b
-  const distancia = (a, b) => {
-    const m = a.length, n = b.length;
-    if (!m) return n; if (!n) return m;
-    const dp = Array.from({length: m + 1}, () => new Array(n + 1).fill(0));
-    for (let i = 0; i <= m; i++) dp[i][0] = i;
-    for (let j = 0; j <= n; j++) dp[0][j] = j;
-    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    return dp[m][n];
-  };
-  const marcaMal = (t) => {
-    const nombre = nombrePlano();
-    if (!nombre) return false;
-    return (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/i).some((w) => {
-      const p = w.toLowerCase();
-      return p && p !== nombre && distancia(p, nombre) <= 2;
-    });
-  };
-  const corregirMarca = (t) => {
-    const nombre = nombreMarca();
-    const objetivo = nombrePlano();
-    if (!nombre) return t || '';
-    return (t || '').replace(/[^\s]+/g, (w) => {
-      const p = plano(w);
-      return p && p !== objetivo && distancia(p, objetivo) <= 2 ? nombre : w;
-    });
   };
 
   CAMPOS_EXTRA.clips = ({d, cambio, repintar, escribir}) => {
@@ -355,8 +321,32 @@
       d.clips = clips;
     };
 
-    // ---- Piezas comunes a las secciones: colores de la barra, la marca mal escrita y las miniaturas ----
+    // ---- Piezas comunes a las 3 secciones: colores de la barra, la marca mal escrita y las miniaturas ----
     const COLORES_CLIP = ['#1A9BEA', '#0d9488', '#7c3aed', '#d97706']; // azul de la marca + tonos bien distintos
+
+    const nombreMarca = () => ((clinica && clinica.nombre) || '').trim();
+    const textoRubro = (t) => String(t || '').replaceAll('{nombre}', nombreMarca()).replaceAll('{cta}', clinica.cta || '');
+    const plano = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const nombrePlano = () => plano(nombreMarca());
+    const distancia = (a, b) => {
+      const m = a.length, n = b.length;
+      if (!m) return n; if (!n) return m;
+      const dp = Array.from({length: m + 1}, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return dp[m][n];
+    };
+    const marcaMal = (t) => {
+      const nombre = nombrePlano();
+      return nombre && (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/i)
+        .some((w) => w && w.toLowerCase() !== nombre && distancia(w.toLowerCase(), nombre) <= 2);
+    };
+    const corregirMarca = (t) => (t || '').replace(/[^\s]+/g, (w) => {
+      const p = plano(w), objetivo = nombrePlano();
+      return p && p !== objetivo && distancia(p, objetivo) <= 2 ? nombreMarca() : w;
+    });
 
     // Aviso debajo de un campo por si la marca quedó mal escrita. `campo` es el <input>/<textarea>; `guardar(txt)`
     // hace lo mismo que su oninput (guarda el dato y refresca). Se vuelve a pintar con av.pintar() en cada oninput.
@@ -559,6 +549,9 @@
       return [h('label', {}, 'Narrador', $cont), $txt, av.$a, h('div', {style: 'display:flex;gap:8px;align-items:center'}, $sug, $esc)];
     };
 
+    // La programación del narrador vive arriba, a nivel del archivo (programarNarracion(d)), para usarla también en
+    // problemasDe y en el botón "🎬 Generar video".
+
     // ---- Sección 1: la pista de video (la lista ordenada de clips, repartida y cortada sola para llenar todo el video) ----
     function seccionVideo() {
       const lista = listaDeClips(d);
@@ -694,9 +687,9 @@
           // El titular y el botón del cierre: guardan igual que antes (escribir() refresca el título y la vista).
           const ponerTitulo = (txt) => { if (txt) d.cierreTitulo = txt; else delete d.cierreTitulo; escribir(); pintarProblemas(); };
           const ponerCta = (txt) => { if (txt) d.cta = txt; else delete d.cta; escribir(); pintarProblemas(); };
-          const $titulo = h('input', {type: 'text', value: d.cierreTitulo || '', placeholder: 'Te esperamos en *' + nombreMarca() + '*',
+          const $titulo = h('input', {type: 'text', value: d.cierreTitulo || '', placeholder: textoRubro(rubro().videoClipsTitulo),
             oninput: (ev) => { ponerTitulo(ev.target.value); avTitulo.pintar(); pedirMiniLuego('cierre', 600); }});
-          const $cta = h('input', {type: 'text', value: d.cta || '', placeholder: clinica.cta,
+          const $cta = h('input', {type: 'text', value: d.cta || '', placeholder: textoRubro(rubro().videoClipsCta),
             oninput: (ev) => { ponerCta(ev.target.value); avCta.pintar(); pedirMiniLuego('cierre', 600); }});
           const avTitulo = avisoMarca($titulo, (txt) => { ponerTitulo(txt); pedirMiniLuego('cierre', 600); });
           const avCta = avisoMarca($cta, (txt) => { ponerCta(txt); pedirMiniLuego('cierre', 600); });
@@ -765,7 +758,7 @@
       const $probar = h('button', {class: 'mini', title: sinNarrador() ? 'El narrador no está instalado en esta PC' : '', disabled: sinNarrador(), onclick: async () => {
         $probar.disabled = true; $probar.textContent = '…';
         try {
-          const r = await api('/api/narracion', json('POST', {texto: 'Hola, soy el narrador de ' + nombreMarca(), voz: voz()}));
+          const r = await api('/api/narracion', json('POST', {texto: textoRubro(rubro().videoClipsPruebaVoz), voz: voz()}));
           await escuchar(r.ruta);
         } catch (e) { avisar(e.message); }
         $probar.disabled = false; $probar.textContent = '▶ Probar voz';
@@ -774,11 +767,11 @@
         if (guia().espacios.some((e) => narracionDe(e.clave)) && !confirm('Algunas frases ya están escritas. ¿Reemplazarlas todas por las que sugiera DeepSeek?')) return;
         $sugerir.disabled = true; $sugerir.textContent = '…';
         const r = await sugerir();
-        $sugerir.disabled = false; $sugerir.textContent = '✨ Sugerir narración';
+        $sugerir.disabled = false; $sugerir.textContent = rubro().sugerirNarracion;
         if (!r) return;
         for (const k of Object.keys(r)) ponerNarracion(k, r[k]);
         repintar();
-      }}, '✨ Sugerir narración');
+      }}, rubro().sugerirNarracion);
       // El selector de la voz se llena con /api/voces (la carpeta de Chatterbox); mientras tanto queda vacío. Si no hay
       // narrador, se repinta una vez con la disponibilidad sabida para mostrar el recuadro y desactivar los botones.
       const $voz = h('div');
@@ -834,7 +827,7 @@
           const clips = {};
           for (const e of guiaDe(d).espacios) if (previos[e.clave]) clips[e.clave] = previos[e.clave];
           d.clips = clips;
-          repintar(); // la lista de video no depende de la guía; solo se podan los textos
+          repintar(); // la lista de video no depende de la guía; solo se podan los textos y el narrador
         }),
         h('div', {class: 'nota', style: 'margin:4px 0 14px'}, `Duración total: ${duracion(totalDe(g))}`),
         h('div', {style: 'margin:0 0 14px'}, $problemas),

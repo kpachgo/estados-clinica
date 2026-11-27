@@ -13,12 +13,13 @@ export const disenoListo = () =>
 // Un espacio que crece con flex. Si lo de adentro no cabe, lo achica (zoom, hasta el 60 %) en vez de empujar
 // lo que sigue: así un mes con textos largos no manda el pie a la franja que tapa Instagram.
 // `style` es el del espacio (flex, padding); `interior`, el de la columna de adentro (justifyContent, alignItems…),
-// que llena todo el alto: así un hijo con flex: 1 sigue estirándose.
-export const Encajar: React.FC<{style: React.CSSProperties; interior?: React.CSSProperties; children: React.ReactNode}> = ({
-  style,
-  interior,
-  children,
-}) => {
+// que llena todo el alto: así un hijo con flex: 1 sigue estirándose. minimo: hasta dónde achica (un dibujo puede más que un texto).
+export const Encajar: React.FC<{
+  style: React.CSSProperties;
+  interior?: React.CSSProperties;
+  minimo?: number;
+  children: React.ReactNode;
+}> = ({style, interior, minimo = 0.6, children}) => {
   const caja = useRef<HTMLDivElement>(null);
   const contenido = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<number | null>(null);
@@ -30,9 +31,9 @@ export const Encajar: React.FC<{style: React.CSSProperties; interior?: React.CSS
       const estilo = getComputedStyle(c);
       const disponible = c.clientHeight - parseFloat(estilo.paddingTop) - parseFloat(estilo.paddingBottom);
       const necesita = contenido.current!.offsetHeight;
-      setZoom(necesita > disponible + 1 ? Math.max(0.6, disponible / necesita) : 1);
+      setZoom(necesita > disponible + 1 ? Math.max(minimo, disponible / necesita) : 1);
     });
-  }, []);
+  }, [minimo]);
 
   useEffect(() => {
     if (zoom !== null) continueRender(espera);

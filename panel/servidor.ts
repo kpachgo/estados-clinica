@@ -5,7 +5,9 @@ import path from 'node:path';
 import os from 'node:os';
 import {exec, execFile, spawn} from 'node:child_process';
 import {pipeline} from 'node:stream/promises';
-import {DATOS, RAIZ, iniciarMotor, Motor} from './motor';
+import {DATOS, EMPRESA, RAIZ, iniciarMotor, Motor} from './motor';
+import {EMPRESAS, crearEmpresa, elegirEmpresa, listarEmpresas} from './empresa';
+import {CAMBIO_DE_EMPRESA} from './iniciar';
 import {servirArchivo} from './archivos';
 import {
   MODOS_VIDEO,
@@ -31,11 +33,11 @@ import {DISENOS_PROMO} from '../src/plantillas/disenos';
 import {ESTILOS} from '../src/estilos';
 import {casosRevision} from '../src/lib/revision';
 import {ICONOS} from '../src/componentes/Iconos';
+import {configurarRubro} from '../src/lib/rubros';
 
 const CLINICA = path.join(DATOS, 'clinica', 'clinica.json');
 // Tips, testimonios, casos, recordatorios y fechas especiales que se reutilizan cada mes (paso 3 del panel)
 const CONTENIDO = path.join(DATOS, 'biblioteca', 'contenido.json');
-const TIPOS_CONTENIDO = ['resultados', 'tips', 'testimonios', 'recordatorios', 'fechas', 'videosClips']; // clips
 const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
 const MEDIO = /\.(png|jpe?g|webp|mp4|mov|webm)$/i;
 // Únicas carpetas donde el panel sube y borra archivos
@@ -105,15 +107,57 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
   const r = url.pathname;
   const m = req.method;
 
-  if (r === '/api/estado') return responder(res, 200, {motor: motor ? 'listo' : errorMotor ? 'error' : 'preparando', error: errorMotor});
+  if (r === '/api/estado') return responder(res, 200, {motor: motor ? 'listo' : errorMotor ? 'error' : 'preparando', error: errorMotor, empresa: EMPRESA});
+
+  // Multiempresa (panel/empresa.ts): la lista, crear una, y cambiar de empresa (reinicia el servidor, panel/iniciar.ts)
+  if (r === '/api/empresas' && m === 'GET') return responder(res, 200, {activa: EMPRESA, empresas: listarEmpresas()});
+  if (r === '/api/empresas' && m === 'POST') {
+    const {id, nombre, rubro, desde} = await leerCuerpo(req);
+    if (typeof nombre !== 'string' || !nombre.trim()) return responder(res, 400, {error: 'Falta el nombre'});
+    if (!['clinica', 'software'].includes(rubro)) return responder(res, 400, {error: 'Tipo de empresa desconocido'});
+    const base = listarEmpresas().some((e) => e.id === desde) ? desde : EMPRESA;
+    try {
+      crearEmpresa(String(id ?? ''), nombre.trim(), rubro, base);
+    } catch (e: any) {
+      return responder(res, 400, {error: e.message});
+    }
+    return responder(res, 200, {ok: true});
+  }
+  if (r === '/api/empresa-logo') {
+    const e = listarEmpresas().find((x) => x.id === url.searchParams.get('id'));
+    if (!e?.logo) return responder(res, 404, {error: 'Sin logo'});
+    return servirArchivo(res, path.join(EMPRESAS, e.id), e.logo);
+  }
+  if (r === '/api/empresa' && m === 'POST') {
+    const {id} = await leerCuerpo(req);
+    if (grabacion?.corriendo) return responder(res, 409, {error: 'Se está haciendo un video: espera a que termine'});
+    if ([...trabajos.values()].some((t) => t.corriendo)) return responder(res, 409, {error: 'Se está generando un mes: espera a que termine'});
+    try {
+      elegirEmpresa(String(id ?? ''));
+    } catch (e: any) {
+      return responder(res, 400, {error: e.message});
+    }
+    responder(res, 200, {ok: true});
+    // El estudio que abrió este panel muestra la empresa vieja: se cierra (se vuelve a abrir con "Abrir en el estudio")
+    if (estudio?.pid) execFile('taskkill', ['/PID', String(estudio.pid), '/T', '/F'], () => {});
+    // Cerrar el Edge del motor antes de salir: si sigue vivo, puede quedarse con el puerto
+    setTimeout(async () => {
+      await motor?.cerrar().catch(() => {});
+      process.exit(CAMBIO_DE_EMPRESA);
+    }, 300);
+    return;
+  }
 
   if (r === '/api/opciones') {
+    const clinica = leerJson(CLINICA);
+    const rubro = configurarRubro(clinica);
     return responder(res, 200, {
-      temas: Object.keys(temas(leerJson(CLINICA))),
+      temas: Object.keys(temas(clinica)),
       iconos: ICONOS,
       meses: NOMBRES_MES,
+      rubro,
       // con estilo: si el contenido del mes tiene el estilo de ese diseño (si no, usa el del Clásico)
-      disenos: DISENOS_PROMO.map((d) => ({...d, estilo: d.plantilla in ESTILOS})),
+      disenos: DISENOS_PROMO.filter((d) => rubro.disenosOfrecidos.includes(d.plantilla)).map((d) => ({...d, estilo: d.plantilla in ESTILOS})),
     });
   }
 
@@ -174,10 +218,13 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       if (!MES.test(mes ?? '')) return responder(res, 400, {error: 'El mes debe ser AAAA-MM'});
       if (fs.existsSync(rutaMes(mes))) return responder(res, 409, {error: 'Ese mes ya existe'});
       for (const sub of ['imagenes', 'videos']) fs.mkdirSync(path.join(DATOS, 'meses', mes, sub), {recursive: true});
+      const rubro = configurarRubro(leerJson(CLINICA));
+      const inicio = structuredClone(rubro.mesNuevo);
+      if (inicio.datos?.titulo === '{mes}') inicio.datos.titulo = NOMBRES_MES[Number(mes.slice(5)) - 1];
       const nuevo: Calendario = {
         mes,
         temaBase: 'marca',
-        global: {dia: 1, aprobada: false, datos: {encabezado: 'Promociones', titulo: NOMBRES_MES[Number(mes.slice(5)) - 1], promos: []}},
+        global: {dia: 1, aprobada: false, ...inicio},
         entradas: [],
       };
       escribirJson(rutaMes(mes), nuevo);
@@ -209,9 +256,11 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
   }
 
   if (r === '/api/contenido') {
+    const rubro = configurarRubro(leerJson(CLINICA));
+    const tiposContenido = [...new Set([...rubro.tiposContenido.map((t) => t.clave), 'videosClips'])]; // clips
     if (m === 'GET') {
       const biblioteca = fs.existsSync(CONTENIDO) ? leerJson(CONTENIDO) : {};
-      for (const t of TIPOS_CONTENIDO) biblioteca[t] = biblioteca[t] ?? [];
+      for (const t of tiposContenido) biblioteca[t] = biblioteca[t] ?? [];
       // En qué meses se usó cada elemento de la biblioteca
       const usos: Record<string, string[]> = {};
       for (const mes of fs.readdirSync(path.join(DATOS, 'meses')).filter((n) => MES.test(n) && fs.existsSync(rutaMes(n))).sort()) {
@@ -223,7 +272,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     }
     if (m === 'PUT') {
       const d = await leerCuerpo(req);
-      if (!TIPOS_CONTENIDO.every((t) => Array.isArray(d?.[t]))) return responder(res, 400, {error: 'Biblioteca inválida'});
+      if (!tiposContenido.every((t) => Array.isArray(d?.[t]))) return responder(res, 400, {error: 'Biblioteca inválida'});
       escribirJson(CONTENIDO, d);
       return responder(res, 200, {ok: true});
     }
@@ -247,9 +296,9 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
 
   // Las escenas del guion con sus textos (los campos del editor del panel) y el cuadro de cada una para su miniatura
   if (r === '/api/guion' && m === 'POST') {
-    const {datos, cuenta} = await leerCuerpo(req);
-    const campos = camposDe(datos ?? {}, leerJson(CLINICA), Number(cuenta) || undefined);
-    const escenas = cuadrosDe(escenasDe(datos ?? {}, Number(cuenta) || undefined), FPS).map((x) => ({
+    const {datos, cuenta, plantilla} = await leerCuerpo(req);
+    const campos = camposDe(datos ?? {}, leerJson(CLINICA), Number(cuenta) || undefined, plantilla);
+    const escenas = cuadrosDe(escenasDe(datos ?? {}, Number(cuenta) || undefined, plantilla), FPS).map((x) => ({
       ...x,
       cuadro: x.desde + x.dur - 12, // ya con todo adentro, antes de que empiece a irse
       campos: campos[x.clave],
@@ -399,7 +448,8 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
   // Abre el estudio de Remotion si no está abierto y dice dónde está (el panel abre la pestaña)
   if (r === '/api/estudio' && m === 'POST') {
     if (!(await ocupado(PUERTO_ESTUDIO))) {
-      spawn('npm', ['run', 'estudio', '--', '--no-open'], {cwd: RAIZ, shell: true, stdio: 'ignore', windowsHide: true});
+      // ponytail: un estudio abierto a mano con otra empresa no se detecta; se cierra solo el que abrió este panel
+      estudio = spawn('npm', ['run', 'estudio', '--', '--no-open'], {cwd: RAIZ, shell: true, stdio: 'ignore', windowsHide: true});
       for (let i = 0; i < 120 && !(await ocupado(PUERTO_ESTUDIO)); i++) await new Promise((ok) => setTimeout(ok, 500));
     }
     return responder(res, 200, {url: `http://localhost:${PUERTO_ESTUDIO}`});
@@ -424,6 +474,8 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
   responder(res, 404, {error: 'No existe'});
 }
 
+let estudio: ReturnType<typeof spawn> | null = null;
+
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
   try {
@@ -433,6 +485,7 @@ const servidor = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/') return servirArchivo(res, path.join(RAIZ, 'panel'), 'index.html');
     if (url.pathname === '/clips.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'clips.js'); // clips
+    if (url.pathname === '/empresas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'empresas.js');
     responder(res, 404, {error: 'No existe'});
   } catch (e: any) {
     console.error(e);
@@ -452,13 +505,23 @@ const ocupado = (p: number) =>
   );
 
 (async () => {
-  let puerto = 3000;
-  while (await ocupado(puerto)) puerto++;
+  // Al cambiar de empresa, panel/iniciar.ts vuelve a arrancar en el mismo puerto (el navegador ya está ahí)
+  const fijo = Number(process.argv.find((a) => a.startsWith('--puerto='))?.slice('--puerto='.length));
+  let puerto = fijo || 3000;
+  while (!fijo && (await ocupado(puerto))) puerto++;
+  // Al volver a arrancar en el mismo puerto, el anterior puede tardar unos segundos en soltarlo
+  let intentos = 0;
+  servidor.on('error', (e: any) => {
+    if (e.code !== 'EADDRINUSE' || !fijo || ++intentos > 30) throw e;
+    setTimeout(() => servidor.listen(puerto, '127.0.0.1'), 500);
+  });
   servidor.listen(puerto, '127.0.0.1', () => { // clips: en IPv4, así el servidor de OffthreadVideo de Remotion no toma este mismo puerto
     const url = `http://localhost:${puerto}`;
-    console.log(`Panel de ${leerJson(CLINICA).nombre}: ${url}`);
+    console.log(`Panel de ${leerJson(CLINICA).nombre} (empresa "${EMPRESA}"): ${url}`);
+    process.send?.({puerto});
     console.log('Preparando el motor de imágenes (la primera vez tarda un poco)…');
     motorListo.then(() => motor && console.log('Motor listo.'));
-    if (!process.argv.includes('--sin-abrir')) exec(`start "" "${url}"`);
+    // Con más de una empresa se empieza eligiendo con cuál trabajar
+    if (!process.argv.includes('--sin-abrir')) exec(`start "" "${url}${listarEmpresas().length > 1 ? '/#/empresas' : ''}"`);
   });
 })();

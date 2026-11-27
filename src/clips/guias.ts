@@ -73,8 +73,8 @@ export type DatosVideoClips = {
   guia?: ClaveGuia; // por defecto 'normal'
   clips?: Record<string, DatosClip>; // por espacio: solo el texto, la posición y la narración
   videoClips?: VideoClip[]; // la pista de video: los clips en orden, para llenar TODO el video (incluido el cierre)
-  cierreTitulo?: string; // por defecto 'Te esperamos en *<clinica.nombre>*'
-  cta?: string; // por defecto clinica.cta ('Agenda tu cita')
+  cierreTitulo?: string; // por defecto: src/lib/rubros.ts → videoClipsTitulo
+  cta?: string; // por defecto: src/lib/rubros.ts → videoClipsCta
   fondo?: 'claro' | 'noche'; // el cierre y los huecos sin clip; por defecto 'noche'
   voz?: Voz; // la voz del narrador (una voz de la carpeta de Chatterbox); por defecto 'neutra'
   sonidoClip?: 'normal' | 'bajo' | 'mudo'; // el volumen del clip mientras habla el narrador; por defecto 'bajo'

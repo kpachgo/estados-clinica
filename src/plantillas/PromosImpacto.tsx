@@ -5,6 +5,7 @@ import {leerPromos} from './Promos';
 import {cajaFoto} from './disenos';
 import {FUENTE_GRUESA} from '../marca/fuentes';
 import {useClinica} from '../lib/clinica';
+import {configurarRubro} from '../lib/rubros';
 import {Decoraciones, FotoEncuadrada, circulo} from '../componentes/Lienzo';
 import {Icono} from '../componentes/Iconos';
 import {Parte} from '../video/animacion';
@@ -251,7 +252,7 @@ export const PromosImpacto: React.FC<PlantillaProps> = ({datos, tema, compacto})
             </div>
             <div style={{width: 250, textAlign: 'center', flexShrink: 0}}>
               <Parte papel="logo" en={3} como="rebote">
-                <Img src={staticFile('clinica/logo-color.png')} style={{height: compacto ? 120 : 140}} />
+                <Img src={staticFile('clinica/logo-color.png')} style={configurarRubro(c).logosAnchos ? {width: 240} : {height: compacto ? 120 : 140}} />
               </Parte>
               <Parte papel="pie" nombre="Pagos">
                 <div

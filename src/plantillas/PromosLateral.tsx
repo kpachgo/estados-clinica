@@ -5,6 +5,7 @@ import {leerPromos} from './Promos';
 import {cajaFoto} from './disenos';
 import {FUENTE_GRUESA} from '../marca/fuentes';
 import {useClinica} from '../lib/clinica';
+import {configurarRubro} from '../lib/rubros';
 import {Decoraciones, FotoEncuadrada, circulo} from '../componentes/Lienzo';
 import {Icono} from '../componentes/Iconos';
 import {Encajar} from '../componentes/Encajar';
@@ -173,7 +174,7 @@ export const PromosLateral: React.FC<PlantillaProps> = ({datos, tema, compacto})
             <Parte papel="logo">
               <Img
                 src={staticFile('clinica/logo-blanco.png')}
-                style={{height: compacto ? 120 : 140, filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.45))'}}
+                style={{...(configurarRubro(c).logosAnchos ? {width: compacto ? 380 : 420} : {height: compacto ? 120 : 140}), filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.45))'}}
               />
             </Parte>
             {datos.agenda !== false ? (

@@ -11,6 +11,7 @@ import {spawn} from 'node:child_process';
 import type {ChildProcess} from 'node:child_process';
 import {DATOS, RAIZ} from './motor';
 import {DatosVideoClips, guiaDe} from '../src/clips/guias';
+import {configurarRubro, textoRubro} from '../src/lib/rubros';
 
 // La carpeta de Chatterbox no va fija: cada PC lo instala donde quiere. Se decide UNA vez al cargar, en este orden:
 // 1) la variable de entorno CHATTERBOX_DIR; 2) el archivo chatterbox.local.json en la raíz del proyecto ({"carpeta": "…"});
@@ -253,16 +254,10 @@ export async function sugerirNarracion(datos: DatosVideoClips, clave?: string) {
     return `- ${e.clave} (${e.nombre}, ${e.segundos} s, máximo ${maxPalabras(e.segundos)} palabras). En pantalla: "${enPantalla || '(sin texto)'}". Qué se ve: ${e.queGrabar}.`;
   });
 
-  // El narrador le habla a los pacientes de la clínica (no a otras clínicas): su nombre sale de clinica.json.
-  let nombreClinica = '';
-  try { nombreClinica = (JSON.parse(fs.readFileSync(CLINICA, 'utf8'))?.nombre ?? '').trim(); } catch {}
-  const clinica = nombreClinica || 'tu clínica dental';
-  const sistema =
-    `Eres el narrador de un video corto de ${clinica}, una clínica dental de El Salvador. Hablas de tú, cálido y ` +
-    'cercano, en español neutro. Le hablas a los pacientes, no a otras clínicas: cuentas cómo los atienden, sus ' +
-    'tratamientos, sus promociones y por qué agendar la cita. Te apoyas en el texto en pantalla de cada escena y en lo ' +
-    'que se ve en ella (qué grabar) y lo amplías, sin repetirlo tal cual. No inventes precios, promociones, teléfonos ni ' +
-    'direcciones que no estén en las escenas. El cierre invita a agendar la cita.';
+  let clinica: Record<string, any> = {};
+  try { clinica = JSON.parse(fs.readFileSync(CLINICA, 'utf8')); } catch {}
+  const rubro = configurarRubro(clinica);
+  const sistema = textoRubro(rubro.narradorSistema, {...clinica, nombre: clinica.nombre || (rubro.rubro === 'software' ? 'tu software' : 'tu clínica dental')});
   const usuario =
     `Estas son las escenas del video, con su duración, su texto en pantalla y lo que se ve. Escribe UNA frase por escena, ` +
     `sin pasarte del máximo de palabras de cada una.\n${lineas.join('\n')}\n\nResponde SOLO un JSON con una frase por ` +

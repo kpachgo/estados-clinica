@@ -5,6 +5,7 @@ import {leerPromos} from './Promos';
 import {cajaFoto} from './disenos';
 import {FUENTE_GRUESA, FUENTE_SCRIPT} from '../marca/fuentes';
 import {useClinica} from '../lib/clinica';
+import {configurarRubro} from '../lib/rubros';
 import {Decoraciones, FotoEncuadrada, circulo} from '../componentes/Lienzo';
 import {Footer} from '../componentes/Footer';
 import {Icono} from '../componentes/Iconos';
@@ -46,7 +47,7 @@ export const PromosTarjetas: React.FC<PlantillaProps> = ({datos, tema, compacto}
           <Parte papel="logo">
             <Img
               src={staticFile('clinica/logo-blanco.png')}
-              style={{height: compacto ? 104 : 120, filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.45))'}}
+              style={{...(configurarRubro(c).logosAnchos ? {width: compacto ? 340 : 380} : {height: compacto ? 104 : 120}), filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.45))'}}
             />
           </Parte>
           <Parte papel="encabezado">

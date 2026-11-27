@@ -5,6 +5,7 @@ import {PINCELADA, SOMBRA} from '../plantillas/PromosMinimal';
 import {cajaFoto} from '../plantillas/disenos';
 import {FUENTE_GRUESA} from '../marca/fuentes';
 import {useClinica} from '../lib/clinica';
+import {configurarRubro} from '../lib/rubros';
 import {Decoraciones, FotoEncuadrada, circulo} from '../componentes/Lienzo';
 import {Encajar} from '../componentes/Encajar';
 import {Icono} from '../componentes/Iconos';
@@ -39,7 +40,7 @@ export const minimal: Estilo = {
           <Img
             src={staticFile('clinica/logo-blanco.png')}
             style={{
-              height: compacto ? 96 : 120,
+              ...(configurarRubro(c).logosAnchos ? {width: compacto ? 300 : 360} : {height: compacto ? 96 : 120}),
               alignSelf: centrado ? 'center' : 'flex-start',
               filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.4))',
             }}

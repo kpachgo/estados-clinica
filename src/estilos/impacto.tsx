@@ -6,6 +6,7 @@ import {cajaFoto} from '../plantillas/disenos';
 import {Tema} from '../marca/temas';
 import {FUENTE_GRUESA} from '../marca/fuentes';
 import {useClinica} from '../lib/clinica';
+import {configurarRubro} from '../lib/rubros';
 import {Decoraciones, FotoEncuadrada, circulo} from '../componentes/Lienzo';
 import {Encajar} from '../componentes/Encajar';
 import {Icono} from '../componentes/Iconos';
@@ -96,7 +97,7 @@ export const impacto: Estilo = {
                 {c.direccion}
               </div>
             </div>
-            <Img src={staticFile('clinica/logo-color.png')} style={{height: compacto ? 110 : 130, flexShrink: 0}} />
+            <Img src={staticFile('clinica/logo-color.png')} style={{...(configurarRubro(c).logosAnchos ? {width: compacto ? 230 : 260} : {height: compacto ? 110 : 130}), flexShrink: 0}} />
           </div>
         </AbsoluteFill>
       </AbsoluteFill>

@@ -1,19 +1,19 @@
-// Música de fondo sintetizada para los videos de "Resaltar" y "Guion completo": una copia del sonido de
-// encargos/sound-modelo.js (sound.js), con la armonía A–E–F#m–D a 120 bpm, la misma semilla y los mismos instrumentos,
-// pero con los tiempos sacados de la pieza (src/video/escenas.ts) en vez de edl.js. Dos buses (música y efectos), los
-// efectos salen de los textos en vez de rec/events.json, y guarda el WAV en datos/musica/<sha1>.wav (caché).
+// Música de fondo sintetizada para "Video con clips": una copia del sonido de encargos/sound-modelo.js (sound.js),
+// con la armonía A–E–F#m–D a 120 bpm, la misma semilla y los mismos instrumentos, pero con los tiempos sacados de la
+// pieza (guias.ts) en vez de edl.js, dos buses (música y efectos) para bajar la música con el narrador, y los efectos
+// que salen de los clips y los textos en vez de rec/events.json. Guarda el WAV en datos/musica/<sha1>.wav (caché).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {DATOS} from './motor';
+import {DatosVideoClips, FPS_CLIPS, duracionClips, espaciosDe, programarNarracion, repartirClips} from '../src/clips/guias';
 import type {PiezaProps} from '../src/Pieza'; // música: el tipo de las props de un video
 import {FPS, cuadrosDe, duracionGuion, escenasDe} from '../src/video/escenas'; // música: los tiempos del guion
-import {DatosVideoClips, FPS_CLIPS, duracionClips, espaciosDe, programarNarracion, repartirClips} from '../src/clips/guias'; // clips: los tiempos del video con clips
 
 const CARPETA = path.join(DATOS, 'musica');
 const SR = 44100; // Hz del WAV (estéreo 16 bits)
 const VERSION = 1; // súbelo si cambia el algoritmo: así la caché se regenera sola
-const BAJA_NARRADOR = 0.8; // cuánto baja la música mientras habla el narrador (1 = no baja; el usuario lo ajusta probando)
+const BAJA_NARRADOR = 0.8; // 1 = no baja (se probaron 0.3, 0.45 y 1; el usuario pidió 0.8) // cuánto baja la música mientras habla el narrador (el usuario la va a ajustar probando)
 const ESCALA = [69, 71, 73, 76, 78, 81, 83, 85]; // las notas de los efectos (igual que `view` en sound.js)
 
 // Todo lo que determina el sonido, ya en segundos: sirve para la caché (sha1) y para la síntesis.
@@ -28,12 +28,35 @@ type Plan = {
   golpes?: number[]; // música: segundos de notas suaves (los saltos del botón en Resaltar)
 };
 
+const planDe = (datos: DatosVideoClips): Plan => {
+  const DUR = duracionClips(datos) / FPS_CLIPS;
+  const espacios = espaciosDe(datos);
+  const gancho = espacios.find((e) => e.clave === 'gancho');
+  const espCierre = espacios.find((e) => e.clave === 'cierre');
+  const GANCHO = gancho ? (gancho.inicio + gancho.dur) / FPS_CLIPS : 3.7;
+  const OUTRO = espCierre ? espCierre.inicio / FPS_CLIPS : DUR - 3;
+
+  // Los efectos salen de la pista de video y de los textos (no hay rec/events.json aquí).
+  const clipsInicios = repartirClips(datos).clips.slice(1).map((c) => c.inicio);
+  const textos: number[] = [];
+  for (const esp of espacios) {
+    if (esp.clave === 'cierre') continue;
+    if (datos.clips?.[esp.clave]?.texto) textos.push(esp.inicio / FPS_CLIPS + 0.2); // el en={0.2} de EspacioTexto
+  }
+  const cierre = [OUTRO + 0.5, OUTRO + 0.9]; // el titular entra a los 0.5 y el botón a los 0.9 del cierre
+
+  // Las ventanas del narrador (la pista libre de programarNarracion), en segundos.
+  const ventanas = programarNarracion(datos).frases.map((f) => ({inicio: f.inicioC / FPS_CLIPS, fin: (f.inicioC + f.durC) / FPS_CLIPS}));
+
+  return {DUR, GANCHO, OUTRO, clipsInicios, textos, cierre, ventanas};
+};
+
 const midi = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
 
 // Un bus de audio: estéreo seco + un envío mono al reverb. La música y los efectos van por buses separados, así la
-// curva del narrador (paso 2) solo se aplicará a la música (su envío al reverb también, antes de mezclarlos).
+// curva del narrador solo se aplica a la música (su envío al reverb también, antes de mezclarlos).
 type Bus = {l: Float32Array; r: Float32Array; wet: Float32Array};
 
 function add(b: Bus, t0: number, len: number, fn: (t: number) => number, gain: number, pan = 0, send = 0) {
@@ -113,7 +136,7 @@ function reverb(x: Float32Array, N: number): Float32Array {
 }
 
 // Sintetiza todo el WAV y devuelve el Buffer listo para escribir. Copia de sound.js, con la música y los efectos en
-// buses separados (el paso 2 sumará la curva del narrador, que baja solo la música antes de mezclar).
+// buses separados y la curva del narrador aplicada a la música (y a su envío al reverb) antes de sumar.
 function sintetizar(p: Plan): Buffer {
   seed = 7; // la misma semilla en cada llamada: la misma pieza suena igual
   const N = Math.round(SR * p.DUR);
@@ -140,7 +163,7 @@ function sintetizar(p: Plan): Buffer {
   pad(musica, p.OUTRO, 2.6, [45, 57, 64, 69], 0.05);
   add(musica, p.OUTRO - 0.5, 0.6, whoosh(0.6, true), 0.045, 0, 0.3);
 
-  // ---- efectos ----
+  // ---- efectos (no bajan con el narrador) ----
   for (const ini of p.clipsInicios) add(efectos, ini - 0.5, 0.5, whoosh(0.5, true), 0.03, 0, 0.3); // whoosh al cambiar de clip
   let k = 0;
   for (const t of p.textos) add(efectos, t, 0.8, pluck(midi(ESCALA[k++ % ESCALA.length] + 12), 0.3), 0.04, 0, 0.5); // nota al entrar cada texto
@@ -188,6 +211,14 @@ function sintetizar(p: Plan): Buffer {
   return buf;
 }
 
+// Asegura la música de fondo (o null si el usuario la quitó). La caché (datos/musica/<sha1>.wav) depende de todo lo que
+// cambia el sonido: la duración, el gancho, el cierre, los inicios de los clips, los tiempos de los textos y del
+// narrador, y BAJA_NARRADOR. Se escribe en `.tmp` y se renombra, como los demás archivos del proyecto.
+export function asegurarMusica(datos: DatosVideoClips): {ruta: string} | null {
+  if (datos.musica === 'no') return null;
+  return asegurar(planDe(datos));
+}
+
 // Escribe (o reusa de la caché) el WAV de un plan: mismo sha1 de siempre (VERSION + el plan completo).
 function asegurar(p: Plan): {ruta: string} {
   const sha = crypto.createHash('sha1').update(JSON.stringify({VERSION, ...p})).digest('hex');
@@ -201,11 +232,11 @@ function asegurar(p: Plan): {ruta: string} {
   return {ruta};
 }
 
-// ---- música de "Resaltar" y "Guion completo" ----
+// ---- música de "Resaltar" y "Guion completo" (no VideoClips, que tiene la suya) ----
 // La casilla "🎵 Con música y efectos" de la ventana del video: arma el plan con los tiempos de la pieza y llama a la
 // misma síntesis. Resaltar usa las partes de siempre (PAPELES); el guion, sus escenas (src/video/escenas.ts).
-export function asegurarMusicaVideo(props: Pick<PiezaProps, 'modo' | 'datos' | 'cuenta'>): {ruta: string} | null {
-  const p = props.modo === 'guion' ? planGuion(props.datos, props.cuenta) : planResaltar();
+export function asegurarMusicaVideo(props: Pick<PiezaProps, 'modo' | 'datos' | 'cuenta'> & Partial<Pick<PiezaProps, 'plantilla'>>): {ruta: string} | null {
+  const p = props.modo === 'guion' ? planGuion(props.datos, props.cuenta, props.plantilla) : planResaltar();
   return asegurar(p);
 }
 
@@ -229,9 +260,9 @@ function planResaltar(): Plan {
 
 // Guion completo: el gancho termina con la 1.ª escena y el cierre empieza con la última; un whoosh al entrar cada
 // escena desde la 2.ª y una nota 0.3 s después del inicio de cada una; en el cierre, titular y botón a +0.5 y +0.9.
-function planGuion(datos: Record<string, any>, cuenta?: number): Plan {
-  const escenas = cuadrosDe(escenasDe(datos, cuenta), FPS);
-  const DUR = duracionGuion(datos, FPS, cuenta) / FPS;
+function planGuion(datos: Record<string, any>, cuenta?: number, plantilla?: string): Plan {
+  const escenas = cuadrosDe(escenasDe(datos, cuenta, plantilla), FPS);
+  const DUR = duracionGuion(datos, FPS, cuenta, plantilla) / FPS;
   const primera = escenas[0];
   const ultima = escenas[escenas.length - 1];
   const OUTRO = ultima ? ultima.desde / FPS : DUR - 3;
@@ -244,37 +275,4 @@ function planGuion(datos: Record<string, any>, cuenta?: number): Plan {
     cierre: [OUTRO + 0.5, OUTRO + 0.9], // titular y botón, como en los clips
     ventanas: [],
   };
-}
-
-// ---- música de "Video con clips" ----
-// El plan sale de los tiempos de la guía (src/clips/guias.ts). Las ventanas del narrador se calculan con
-// programarNarracion (la pista libre de las voces): mientras habla, la música baja a BAJA_NARRADOR.
-const planDe = (datos: DatosVideoClips): Plan => {
-  const DUR = duracionClips(datos) / FPS_CLIPS;
-  const espacios = espaciosDe(datos);
-  const gancho = espacios.find((e) => e.clave === 'gancho');
-  const espCierre = espacios.find((e) => e.clave === 'cierre');
-  const GANCHO = gancho ? (gancho.inicio + gancho.dur) / FPS_CLIPS : 3.7;
-  const OUTRO = espCierre ? espCierre.inicio / FPS_CLIPS : DUR - 3;
-
-  // Los efectos salen de la pista de video y de los textos (no hay rec/events.json aquí).
-  const clipsInicios = repartirClips(datos).clips.slice(1).map((c) => c.inicio);
-  const textos: number[] = [];
-  for (const esp of espacios) {
-    if (esp.clave === 'cierre') continue;
-    if (datos.clips?.[esp.clave]?.texto) textos.push(esp.inicio / FPS_CLIPS + 0.2); // el en={0.2} de EspacioTexto
-  }
-  const cierre = [OUTRO + 0.5, OUTRO + 0.9]; // el titular entra a los 0.5 y el botón a los 0.9 del cierre
-
-  // Las ventanas del narrador (la pista libre de programarNarracion), en segundos.
-  const ventanas = programarNarracion(datos).frases.map((f) => ({inicio: f.inicioC / FPS_CLIPS, fin: (f.inicioC + f.durC) / FPS_CLIPS}));
-
-  return {DUR, GANCHO, OUTRO, clipsInicios, textos, cierre, ventanas};
-};
-
-// Asegura la música de fondo (o null si el usuario la quitó). La caché (datos/musica/<sha1>.wav) depende de todo lo que
-// cambia el sonido: la duración, el gancho, el cierre, los inicios de los clips y los tiempos de los textos.
-export function asegurarMusica(datos: DatosVideoClips): {ruta: string} | null {
-  if (datos.musica === 'no') return null;
-  return asegurar(planDe(datos));
 }

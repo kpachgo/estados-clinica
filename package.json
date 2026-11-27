@@ -4,8 +4,8 @@
   "private": true,
   "description": "Plantillas de estados y publicaciones mensuales con Remotion",
   "scripts": {
-    "dev": "tsx panel/servidor.ts",
-    "estudio": "remotion studio src/index.ts --public-dir datos --port 3100 --disable-interactivity",
+    "dev": "tsx panel/iniciar.ts",
+    "estudio": "remotion studio src/index.ts --port 3100 --disable-interactivity",
     "render": "tsx scripts/render-mes.ts",
     "revisar": "tsx scripts/revisar-diseno.ts",
     "revisar-guion": "tsx scripts/revisar-guion.ts"

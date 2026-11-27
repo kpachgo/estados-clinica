@@ -1,5 +1,6 @@
 // Revisa diseños de promos en los casos difíciles (src/lib/revision.ts), con las marcas automáticas.
 // Uso: npm run revisar -- [Plantilla|todos] [AAAA-MM]   (por defecto: todos los diseños y el último mes)
+// Una plantilla de software (Beneficio…) se revisa con sus propios casos (src/software/casos.ts), sin mes.
 // Escribe una hoja en %TEMP%/estados-clinica-revision/ y lista los problemas. Sale con código 1 si encuentra alguno.
 // Lo usa Claude antes de entregar un diseño nuevo (ver "Reglas para un diseño nuevo" en CLAUDE.md).
 // También revisa su video (Resaltar, src/video): el último cuadro tiene que ser igual a la imagen, en el primero no se
@@ -10,7 +11,8 @@ import path from 'node:path';
 import {Calendario, Formato} from '../src/lib/calendario';
 import {casosRevision} from '../src/lib/revision';
 import {DISENOS_PROMO} from '../src/plantillas/disenos';
-import {CASOS_CLIPS} from '../src/clips/casos'; // clips
+import {CASOS_SOFTWARE} from '../src/software/casos';
+import {CASOS_CLIPS} from '../src/clips/casos';
 import type {Problema} from '../src/componentes/Revision';
 import {DURACION_RESALTAR} from '../src/video/Video';
 import {DATOS, Motor, iniciarMotor} from '../panel/motor';
@@ -48,21 +50,22 @@ async function revisarVideo(motor: Motor, props: PiezaProps) {
 
 async function main() {
   const [cual = 'todos', mesPedido] = process.argv.slice(2);
-  const software = CASOS_CLIPS[cual]; // clips
+  const casosEspeciales = {...CASOS_SOFTWARE, ...CASOS_CLIPS};
+  const software = casosEspeciales[cual];
   const disenos = software
     ? [{plantilla: cual, nombre: cual}]
     : cual === 'todos'
       ? DISENOS_PROMO
       : DISENOS_PROMO.filter((d) => d.plantilla === cual);
   if (!disenos.length) {
-    const nombres = [...DISENOS_PROMO.map((d) => d.plantilla), ...Object.keys(CASOS_CLIPS)]; // clips
+    const nombres = [...DISENOS_PROMO.map((d) => d.plantilla), ...Object.keys(casosEspeciales)];
     console.error(`No existe el diseño "${cual}". Diseños: ${nombres.join(', ')} o todos.`);
     process.exit(1);
   }
   const clinica = JSON.parse(fs.readFileSync(path.join(DATOS, 'clinica', 'clinica.json'), 'utf8'));
   let mes = 'prueba';
   let casos: {nombre: string; detalle: string; datos: any; tema: string}[];
-  if (software) casos = software.map((c) => ({...c, tema: 'marca'})); // clips
+  if (software) casos = software.map((c) => ({...c, tema: 'marca'}));
   else {
     const meses = fs.readdirSync(path.join(DATOS, 'meses')).filter((m) => /^\d{4}-\d{2}$/.test(m)).sort();
     mes = mesPedido ?? meses[meses.length - 1];
@@ -73,7 +76,7 @@ async function main() {
   const salida = path.join(os.tmpdir(), 'estados-clinica-revision');
   fs.rmSync(salida, {recursive: true, force: true});
 
-  console.log(`Revisando ${disenos.length} diseño(s) con ${software ? 'sus casos de prueba' : `los datos de ${mes}`}…`); // clips
+  console.log(`Revisando ${disenos.length} diseño(s) con ${software ? 'sus casos de prueba' : `los datos de ${mes}`}…`);
   const motor = await iniciarMotor();
   let total = 0;
   const secciones: string[] = [];

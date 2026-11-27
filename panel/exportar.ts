@@ -25,8 +25,8 @@ const archivosDe = (datos: Record<string, any>) =>
     datos.antes,
     datos.despues,
     ...(datos.decoraciones ?? []).map((d: any) => d.img),
-    ...Object.values(datos.clips ?? {}).map((c: any) => c?.clip), // clips: los clips por espacio (formato viejo)
-    ...(datos.videoClips ?? []).map((c: any) => c?.clip), // clips: la pista de video
+    ...Object.values(datos.clips ?? {}).map((c: any) => c && c.clip), // clips: los videos de cada espacio (formato viejo)
+    ...(datos.videoClips ?? []).map((c: any) => c && c.clip), // clips: la pista de video (lista ordenada)
   ].filter((r): r is string => typeof r === 'string' && r !== '');
 
 export function firmaDe(p: Pick<PiezaMes, 'props'>, clinica: Record<string, any>, version: number) {

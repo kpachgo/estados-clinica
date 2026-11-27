@@ -7,10 +7,11 @@ import path from 'node:path';
 import {Calendario, Formato} from '../src/lib/calendario';
 import {Caso, casosRevision} from '../src/lib/revision';
 import {DISENOS_PROMO} from '../src/plantillas/disenos';
-import {cuadrosDe, escenasDe} from '../src/video/escenas';
+import {CASOS_SOFTWARE} from '../src/software/casos';
+import {CASOS_CLIPS} from '../src/clips/casos';
+import {cuadrosDe, escenasDe, PLANTILLAS_SOFTWARE} from '../src/video/escenas';
 import {FPS} from '../src/video/Video';
 import {espaciosDe, repartirClips, FPS_CLIPS} from '../src/clips/guias'; // clips
-import {CASOS_CLIPS} from '../src/clips/casos'; // clips
 import {DATOS, iniciarMotor} from '../panel/motor';
 import type {PiezaProps} from '../src/Pieza';
 
@@ -63,25 +64,73 @@ function casosGuion(datos: Record<string, any>, tema: string): (Caso & {cuenta?:
   ];
 }
 
+// Los casos de una plantilla de software: los suyos (src/software/casos.ts) más dos del guion (textos largos y vacíos
+// del editor), sobre un ejemplo con foto y oferta para que salgan todas las escenas (dolor → beneficio → oferta → cierre).
+function casosSoftware(plantilla: string): (Caso & {cuenta?: number; guion?: Record<string, string>})[] {
+  const base: Record<string, any> = {
+    etiqueta: 'Demo gratis',
+    titulo: 'Aumenta la *rentabilidad* de tu [clínica]',
+    texto: 'Agenda, expediente y cuentas en un solo lugar.',
+    oferta: 'Capacitación y asesoría sin costo extra',
+    hasta: 'Hasta el 31 de octubre',
+    cta: 'Solicita tu demo gratis',
+    pantalla: 'agenda',
+    foto: 'biblioteca/fotos/smiling-doctor-using-desktop-pc.jpg',
+    fotoPosicionX: 30,
+  };
+  const caso = (nombre: string, detalle: string, cambios: Record<string, any>, guion?: Record<string, string>) => ({
+    nombre,
+    detalle,
+    tema: 'marca',
+    datos: {...base, ...cambios},
+    guion,
+  });
+  return [
+    ...(CASOS_SOFTWARE[plantilla] ?? []).map((c) => ({...c, tema: 'marca' as const})),
+    caso('Textos largos escritos a mano', 'Textos muy largos en el editor del guion: se achican solos.', {}, {
+      'dolor.titulo': '¿Todavía confirmas cada cita por teléfono y tu recepción no alcanza a atender a los pacientes que están esperando?',
+      'dolor.texto': 'Cada llamada quita tiempo, cada cuaderno se pierde y al final del día no sabes cuánto cobraste ni a quién le debes cobrar.',
+      'beneficio.etiqueta': 'Así trabaja una clínica con InciSoft',
+      'beneficio.titulo': 'Controla tu agenda, tus pacientes, tus cuentas y tu inventario desde cualquier *computadora* de tu clínica',
+      'beneficio.texto': 'Todo lo que hoy llevas en cuadernos, hojas de Excel y mensajes sueltos queda en un solo lugar, ordenado y respaldado.',
+      'oferta.titulo': 'Capacitación para todo tu equipo y asesoría personalizada sin costo extra',
+      'oferta.hasta': 'Solo para las clínicas que se registren antes del 31 de octubre',
+      'cierre.titulo': '¡Escríbenos hoy y solicita tu demo en vivo sin ningún compromiso!',
+    }),
+    caso('Textos vacíos', 'Textos del guion que el usuario dejó vacíos: no salen (ni su espacio).', {}, {
+      'dolor.titulo': '',
+      'dolor.texto': '',
+      'beneficio.texto': '',
+      'oferta.hasta': '',
+      'cierre.titulo': '',
+    }),
+  ];
+}
+
 async function main() {
   const [cual = 'PromosImpacto', mesPedido] = process.argv.slice(2);
+  const esSoftware = (p: string) => PLANTILLAS_SOFTWARE.includes(p);
   const esClips = (p: string) => p === 'VideoClips'; // clips
-  const disenos = esClips(cual)
-    ? [{plantilla: cual, nombre: cual}]
-    : cual === 'todos'
-      ? DISENOS_PROMO
-      : DISENOS_PROMO.filter((d) => d.plantilla === cual);
+  // software = las 8 plantillas; una de ellas, o las promos (todos / una promo)
+  const disenos =
+    cual === 'software'
+      ? PLANTILLAS_SOFTWARE.map((p) => ({plantilla: p, nombre: p}))
+      : esSoftware(cual) || esClips(cual)
+        ? [{plantilla: cual, nombre: cual}]
+        : cual === 'todos'
+          ? DISENOS_PROMO
+          : DISENOS_PROMO.filter((d) => d.plantilla === cual);
   if (!disenos.length) {
-    console.error(`No existe el diseño "${cual}". Diseños: ${DISENOS_PROMO.map((d) => d.plantilla).join(', ')}, VideoClips o todos.`); // clips
+    console.error(`No existe el diseño "${cual}". Diseños: ${DISENOS_PROMO.map((d) => d.plantilla).join(', ')}, ${PLANTILLAS_SOFTWARE.join(', ')}, VideoClips, software o todos.`); // clips
     process.exit(1);
   }
   const clinica = JSON.parse(fs.readFileSync(path.join(DATOS, 'clinica', 'clinica.json'), 'utf8'));
-  // Los casos de VideoClips no leen el mes (traen los suyos); los de promos, sí
-  const soloClips = disenos.every((d) => esClips(d.plantilla)); // clips
+  // Los casos de software no leen el mes (cada plantilla trae los suyos); los de promos, sí
+  const soloSoftware = disenos.every((d) => esSoftware(d.plantilla) || esClips(d.plantilla)); // clips
   let mes = 'prueba';
   let promoDatos: Record<string, any> = {};
   let promoTema = 'marca';
-  if (!soloClips) {
+  if (!soloSoftware) {
     const meses = fs.readdirSync(path.join(DATOS, 'meses')).filter((m) => /^\d{4}-\d{2}$/.test(m)).sort();
     mes = mesPedido ?? meses[meses.length - 1];
     const cal: Calendario = JSON.parse(fs.readFileSync(path.join(DATOS, 'meses', mes, 'calendario.json'), 'utf8'));
@@ -92,7 +141,7 @@ async function main() {
   const salida = path.join(os.tmpdir(), 'estados-clinica-guion');
   fs.rmSync(salida, {recursive: true, force: true});
 
-  const fuente = soloClips ? 'casos de prueba' : `datos de ${mes}`; // clips
+  const fuente = soloSoftware ? 'casos de prueba' : `datos de ${mes}`;
   console.log(`Revisando el guion de ${disenos.length} diseño(s) con ${fuente}…`);
   const motor = await iniciarMotor();
   let total = 0;
@@ -100,7 +149,9 @@ async function main() {
   for (const d of disenos) {
     const casos = esClips(d.plantilla) // clips: sus casos de prueba, sin los dos del editor de guion (no aplican)
       ? (CASOS_CLIPS[d.plantilla] ?? []).map((c) => ({...c, tema: 'marca' as const, cuenta: undefined, guion: undefined}))
-      : casosGuion(promoDatos, promoTema);
+      : esSoftware(d.plantilla)
+        ? casosSoftware(d.plantilla)
+        : casosGuion(promoDatos, promoTema);
     let delDiseno = 0;
     const filas: string[] = [];
     for (const [i, caso] of casos.entries()) {
@@ -121,7 +172,7 @@ async function main() {
               }));
               return [...mitad, ...cortes].sort((a, b) => a.desde - b.desde);
             })()
-          : cuadrosDe(escenasDe(caso.datos, caso.cuenta), FPS);
+          : cuadrosDe(escenasDe(caso.datos, caso.cuenta, d.plantilla), FPS);
         const figuras: string[] = [];
         for (const x of escenas) {
           // Ya con todo adentro, antes de que la escena empiece a irse; en un corte, justo en el cuadro del cambio

@@ -12,8 +12,10 @@ import type {Problema} from '../src/componentes/Revision';
 import type {RevisadoVideo} from '../src/video/RevisionVideo';
 import {dentro, servirArchivo} from './archivos';
 
-export const RAIZ = path.resolve(__dirname, '..');
-export const DATOS = path.join(RAIZ, 'datos');
+import {RAIZ, conAliasDatos, datosDe, empresaActiva} from './empresa';
+export {RAIZ};
+export const EMPRESA = empresaActiva();
+export const DATOS = datosDe(EMPRESA); // la carpeta de la empresa con que se trabaja (panel/empresa.ts)
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 // Copias reducidas de las fotos grandes, solo para la vista previa (fuera de datos/: se pueden borrar sin perder nada)
 const COPIAS = path.join(os.tmpdir(), 'estados-clinica-vista');
@@ -70,10 +72,11 @@ export type Motor = {
 };
 
 export async function iniciarMotor(): Promise<Motor> {
-  // Sin public dir: las imágenes se sirven en vivo desde datos/, así una foto recién subida ya sale
+  // Sin public dir: las imágenes se sirven en vivo desde la carpeta de la empresa, así una foto recién subida ya sale
   const carpeta = await bundle({
     entryPoint: path.join(RAIZ, 'src', 'index.ts'),
     publicDir: path.join(os.tmpdir(), 'estados-clinica-sin-public'),
+    webpackOverride: conAliasDatos(DATOS),
   });
   const servidor = http.createServer((req, res) => {
     const ruta = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);

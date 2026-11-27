@@ -7,6 +7,7 @@ import {cargarFuenteMarca, FUENTE_GRUESA} from '../marca/fuentes';
 import {Parte} from '../video/animacion';
 import {Revision} from '../componentes/Revision';
 import {Boton, Contacto, Fondo, Logo, Modo, partesResaltadas, sinMarcas, Titulo} from '../software/piezas';
+import {configurarRubro, textoRubro} from '../lib/rubros';
 import {tamTexto} from '../estilos/estilo';
 import {ClipRepartido, DatosVideoClips, EspacioEnCuadros, FPS_CLIPS, TRANSICION, espaciosDe, listaDeClips, programarNarracion, repartirClips, VideoClip} from './guias';
 
@@ -148,15 +149,17 @@ const TextoClip: React.FC<{texto: string; posicion: 'arriba' | 'abajo'; compacto
 // funde encima; si no lo hay, queda el fondo de la marca. El logo, el titular, el botón y el contacto entran con sus
 // <Parte>. Con video detrás, se dibujan en modo noche (fondo oscuro).
 const Cierre: React.FC<{datos: DatosVideoClips; modo: Modo; compacto: boolean; hayVideo: boolean}> = ({datos, modo, compacto, hayVideo}) => {
-  const {colores: c, nombre, cta: ctaClinica} = useClinica();
+  const clinica = useClinica();
+  const {colores: c} = clinica;
+  const rubro = configurarRubro(clinica);
   const f = useCurrentFrame();
   const t = Math.round(TRANSICION * FPS_CLIPS);
   const velo = interpolate(f, [0, t], [0, 1], clamp);
   const s = compacto
     ? {logo: 460, titulo: 62, boton: 44, contacto: 28, gap: 26}
     : {logo: 600, titulo: 74, boton: 50, contacto: 32, gap: 30};
-  const titulo = datos.cierreTitulo ?? 'Te esperamos en *' + nombre + '*';
-  const cta = datos.cta ?? ctaClinica;
+  const titulo = datos.cierreTitulo ?? textoRubro(rubro.videoClipsTitulo, clinica);
+  const cta = datos.cta ?? textoRubro(rubro.videoClipsCta, clinica);
   const m = hayVideo ? 'noche' : modo;
   return (
     <AbsoluteFill>
