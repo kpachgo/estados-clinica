@@ -1,0 +1,12 @@
+node_modules
+datos/meses/*/salida
+out
+*.mp4
+*.wav
+*.parcial.*
+datos/narraciones
+datos/musica
+empresas/*/meses/*/salida
+empresas/*/narraciones
+empresas/*/musica
+chatterbox.local.json

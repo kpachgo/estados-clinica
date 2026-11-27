@@ -1,0 +1,394 @@
+{
+  "resultados": [],
+  "tips": [
+    {
+      "id": "tip-cepillate-2-minutos",
+      "datos": {
+        "titulo": "Cepíllate 2 minutos",
+        "texto": "Divide tu boca en 4 partes y dedica 30 segundos a cada una. No olvides la lengua."
+      }
+    },
+    {
+      "id": "tip-el-hilo-dental-si-importa",
+      "datos": {
+        "titulo": "El hilo dental sí importa",
+        "texto": "El cepillo no llega entre los dientes. Usa hilo una vez al día, de preferencia en la noche."
+      }
+    },
+    {
+      "id": "tip-cambia-tu-cepillo-cada-3-meses",
+      "datos": {
+        "titulo": "Cambia tu cepillo cada 3 meses",
+        "texto": "O antes, si las cerdas ya están abiertas. Y siempre después de una gripe."
+      }
+    },
+    {
+      "id": "tip-escupe-pero-no-enjuagues",
+      "datos": {
+        "titulo": "Escupe, pero no enjuagues",
+        "texto": "Después de cepillarte, escupe la pasta sin enjuagar con agua: así el flúor sigue protegiendo tus dientes."
+      }
+    },
+    {
+      "id": "tip-espera-30-minutos-para-cepillarte",
+      "datos": {
+        "titulo": "Espera 30 minutos para cepillarte",
+        "texto": "Después de cítricos o gaseosas el esmalte está más blando. Enjuágate con agua y cepíllate más tarde."
+      }
+    },
+    {
+      "id": "tip-visitanos-cada-6-meses",
+      "datos": {
+        "titulo": "Visítanos cada 6 meses",
+        "texto": "Una limpieza y una revisión a tiempo evitan tratamientos más largos y más costosos."
+      }
+    },
+    {
+      "id": "tip-si-tus-encias-sangran-te-avisan-algo",
+      "datos": {
+        "titulo": "Si tus encías sangran, te avisan algo",
+        "texto": "Sangrar al cepillarte puede ser señal de gingivitis. Agenda una revisión."
+      }
+    },
+    {
+      "id": "tip-el-azucar-cuantas-veces-no-cuanto",
+      "datos": {
+        "titulo": "El azúcar: cuántas veces, no cuánto",
+        "texto": "Comer dulces a cada rato daña más que comerlos de una vez. Mejor con las comidas."
+      }
+    },
+    {
+      "id": "tip-toma-agua",
+      "datos": {
+        "titulo": "Toma agua",
+        "texto": "Ayuda a limpiar los restos de comida y mantiene la saliva, la defensa natural de tu boca."
+      }
+    },
+    {
+      "id": "tip-tus-dientes-no-son-herramientas",
+      "datos": {
+        "titulo": "Tus dientes no son herramientas",
+        "texto": "Morder hielo o lapiceros, o abrir bolsas con los dientes, puede fracturarlos."
+      }
+    },
+    {
+      "id": "tip-haces-deporte",
+      "datos": {
+        "titulo": "¿Haces deporte?",
+        "texto": "Un protector bucal evita golpes y fracturas en los deportes de contacto."
+      }
+    },
+    {
+      "id": "tip-cepilla-tu-lengua",
+      "datos": {
+        "titulo": "Cepilla tu lengua",
+        "texto": "Ahí se acumulan las bacterias que causan mal aliento. Hazlo suave, de atrás hacia adelante."
+      }
+    },
+    {
+      "id": "tip-si-usas-brackets",
+      "datos": {
+        "titulo": "Si usas brackets",
+        "texto": "Cepíllate después de cada comida y usa cepillo interdental para evitar manchas blancas."
+      }
+    },
+    {
+      "id": "tip-cuida-tu-retenedor",
+      "datos": {
+        "titulo": "Cuida tu retenedor",
+        "texto": "Lávalo a diario con agua fría y jabón suave, y guárdalo siempre en su estuche."
+      }
+    },
+    {
+      "id": "tip-rechinas-los-dientes",
+      "datos": {
+        "titulo": "¿Rechinas los dientes?",
+        "texto": "Si te duele la mandíbula al despertar o tus dientes se ven gastados, puede ser bruxismo. Una guarda los protege."
+      }
+    },
+    {
+      "id": "tip-dientes-sensibles",
+      "datos": {
+        "titulo": "Dientes sensibles",
+        "texto": "Si te duelen con el frío o el calor, usa pasta para dientes sensibles y consúltanos: puede haber desgaste o caries."
+      }
+    },
+    {
+      "id": "tip-los-dientes-de-leche-importan",
+      "datos": {
+        "titulo": "Los dientes de leche importan",
+        "texto": "Guardan el espacio de los dientes permanentes. Trae a tus hijos desde su primer diente."
+      }
+    },
+    {
+      "id": "tip-cepillo-suave-no-duro",
+      "datos": {
+        "titulo": "Cepillo suave, no duro",
+        "texto": "Un cepillo duro, o cepillarte con fuerza, desgasta el esmalte y retrae las encías."
+      }
+    },
+    {
+      "id": "tip-el-cigarro-y-tu-sonrisa",
+      "datos": {
+        "titulo": "El cigarro y tu sonrisa",
+        "texto": "Mancha los dientes, causa mal aliento y aumenta el riesgo de enfermedad de las encías."
+      }
+    },
+    {
+      "id": "tip-mal-aliento-que-no-se-quita",
+      "datos": {
+        "titulo": "¿Mal aliento que no se quita?",
+        "texto": "Puede venir de la lengua, las encías o una caries. Con una revisión encontramos la causa."
+      }
+    },
+    {
+      "id": "tip-embarazo-y-salud-bucal",
+      "datos": {
+        "titulo": "Embarazo y salud bucal",
+        "texto": "Las encías se vuelven más sensibles. Una limpieza durante el embarazo es segura y recomendable."
+      }
+    }
+  ],
+  "testimonios": [],
+  "recordatorios": [
+    {
+      "id": "recordatorio-te-esperamos",
+      "datos": {
+        "etiqueta": "Horarios",
+        "titulo": "Te esperamos",
+        "lineas": [
+          "Lunes a viernes: 8:00 a 5:00",
+          "Sábados: 8:00 a 12:00"
+        ],
+        "cta": "Agenda tu cita"
+      }
+    },
+    {
+      "id": "recordatorio-ya-agendaste-tu-control-del-mes",
+      "datos": {
+        "etiqueta": "Ortodoncia",
+        "titulo": "¿Ya agendaste tu control del mes?",
+        "lineas": [
+          "Tu control mensual mantiene tu tratamiento a tiempo",
+          "Escríbenos para elegir día y hora"
+        ],
+        "cta": "Agenda tu control"
+      }
+    },
+    {
+      "id": "recordatorio-cuando-fue-tu-ultima-limpieza",
+      "datos": {
+        "etiqueta": "Prevención",
+        "titulo": "¿Cuándo fue tu última limpieza?",
+        "lineas": [
+          "Se recomienda cada 6 meses",
+          "Previene caries y problemas de encías"
+        ],
+        "cta": "Agenda tu cita"
+      }
+    },
+    {
+      "id": "recordatorio-paga-como-prefieras",
+      "datos": {
+        "etiqueta": "Formas de pago",
+        "titulo": "Paga como prefieras",
+        "lineas": [
+          "Efectivo",
+          "Tarjeta de crédito y débito",
+          "Transferencia"
+        ],
+        "cta": "Escríbenos"
+      }
+    },
+    {
+      "id": "recordatorio-para-aprovechar-tu-cita",
+      "datos": {
+        "etiqueta": "Antes de tu cita",
+        "titulo": "Para aprovechar tu cita",
+        "lineas": [
+          "Llega 10 minutos antes",
+          "Si no puedes venir, avísanos con tiempo",
+          "Cepíllate antes de venir"
+        ]
+      }
+    },
+    {
+      "id": "recordatorio-te-duele-una-muela",
+      "datos": {
+        "etiqueta": "No esperes",
+        "titulo": "¿Te duele una muela?",
+        "lineas": [
+          "El dolor no se va solo",
+          "Mientras antes, más sencillo el tratamiento"
+        ],
+        "cta": "Agenda tu evaluación"
+      }
+    }
+  ],
+  "fechas": [
+    {
+      "id": "fecha-ano-nuevo",
+      "nombre": "Año Nuevo",
+      "cuando": "01-01",
+      "datos": {
+        "etiqueta": "1 de enero",
+        "titulo": "Feliz Año Nuevo",
+        "subtitulo": "Nuevo año, nueva sonrisa",
+        "texto": "Gracias por confiar en nosotros. Este año seguimos cuidando tu sonrisa."
+      }
+    },
+    {
+      "id": "fecha-dia-del-amor-y-la-amistad",
+      "nombre": "Día del Amor y la Amistad",
+      "cuando": "02-14",
+      "tema": "rojo",
+      "datos": {
+        "etiqueta": "14 de febrero",
+        "titulo": "Amor y Amistad",
+        "subtitulo": "Comparte tu mejor sonrisa",
+        "texto": "Feliz día a todos los que nos regalan una sonrisa."
+      }
+    },
+    {
+      "id": "fecha-dia-mundial-de-la-salud-bucodental",
+      "nombre": "Día Mundial de la Salud Bucodental",
+      "cuando": "03-20",
+      "datos": {
+        "etiqueta": "20 de marzo",
+        "titulo": "Día de la Salud Bucal",
+        "subtitulo": "Cuida tu sonrisa",
+        "texto": "Una boca sana es parte de un cuerpo sano. ¿Cuándo fue tu última revisión?",
+        "cta": "Agenda tu cita"
+      }
+    },
+    {
+      "id": "fecha-dia-de-la-madre",
+      "nombre": "Día de la Madre",
+      "cuando": "05-10",
+      "tema": "rojo",
+      "datos": {
+        "etiqueta": "10 de mayo",
+        "titulo": "Feliz Día de la Madre",
+        "subtitulo": "Gracias por tu sonrisa",
+        "texto": "Para la mujer que nos enseñó a sonreír."
+      }
+    },
+    {
+      "id": "fecha-dia-del-padre",
+      "nombre": "Día del Padre",
+      "cuando": "06-17",
+      "datos": {
+        "etiqueta": "17 de junio",
+        "titulo": "Feliz Día del Padre",
+        "subtitulo": "Gracias por tu ejemplo",
+        "texto": "Para el hombre que siempre nos saca una sonrisa."
+      }
+    },
+    {
+      "id": "fecha-dia-de-la-independencia",
+      "nombre": "Día de la Independencia",
+      "cuando": "09-15",
+      "datos": {
+        "etiqueta": "15 de septiembre",
+        "titulo": "Feliz Día de la Independencia",
+        "subtitulo": "Orgullosos de nuestra tierra"
+      }
+    },
+    {
+      "id": "fecha-dia-del-nino",
+      "nombre": "Día del Niño",
+      "cuando": "10-01",
+      "tema": "verano",
+      "datos": {
+        "etiqueta": "1 de octubre",
+        "titulo": "Feliz Día del Niño",
+        "subtitulo": "Sonrisas pequeñas, grandes cuidados",
+        "texto": "Los dientes de leche también importan: trae a tus hijos a su revisión.",
+        "cta": "Agenda su cita"
+      }
+    },
+    {
+      "id": "fecha-halloween",
+      "nombre": "Halloween",
+      "cuando": "10-31",
+      "datos": {
+        "etiqueta": "31 de octubre",
+        "titulo": "¿Dulce o truco?",
+        "subtitulo": "Disfruta sin descuidar tu sonrisa",
+        "texto": "Después de los dulces, agua y cepillo. Mejor chocolate que caramelos pegajosos."
+      }
+    },
+    {
+      "id": "fecha-black-friday",
+      "nombre": "Black Friday",
+      "cuando": "11-jue4+1",
+      "tema": "blackfriday",
+      "datos": {
+        "etiqueta": "Solo por hoy",
+        "titulo": "Black Friday",
+        "subtitulo": "Precios especiales",
+        "texto": "Escríbenos para conocer las promos del día.",
+        "cta": "Escríbenos"
+      }
+    },
+    {
+      "id": "fecha-nochebuena",
+      "nombre": "Nochebuena",
+      "cuando": "12-24",
+      "tema": "navidad",
+      "datos": {
+        "etiqueta": "24 de diciembre",
+        "titulo": "Feliz Nochebuena",
+        "subtitulo": "Que sonrías mucho",
+        "texto": "Que esta noche la pases rodeado de los que te hacen sonreír."
+      }
+    },
+    {
+      "id": "fecha-navidad",
+      "nombre": "Navidad",
+      "cuando": "12-25",
+      "tema": "navidad",
+      "datos": {
+        "etiqueta": "25 de diciembre",
+        "titulo": "Feliz Navidad",
+        "subtitulo": "Que sonrías mucho",
+        "texto": "Gracias por dejarnos cuidar tu sonrisa este año."
+      }
+    },
+    {
+      "id": "fecha-fin-de-ano",
+      "nombre": "Fin de año",
+      "cuando": "12-31",
+      "tema": "navidad",
+      "datos": {
+        "etiqueta": "31 de diciembre",
+        "titulo": "Feliz fin de año",
+        "subtitulo": "Gracias por este año",
+        "texto": "Nos vemos el próximo año con más sonrisas."
+      }
+    }
+  ],
+  "videosClips": [
+    {
+      "id": "video-clips-mvl1u3ix",
+      "datos": {
+        "guia": "normal",
+        "videoClips": [
+          {
+            "clip": "biblioteca/clips/14250675_2160_3840_30fps.mp4",
+            "seg": 7.43
+          },
+          {
+            "clip": "biblioteca/clips/6998340-hd_1080_1920_25fps.mp4",
+            "seg": 24.4
+          }
+        ],
+        "clips": {
+          "gancho": {
+            "texto": "Llega tu clinica al siguiente nivel"
+          }
+        }
+      }
+    }
+  ]
+}
