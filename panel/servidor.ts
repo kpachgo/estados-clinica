@@ -34,6 +34,7 @@ import {ESTILOS} from '../src/estilos';
 import {casosRevision} from '../src/lib/revision';
 import {ICONOS} from '../src/componentes/Iconos';
 import {configurarRubro} from '../src/lib/rubros';
+import {armarPrompt, preguntarAClaude, validarPropuesta} from './llenar';
 
 const CLINICA = path.join(DATOS, 'clinica', 'clinica.json');
 // Tips, testimonios, casos, recordatorios y fechas especiales que se reutilizan cada mes (paso 3 del panel)
@@ -70,6 +71,41 @@ const escribirJson = (p: string, d: unknown) => {
   fs.renameSync(p + '.tmp', p);
 };
 const rutaMes = (mes: string) => path.join(DATOS, 'meses', mes, 'calendario.json');
+
+const cadenasEn = (valor: unknown, lista: string[] = []): string[] => {
+  if (typeof valor === 'string') lista.push(valor);
+  else if (Array.isArray(valor)) valor.forEach((x) => cadenasEn(x, lista));
+  else if (valor && typeof valor === 'object') Object.values(valor).forEach((x) => cadenasEn(x, lista));
+  return lista;
+};
+
+// Copia únicamente imágenes referenciadas del mes anterior. Las rutas llegan relativas a DATOS y se validan antes de
+// crear el mes, para que nunca puedan salir de meses/<desde>/imagenes.
+const archivosParaNuevoMes = (desde: string, mes: string, solicitados?: unknown) => {
+  const prefijo = `meses/${desde}/imagenes/`;
+  const rutas = solicitados === undefined ? cadenasEn(leerJson(rutaMes(desde))).filter((ruta) => ruta.startsWith(prefijo)) : solicitados;
+  if (!Array.isArray(rutas) || !rutas.every((x) => typeof x === 'string')) throw new Error('La lista de archivos no es válida');
+  return [...new Set(rutas)].map((ruta) => {
+    if (!ruta.startsWith(prefijo) || !/\.(png|jpe?g|webp)$/i.test(ruta)) throw new Error(`Ruta de imagen no permitida: ${ruta}`);
+    const relativa = ruta.slice(prefijo.length);
+    if (!relativa || relativa.split('/').some((parte) => !parte || parte === '.' || parte === '..')) throw new Error(`Ruta de imagen no permitida: ${ruta}`);
+    const origen = path.resolve(DATOS, ...ruta.split('/'));
+    const base = path.resolve(DATOS, 'meses', desde, 'imagenes');
+    if (!origen.startsWith(base + path.sep) || !fs.existsSync(origen) || !fs.statSync(origen).isFile()) throw new Error(`No existe la imagen referenciada: ${ruta}`);
+    return {origen, destino: path.join(DATOS, 'meses', mes, 'imagenes', ...relativa.split('/'))};
+  });
+};
+
+// En qué meses se usó cada elemento de la biblioteca de contenido
+function usosDeContenido() {
+  const usos: Record<string, string[]> = {};
+  for (const mes of fs.readdirSync(path.join(DATOS, 'meses')).filter((n) => MES.test(n) && fs.existsSync(rutaMes(n))).sort()) {
+    for (const e of (leerJson(rutaMes(mes)) as Calendario).entradas) {
+      if (e.contenido) (usos[e.contenido] ??= []).push(mes);
+    }
+  }
+  return usos;
+}
 
 const responder = (res: http.ServerResponse, codigo: number, cuerpo: unknown) => {
   res.writeHead(codigo, {'Content-Type': 'application/json; charset=utf-8'});
@@ -214,10 +250,23 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       return responder(res, 200, meses);
     }
     if (m === 'POST') {
-      const {mes} = await leerCuerpo(req);
+      const {mes, desde, archivos} = await leerCuerpo(req);
       if (!MES.test(mes ?? '')) return responder(res, 400, {error: 'El mes debe ser AAAA-MM'});
       if (fs.existsSync(rutaMes(mes))) return responder(res, 409, {error: 'Ese mes ya existe'});
+      if (desde != null && (!MES.test(desde) || desde === mes || !fs.existsSync(rutaMes(desde)))) {
+        return responder(res, 400, {error: 'El mes que se quiere copiar no existe'});
+      }
+      let copias: {origen: string; destino: string}[] = [];
+      try {
+        if (desde) copias = archivosParaNuevoMes(desde, mes, archivos);
+      } catch (e: any) {
+        return responder(res, 400, {error: e.message});
+      }
       for (const sub of ['imagenes', 'videos']) fs.mkdirSync(path.join(DATOS, 'meses', mes, sub), {recursive: true});
+      for (const copia of copias) {
+        fs.mkdirSync(path.dirname(copia.destino), {recursive: true});
+        fs.copyFileSync(copia.origen, copia.destino);
+      }
       const rubro = configurarRubro(leerJson(CLINICA));
       const inicio = structuredClone(rubro.mesNuevo);
       if (inicio.datos?.titulo === '{mes}') inicio.datos.titulo = NOMBRES_MES[Number(mes.slice(5)) - 1];
@@ -261,20 +310,30 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     if (m === 'GET') {
       const biblioteca = fs.existsSync(CONTENIDO) ? leerJson(CONTENIDO) : {};
       for (const t of tiposContenido) biblioteca[t] = biblioteca[t] ?? [];
-      // En qué meses se usó cada elemento de la biblioteca
-      const usos: Record<string, string[]> = {};
-      for (const mes of fs.readdirSync(path.join(DATOS, 'meses')).filter((n) => MES.test(n) && fs.existsSync(rutaMes(n))).sort()) {
-        for (const e of (leerJson(rutaMes(mes)) as Calendario).entradas) {
-          if (e.contenido) (usos[e.contenido] ??= []).push(mes);
-        }
-      }
-      return responder(res, 200, {biblioteca, usos});
+      return responder(res, 200, {biblioteca, usos: usosDeContenido()});
     }
     if (m === 'PUT') {
       const d = await leerCuerpo(req);
       if (!tiposContenido.every((t) => Array.isArray(d?.[t]))) return responder(res, 400, {error: 'Biblioteca inválida'});
       escribirJson(CONTENIDO, d);
       return responder(res, 200, {ok: true});
+    }
+  }
+
+  // "✨ Llenar el mes" (panel/llenar.ts): Claude propone qué agregar; el panel lo muestra y el usuario elige
+  if (r === '/api/llenar' && m === 'POST') {
+    const p = await leerCuerpo(req);
+    if (!MES.test(p?.mes ?? '') || !Array.isArray(p.faltan)) return responder(res, 400, {error: 'Faltan el mes o lo que falta'});
+    const pedido = {mes: p.mes, faltan: p.faltan, enElMes: Array.isArray(p.enElMes) ? p.enElMes : [], fechasDelMes: Array.isArray(p.fechasDelMes) ? p.fechasDelMes : []};
+    const clinica = leerJson(CLINICA);
+    const rubro = configurarRubro(clinica);
+    const biblioteca = fs.existsSync(CONTENIDO) ? leerJson(CONTENIDO) : {};
+    const usos = usosDeContenido();
+    try {
+      const texto = await preguntarAClaude(armarPrompt(pedido, rubro, clinica, biblioteca, usos));
+      return responder(res, 200, validarPropuesta(texto, pedido, rubro, biblioteca, usos));
+    } catch (e: any) {
+      return responder(res, 502, {error: e.message});
     }
   }
 
@@ -484,6 +543,7 @@ const servidor = http.createServer(async (req, res) => {
       return servirArchivo(res, DATOS, decodeURIComponent(url.pathname.slice('/datos/'.length)), undefined, req.headers.range);
     }
     if (url.pathname === '/') return servirArchivo(res, path.join(RAIZ, 'panel'), 'index.html');
+    if (url.pathname === '/nuevo-mes.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'nuevo-mes.js');
     if (url.pathname === '/clips.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'clips.js'); // clips
     if (url.pathname === '/empresas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'empresas.js');
     responder(res, 404, {error: 'No existe'});

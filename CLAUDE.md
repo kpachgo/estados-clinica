@@ -75,7 +75,11 @@ referencias/ piezas de modelo de estilo
 ① Promo/Campaña del mes (`global`) → ② Variaciones (copias de la promo: semana, "¡Aún estás a tiempo!", últimos días,
 cuenta regresiva) → ③ Contenido (de la biblioteca `biblioteca/contenido.json`) → ④ Calendario (días, acomodar,
 repetir) → ⑤ Descargar (PNG + videos + textos del feed, ZIP). Los pasos ②–⑤ se abren con la promo aprobada.
-**Nada se guarda solo:** Guardar / Descartar y "¿Desea guardar los cambios?" al salir. Detalle de cada paso y del
+**Nuevo mes** puede copiar otro (Meses → "Copiar de"; `panel/nuevo-mes.js`): la promo sin aprobar y con el nombre del
+mes cambiado, las variaciones en sus días nuevos, y el contenido solo si se marca. **"✨ Llenar el mes"** (④ Calendario;
+`panel/llenar.ts`, POST `/api/llenar`): `claude -p` liviano (Sonnet, sin herramientas, ~10 s) elige de la biblioteca lo que
+falta de la mezcla y puede escribir tips o recordatorios nuevos (nunca testimonios ni resultados); el servidor valida
+la respuesta (`panel/llenar.test.ts`) y el panel la muestra con casillas. **Nada se guarda solo:** Guardar / Descartar y "¿Desea guardar los cambios?" al salir. Detalle de cada paso y del
 formato de `calendario.json`: HISTORIA.md.
 
 ## Reglas para un diseño nuevo de promos (resumen; completas en HISTORIA.md)
@@ -95,7 +99,7 @@ formato de `calendario.json`: HISTORIA.md.
 - Renombrar `datos/` → `empresas/orthoplace` (con su panel cerrado).
 - Contacto real y fotos reales (hoy son de ejemplo / Unsplash).
 - ¿Publicación 3:4? ¿Precios en amarillo? ¿Qué diseños quitar?
-- Extras aprobados: "Nuevo mes a partir del anterior" (en curso, Codex), "✨ Llenar el mes", vista "Hoy" en el teléfono.
+- Extra aprobado que falta: vista "Hoy" en el teléfono.
   Descartados: publicar en Instagram/Facebook por API (por ahora), achicar fotos al subir (quiere la resolución
   completa), editar a mano la posición de los elementos (doory: no; ajustes sobre la vista previa: no por ahora).
 

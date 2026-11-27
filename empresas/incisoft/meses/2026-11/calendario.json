@@ -7,12 +7,11 @@
     "plantilla": "Beneficio",
     "datos": {
       "etiqueta": "Solo en noviembre",
-      "titulo": "Recupera el *control* de tu [agenda]",
-      "texto": "InciSoft ordena las citas de tu clínica y responde a tus pacientes por WhatsApp.",
+      "titulo": "No mas perdidas de tiempo [agenda]",
+      "texto": "InciSoft olvida el papel y lápiz, organízate completamente digital.",
       "cta": "Solicita tu demo gratis",
       "oferta": "Capacitación y asesoría sin costo extra",
-      "hasta": "Hasta el 30 de noviembre",
-      "pantalla": "odontograma"
+      "hasta": "Hasta el 30 de noviembre"
     }
   },
   "entradas": [

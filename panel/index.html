@@ -222,6 +222,7 @@
 <main id="vista"></main>
 <div id="aviso"></div>
 
+<script src="nuevo-mes.js"></script>
 <script>
 const $vista = document.getElementById('vista');
 let opciones; // {temas, iconos, meses}
@@ -382,6 +383,17 @@ async function verMeses() {
   const d = meses.length ? new Date(Number(meses[0].mes.slice(0, 4)), Number(meses[0].mes.slice(5)) - 1, 1) : new Date();
   d.setMonth(d.getMonth() + 1);
   const $mes = h('input', {type: 'month', value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`});
+  const $contenido = h('input', {type: 'checkbox'});
+  const $desde = seleccion([
+    ['', 'Vacío'],
+    ...meses.map((m) => [m.mes, nombreMes(m.mes)]),
+  ], meses[0]?.mes || '', () => {
+    $contenido.disabled = !$desde.value;
+    $etiquetaContenido.style.opacity = $desde.value ? '1' : '.55';
+  });
+  const $etiquetaContenido = h('label', {class: 'casilla', style: `margin-top:12px;${meses.length ? '' : 'opacity:.55'}`},
+    $contenido, 'También el contenido (queda sin día, por acomodar)');
+  $contenido.disabled = !meses.length;
   poner($vista, 
     h('h1', {}, 'Meses'),
     h('p', {class: 'sub'}, 'Elige un mes para preparar sus historias y publicaciones.'),
@@ -394,11 +406,46 @@ async function verMeses() {
       h('div', {class: 'tarjeta'},
         h('div', {style: 'font-weight:700;margin-bottom:10px'}, 'Nuevo mes'),
         $mes,
-        h('button', {class: 'primario', style: 'margin-top:12px', onclick: async () => {
+        h('label', {style: 'display:block;margin-top:12px'}, 'Copiar de'),
+        $desde,
+        $etiquetaContenido,
+        h('button', {class: 'primario', style: 'margin-top:12px', onclick: async (ev) => {
+          const boton = ev.currentTarget;
           try {
-            await api('/api/meses', json('POST', {mes: $mes.value}));
+            boton.disabled = true;
+            const desde = $desde.value;
+            if (!desde) {
+              await api('/api/meses', json('POST', {mes: $mes.value}));
+              location.hash = `#/mes/${$mes.value}`;
+              return;
+            }
+            const [anterior, contenido] = await Promise.all([
+              api(`/api/mes?mes=${desde}`),
+              api('/api/contenido'),
+            ]);
+            const beneficios = (contenido.biblioteca.beneficios || []).filter((x) => x.datos.titulo);
+            const fechasEspeciales = new Set(Object.values(contenido.biblioteca).flat()
+              .filter((x) => x && x.cuando).map((x) => x.id));
+            const copia = NuevoMes.copiarCalendario({
+              origen: anterior,
+              mes: $mes.value,
+              nombresMes: opciones.meses,
+              sePublica,
+              proponerVariaciones: (cal) => proponerVariaciones(cal, beneficios),
+              rehacerDatosVariacion: (cal, clave) => rehacerDatosVariacion(cal, clave, beneficios),
+              firma,
+              incluirContenido: $contenido.checked,
+              esContenido: (e) => Boolean(tipoDe(e)),
+              fechasEspeciales,
+            });
+            await api('/api/meses', json('POST', {mes: $mes.value, desde, archivos: copia.archivos}));
+            await api(`/api/mes?mes=${$mes.value}`, json('PUT', copia.calendario));
             location.hash = `#/mes/${$mes.value}`;
-          } catch (e) { avisar(e.message); }
+            avisar(`Copiado de ${opciones.meses[Number(desde.slice(5)) - 1].toLowerCase()}: la promo y ${copia.variaciones} variaciones. Revísala y apruébala.`);
+          } catch (e) {
+            boton.disabled = false;
+            avisar(e.message);
+          }
         }}, 'Crear'))));
 }
 
@@ -1406,6 +1453,33 @@ function firma(g) {
   return (n >>> 0).toString(36);
 }
 
+// Los cambios propios de cada variación, separados del día propuesto. Lo usa también la copia de un mes cuando una
+// clave ya no cabe en el calendario nuevo y, por eso, debe quedar rehecha pero sin día.
+function rehacerDatosVariacion(cal, clave, beneficios = []) {
+  const g = cal.global;
+  const campana = g.plantilla === 'Beneficio';
+  const numeroSemana = Number(/^(?:promo|beneficio)-semana-(\d+)$/.exec(clave)?.[1]);
+  let cambios = {};
+  if (numeroSemana) {
+    if (campana) {
+      const lista = beneficios.length ? beneficios : [null];
+      const beneficio = lista[(numeroSemana - 1) % lista.length];
+      if (beneficio) {
+        const {etiqueta, encabezado, cta, oferta, hasta, ...datos} = beneficio.datos;
+        cambios = {...datos, foto: undefined};
+      } else cambios = {foto: undefined};
+    } else {
+      const promos = (g.datos.promos || []).filter((x) => x.precio || x.texto);
+      cambios = {encabezado: 'Promo de la semana', promos: promos.length ? [promos[(numeroSemana - 1) % promos.length]] : []};
+    }
+  } else if (clave === 'aun-a-tiempo') cambios = {encabezado: '¡Aún estás a tiempo!'};
+  else if (clave === 'ultimos-dias') cambios = {encabezado: 'Últimos días'};
+  else if (clave === 'quedan-3') cambios = {encabezado: 'Quedan 3 días'};
+  else if (clave === 'quedan-2') cambios = {encabezado: 'Quedan 2 días'};
+  else if (clave === 'quedan-1') cambios = {encabezado: '¡Último día!'};
+  return structuredClone({...g.datos, ...cambios});
+}
+
 // Lo que el panel propone a partir de la promo del mes, en los días en que la clínica publica (sePublica):
 // - Promo de la semana: el primer día de feed de cada semana (menos la de la promo del mes), antes de los últimos días.
 // - ¡Aún estás a tiempo! el día de feed más cercano al 15; Últimos días, el último día de feed antes de la cuenta regresiva.
@@ -1424,10 +1498,10 @@ function proponerVariaciones(cal, beneficios = []) {
   const plantilla = g.plantilla || 'Promos';
   const base = firma(g);
   const lista = [];
-  const proponer = (clave, nombre, descripcion, dia, canales, cambios) => lista.push({
+  const proponer = (clave, nombre, descripcion, dia, canales) => lista.push({
     clave, nombre, descripcion,
     entrada: {dia, plantilla, slug: clave, ...(g.tema ? {tema: g.tema} : {}), canales, variacion: clave, base,
-      datos: structuredClone({...g.datos, ...cambios})},
+      datos: rehacerDatosVariacion(cal, clave, beneficios)},
   });
   const dias = Array.from({length: diasMes}, (_, i) => i + 1);
   const historia = (d) => sePublica(cal, d, 'estados');
@@ -1447,22 +1521,19 @@ function proponerVariaciones(cal, beneficios = []) {
   for (const dia of dias) {
     if (!promos.length || dia >= ultimos || !feed(dia) || usadas.has(semana(dia))) continue;
     usadas.add(semana(dia));
-    const p = promos[n % promos.length];
     n++;
     if (campana) {
-      const {etiqueta, encabezado, cta, oferta, hasta, ...beneficio} = p ? p.datos : {};
       proponer(`beneficio-semana-${n}`, `Beneficio de la semana ${n}`, 'Un beneficio distinto, con la oferta de la campaña.', dia,
-        ['estado', 'publicacion'], {...beneficio, foto: undefined});
+        ['estado', 'publicacion']);
     } else {
-      proponer(`promo-semana-${n}`, `Promo de la semana ${n}`, 'Una sola promo, en grande.', dia, ['estado', 'publicacion'],
-        {encabezado: 'Promo de la semana', promos: [p]});
+      proponer(`promo-semana-${n}`, `Promo de la semana ${n}`, 'Una sola promo, en grande.', dia, ['estado', 'publicacion']);
     }
   }
-  proponer('aun-a-tiempo', '¡Aún estás a tiempo!', `${todo}, a mitad de mes.`, cercano(15), ['estado', 'publicacion'], {encabezado: '¡Aún estás a tiempo!'});
-  proponer('ultimos-dias', 'Últimos días', `${todo}, cuando el mes se acaba.`, ultimos, ['estado', 'publicacion'], {encabezado: 'Últimos días'});
+  proponer('aun-a-tiempo', '¡Aún estás a tiempo!', `${todo}, a mitad de mes.`, cercano(15), ['estado', 'publicacion']);
+  proponer('ultimos-dias', 'Últimos días', `${todo}, cuando el mes se acaba.`, ultimos, ['estado', 'publicacion']);
   [[3, 'Quedan 3 días'], [2, 'Quedan 2 días'], [1, '¡Último día!']].forEach(([q, texto], i) => {
     const dia = cuenta[cuenta.length - 3 + i];
-    if (dia) proponer(`quedan-${q}`, `Cuenta regresiva: ${texto}`, `${todo}, solo en historia.`, dia, ['estado'], {encabezado: texto});
+    if (dia) proponer(`quedan-${q}`, `Cuenta regresiva: ${texto}`, `${todo}, solo en historia.`, dia, ['estado']);
   });
   return lista;
 }
@@ -2409,6 +2480,77 @@ async function verCalendario(mes) {
     dlg.showModal();
   }
 
+  // "✨ Llenar el mes": Claude elige de la biblioteca lo que falta para la mezcla (y escribe tips o recordatorios nuevos
+  // si no alcanza). Se muestra la propuesta; lo marcado se agrega y se acomoda. No se guarda solo (panel/llenar.ts).
+  async function llenarMes() {
+    const grupos = rubro().mezclaContenido;
+    const faltan = mezcla(cal).map((x, i) => ({nombre: x.nombre, claves: grupos[i].claves, faltan: grupos[i].principal ? 0 : Math.max(0, x.meta - x.hay)}));
+    if (!faltan.some((f) => f.faltan > 0)) return avisar('La mezcla del mes ya está completa');
+    const dlg = h('dialog', {style: 'width:min(640px,94vw)'});
+    const $cuerpo = h('div', {}, h('p', {class: 'sub'}, 'Claude está eligiendo el contenido del mes… (unos 10 a 30 segundos)'), h('div', {class: 'cargando', style: 'height:80px'}));
+    dlg.append(h('h3', {style: 'margin:0 0 6px;font-size:20px'}, `✨ Llenar ${nombreMes(mes)}`), $cuerpo);
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+    let bib, propuesta;
+    try {
+      bib = (await api('/api/contenido')).biblioteca;
+      const fechasDelMes = (bib.fechas || []).filter((x) => x.cuando && diaDeFecha(x.cuando, anio, m)).map((x) => ({id: x.id, dia: diaDeFecha(x.cuando, anio, m)}));
+      propuesta = await api('/api/llenar', json('POST', {mes, faltan, enElMes: todas().map(titulo), fechasDelMes}));
+    } catch (e) {
+      return poner($cuerpo, h('p', {}, 'No se pudo: ' + e.message), h('button', {onclick: () => dlg.close()}, 'Cerrar'));
+    }
+    const tipoPor = (clave) => TIPOS_CONTENIDO.find((t) => t.clave === clave);
+    const filas = [
+      ...propuesta.elegidos.map((x) => ({x, item: bib[x.clave].find((y) => y.id === x.id), nuevo: false})),
+      ...propuesta.nuevos.map((x) => ({x, item: {datos: x.datos}, nuevo: true})),
+    ].filter((f) => f.item && tipoPor(f.x.clave)).map((f) => ({...f, marcada: true}));
+    if (!filas.length) return poner($cuerpo, h('p', {}, 'Claude no encontró nada para agregar.'), h('button', {onclick: () => dlg.close()}, 'Cerrar'));
+    const agregar = async () => {
+      const elegidas = filas.filter((f) => f.marcada);
+      // Lo escrito por Claude entra a la biblioteca (con un id que no choque) para poder reutilizarlo otros meses
+      const nuevas = elegidas.filter((f) => f.nuevo);
+      for (const f of nuevas) {
+        const t = tipoPor(f.x.clave);
+        const base = slugDe(t, f.item.datos) || t.prefijo;
+        let id = base;
+        for (let i = 2; Object.values(bib).some((l) => l.some((y) => y.id === id)); i++) id = `${base}-${i}`;
+        f.item = {id, datos: f.item.datos};
+        bib[t.clave].push(f.item);
+      }
+      if (nuevas.length) {
+        try { await api('/api/contenido', json('PUT', bib)); } catch (e) { return avisar('No se pudo guardar en la biblioteca: ' + e.message); }
+      }
+      for (const f of elegidas) {
+        const e = entradaDeBiblioteca(tipoPor(f.x.clave), f.item);
+        if (f.x.dia) {
+          e.dia = f.x.dia;
+          const c = e.canales.filter((z) => (z === 'estado' ? diaE(f.x.dia) : diaP(f.x.dia)));
+          if (c.length) e.canales = c;
+        }
+        cal.entradas.push(e);
+      }
+      dlg.close();
+      acomodar(); // pinta y marca el borrador
+      pedirMinis();
+      avisar(`${elegidas.length} agregadas y acomodadas. Revisa y guarda.`);
+    };
+    const $agregar = h('button', {class: 'primario', onclick: agregar});
+    const contar = () => { $agregar.textContent = `Agregar ${filas.filter((f) => f.marcada).length} y acomodar`; $agregar.disabled = !filas.some((f) => f.marcada); };
+    contar();
+    poner($cuerpo,
+      h('p', {class: 'nota', style: 'margin:0 0 10px'}, 'Desmarca lo que no quieras. Nada se guarda hasta "Guardar cambios".'),
+      h('div', {style: 'max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px'},
+        filas.map((f) => h('label', {class: 'fila-agregar', style: 'cursor:pointer;align-items:flex-start'},
+          h('input', {type: 'checkbox', checked: true, style: 'margin-top:4px', onchange: (ev) => { f.marcada = ev.target.checked; contar(); }}),
+          h('div', {style: 'min-width:0;flex:1'},
+            h('b', {}, `${tipoPor(f.x.clave).nombre}${f.x.dia ? ` · día ${f.x.dia}` : ''}${f.nuevo ? ' · ✍ nuevo' : ''}: `, tituloDe(f.item)),
+            f.nuevo && h('div', {class: 'nota', style: 'margin:2px 0 0'}, resumenDe(f.item.datos)),
+            h('div', {class: 'nota', style: 'margin:2px 0 0;font-style:italic'}, f.x.motivo))))),
+      h('div', {style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:16px'},
+        h('button', {onclick: () => dlg.close()}, 'Cancelar'), $agregar));
+  }
+
   // ----- dibujo -----
   let arrastrada = null;
   let imgs = []; // [{clave, $img}]: a cada <img> se le pone su miniatura cuando llega
@@ -2463,6 +2605,7 @@ async function verCalendario(mes) {
       h('div', {style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px'},
         h('b', {}, `Por acomodar (${sinDia.length})`),
         h('button', {class: 'mini primario', disabled: !sinDia.length && !malas, onclick: acomodar}, '✨ Acomodar automático'),
+        h('button', {class: 'mini', onclick: llenarMes, title: 'Claude elige de la biblioteca lo que falta para la mezcla del mes'}, '✨ Llenar el mes'),
         h('button', {class: 'mini', onclick: () => agregarEn(null)}, '＋ Agregar'),
         h('button', {class: 'mini', onclick: editarSemana}, '⚙ Días de la semana'),
         h('span', {class: 'nota', style: 'margin:0'}, sinDia.length ? 'O arrástralas a un día.' : malas ? 'Acomodar automático también mueve las de borde rojo a un día que sí les toca.' : 'Todo tiene día. Arrastra una pieza aquí para quitarle el día.')),
