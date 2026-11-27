@@ -2,6 +2,8 @@
 
 Genera las imágenes del mes de una clínica (estados y publicaciones) a partir de plantillas de Remotion, con un panel web para llenarlas. **Un proyecto por clínica**: esta instalación es de **OrthoPlace**. Remotion hace imágenes fijas con `<Still>`: cada plantilla es un componente React y cada mes es un archivo de datos.
 
+**⚠ NO BORRAR `C:/Users/gkpac/Desktop/Proyectos/Estados-Software-Clips`.** Ahí vive el **Chatterbox** del narrador (`herramientas/chatterbox`, ~5.5 GB: el venv con PyTorch, el modelo y las voces en `voces/`), y este proyecto lo usa por `chatterbox.local.json`. **No está en el respaldo.** Si se borra o se mueve, la voz deja de funcionar. Para moverlo: mover la carpeta completa, cambiar `chatterbox.local.json` y probar "▶ Probar voz" (ver su `LEEME-COMPARTIDO.md`). `Estados-Software` sí se puede borrar: está en `empresas/incisoft` y en el respaldo.
+
 **Multiempresa (26-11-2026).** Un solo código para todas las empresas; ya no hay copias que mantener (`Estados-Software` quedó vieja; `Estados-Software-Clips` sigue aparte solo por su Chatterbox, que se usa con `chatterbox.local.json`). DeepSeek ya no se usa. Respaldo de antes de unir: `../_respaldo-2026-11-26/`. Hay git: un commit por tarea terminada.
 - Cada empresa es una carpeta `empresas/<id>/` (lo que antes era `datos/`: `clinica/clinica.json`, biblioteca, meses, narraciones, música). Hoy: `orthoplace` (enlace a `datos/` mientras no se renombre) e `incisoft` (copiada de Estados-Software sin videos).
 - La activa está en `empresas/activa.json`; `EMPRESA=<id>` o `--empresa=<id>` la cambian para un comando. `panel/empresa.ts` la resuelve; `DATOS` (motor.ts) es esa carpeta. En las plantillas se importa con el alias `@datos/` (webpack, `remotion.config.ts` para el estudio).

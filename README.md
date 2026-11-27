@@ -35,3 +35,7 @@ datos/meses/2026-11/salida/
   resumen-2026-11.html
 ```
 Estados: 1080×1920. Publicaciones: 1080×1350.
+
+## ⚠ Carpeta importante fuera del proyecto
+La voz del narrador usa el Chatterbox de `C:/Users/gkpac/Desktop/Proyectos/Estados-Software-Clips/herramientas/chatterbox`
+(lo dice `chatterbox.local.json`). **No borres `Estados-Software-Clips`**: no está en el respaldo y sin ella no hay voz.
