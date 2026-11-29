@@ -612,7 +612,7 @@ function tarjetaEnfoque(mes, cal) {
               for (const e of cal.entradas) if (e.base === antes) e.base = ahora;
               b.pintar();
               pintarRevision();
-            }}, `Usar el botón del mes ("${ctaDelMes()}")`))))));
+            }}, en.cta ? `Usar el botón del mes ("${ctaDelMes()}")` : `Usar el de la empresa ("${ctaDelMes()}")`))))));
   }
   const campo = (etiqueta, clave, ayuda, area) => h('div', {},
     h('label', {}, etiqueta),
