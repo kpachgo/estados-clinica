@@ -2339,7 +2339,7 @@ async function miniaturaChica(pieza) {
 }
 
 async function verCalendario(mes) {
-  const cal = await api(`/api/mes?mes=${mes}`);
+  const [cal, {videos}] = await Promise.all([api(`/api/mes?mes=${mes}`), api(`/api/videos?mes=${mes}`)]);
   const g = cal.global;
   const migas = h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' › ', h('a', {href: `#/mes/${mes}`}, nombreMes(mes)), ' ›');
   if (!g || !g.aprobada) {
@@ -2374,6 +2374,8 @@ async function verCalendario(mes) {
     pedirMinis();
     avisar(`Se repite el ${diaConNombre(d)}`);
   }
+  // Los videos hechos de una pieza en un formato (se hacen en Variaciones o Contenido; las repeticiones no tienen)
+  const videosDe = (x, canal) => (x === g || x.repetida ? [] : videos.filter((z) => z.slug === x.slug && z.formato === canal));
   const en = (d) => todas().filter((x) => x.dia === d);
   const cuenta = (d, canal) => en(d).filter((x) => canales(x).includes(canal)).length;
   // Lo que está mal de una pieza en su día
@@ -2665,7 +2667,10 @@ async function verCalendario(mes) {
       ondragend: () => { arrastrada = null; },
       onclick: () => { if (!esta) elegir(x, canal); },
     },
-      h('div', {class: 'cal-mini' + (miniaturasCal.has(clave) ? '' : ' cargando')}, $img),
+      h('div', {class: 'cal-mini' + (miniaturasCal.has(clave) ? '' : ' cargando'), style: 'position:relative'}, $img,
+        // 🎬 tiene video al día; ⚠ tiene uno de antes de los últimos cambios
+        videosDe(x, canal).length > 0 && h('span', {style: 'position:absolute;right:1px;bottom:1px;font-size:11px;line-height:1;background:#fff;border-radius:4px;padding:1px'},
+          videosDe(x, canal).some((z) => z.alDia) ? '🎬' : '⚠')),
       h('div', {class: 'cal-canal', style: `background:${color}`}, canal === 'estado' ? 'Historia' : 'Publ.')); // la ficha mide 38 px: "Publicación" no cabe (el nombre entero va en el title)
   }
   const fichas = (lista) => lista.flatMap((x) => canales(x).map((c) => ficha(x, c)));
@@ -2729,6 +2734,15 @@ async function verCalendario(mes) {
       h('div', {style: 'display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px'},
         h('b', {style: 'font-size:17px'}, titulo(x)),
         h('span', {class: 'chip', style: `background:${TIPOS_CAL[tipoCal(x)][1]};color:#fff`}, TIPOS_CAL[tipoCal(x)][0])),
+      ['estado', 'publicacion'].flatMap((c) => videosDe(x, c)).map((z) => h('div', {style: 'margin-top:10px'},
+        h('div', {style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap'},
+          h('b', {}, `🎬 ${nombreVideo(z)}`),
+          h('span', {class: 'chip' + (z.alDia ? ' ok' : ' aviso')}, z.alDia ? 'Al día ✓' : 'De antes de los cambios'),
+          h('a', {href: urlVideo(mes, z), download: bajaVideo(mes, z)}, h('button', {class: 'mini'}, '⬇ MP4'))),
+        h('video', {src: urlVideo(mes, z), controls: true, preload: 'metadata', style: 'width:100%;max-height:260px;margin-top:6px;border-radius:10px;background:#000'}))),
+      x !== g && !x.repetida && h('p', {class: 'nota', style: 'margin:6px 0 0'},
+        videosDe(x, 'estado').length + videosDe(x, 'publicacion').length ? 'Para rehacer un video: ' : 'Sin video. Se hace en ',
+        h('a', {href: `#/mes/${mes}/${x.variacion ? 'variaciones' : 'contenido'}`}, x.variacion ? 'Variaciones' : 'Contenido'), '.'),
       fueraDeDia(x) && h('p', {class: 'nota', style: 'color:#b45309;font-weight:600'},
         `⚠ Ese día no toca ${canales(x).filter((c) => malCanal(x, c)).map((c) => (c === 'estado' ? 'historia' : 'publicación')).join(' ni ')}. Muévela a otro día o cambia "Sale como".`),
       h('div', {class: 'rejilla2'},
