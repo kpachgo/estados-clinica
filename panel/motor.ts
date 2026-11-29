@@ -8,6 +8,7 @@ import type {AddressInfo} from 'node:net';
 import {bundle} from '@remotion/bundler';
 import {openBrowser, renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import type {PiezaProps} from '../src/Pieza';
+import type {PortadaProps} from '../src/portadas/Portada';
 import type {Problema} from '../src/componentes/Revision';
 import type {RevisadoVideo} from '../src/video/RevisionVideo';
 import {dentro, servirArchivo} from './archivos';
@@ -68,6 +69,7 @@ export type Motor = {
   dibujar: (props: PiezaProps, opciones?: {vista?: boolean; cuadro?: number}) => Promise<Pintada>;
   grabar: (props: PiezaProps, archivo: string, avance: (progreso: number) => void) => Promise<void>;
   comparar: (a: Buffer, b: Buffer) => Promise<number>;
+  portada: (props: PortadaProps) => Promise<Buffer>; // src/portadas: la portada o la foto de perfil de una red
   cerrar: () => Promise<void>;
 };
 
@@ -163,6 +165,17 @@ export async function iniciarMotor(): Promise<Motor> {
     return trabajo;
   };
 
+  // Una portada de las redes, en la misma cola que las piezas (con la foto original: es la final)
+  const portada = (props: PortadaProps): Promise<Buffer> => {
+    const trabajo = cola.then(async () => {
+      const composition = await selectComposition({serveUrl, id: 'Portada', inputProps: props, puppeteerInstance: navegador});
+      const {buffer} = await renderStill({composition, serveUrl, inputProps: props, puppeteerInstance: navegador, imageFormat: 'png'});
+      return buffer as Buffer;
+    });
+    cola = trabajo.catch(() => undefined);
+    return trabajo;
+  };
+
   // Un video (composición Video, src/video): aparte de la cola de las imágenes, así la vista previa sigue respondiendo.
   // Con la foto original, como la exportación final. Se escribe aparte y se renombra: uno a medias no pisa al anterior.
   const grabar = async (props: PiezaProps, archivo: string, avance: (progreso: number) => void) => {
@@ -190,6 +203,7 @@ export async function iniciarMotor(): Promise<Motor> {
     dibujar,
     grabar,
     comparar,
+    portada,
     cerrar: async () => {
       await navegador.close({silent: true});
       servidor.close();

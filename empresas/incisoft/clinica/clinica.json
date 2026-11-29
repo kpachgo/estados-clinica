@@ -48,5 +48,9 @@
       5
     ]
   },
-  "rubro": "software"
+  "rubro": "software",
+  "portada": {
+    "titulo": "Software dental para una clínica *digital y en orden*",
+    "texto": "Agenda, expediente, odontograma y cobros en un solo lugar."
+  }
 }

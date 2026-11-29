@@ -34,6 +34,7 @@ import {ESTILOS} from '../src/estilos';
 import {casosRevision} from '../src/lib/revision';
 import {ICONOS} from '../src/componentes/Iconos';
 import {configurarRubro} from '../src/lib/rubros';
+import {NOMBRES_REDES, REDES} from '../src/portadas/Portada';
 import {armarPrompt, preguntarAClaude, validarPropuesta} from './llenar';
 
 const CLINICA = path.join(DATOS, 'clinica', 'clinica.json');
@@ -205,6 +206,32 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       escribirJson(CLINICA, d);
       return responder(res, 200, {ok: true});
     }
+  }
+
+  // Portadas y foto de perfil de las redes (src/portadas): GET la lista (con las que ya están hechas); POST las dibuja
+  // todas de nuevo con lo que hay en clinica.json y las deja en <empresa>/portadas/<red>.png
+  if (r === '/api/portadas') {
+    const dir = path.join(DATOS, 'portadas');
+    if (m === 'POST') {
+      await motorListo;
+      if (!motor) return responder(res, 503, {error: `El motor no arrancó: ${errorMotor}`});
+      fs.mkdirSync(dir, {recursive: true});
+      const clinica = leerJson(CLINICA);
+      for (const red of NOMBRES_REDES) {
+        const png = await motor.portada({red, clinica});
+        fs.writeFileSync(path.join(dir, `${red}.tmp`), png);
+        fs.renameSync(path.join(dir, `${red}.tmp`), path.join(dir, `${red}.png`));
+      }
+    }
+    return responder(
+      res,
+      200,
+      NOMBRES_REDES.map((red) => {
+        const archivo = path.join(dir, `${red}.png`);
+        const hecha = fs.existsSync(archivo);
+        return {red, nombre: REDES[red].nombre, ancho: REDES[red].width, alto: REDES[red].height, ruta: hecha ? `portadas/${red}.png?v=${fs.statSync(archivo).mtimeMs}` : null};
+      }),
+    );
   }
 
   if (r === '/api/archivos') {
@@ -545,6 +572,7 @@ const servidor = http.createServer(async (req, res) => {
     if (url.pathname === '/') return servirArchivo(res, path.join(RAIZ, 'panel'), 'index.html');
     if (url.pathname === '/nuevo-mes.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'nuevo-mes.js');
     if (url.pathname === '/clips.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'clips.js'); // clips
+    if (url.pathname === '/portadas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'portadas.js');
     if (url.pathname === '/empresas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'empresas.js');
     responder(res, 404, {error: 'No existe'});
   } catch (e: any) {

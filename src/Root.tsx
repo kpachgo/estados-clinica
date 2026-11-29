@@ -5,6 +5,7 @@ import {FPS, Video, duracionVideo} from './video/Video';
 import {Calendario, MEDIDAS, VideoGuardado, idVideo, piezaDeVideo, piezasDelMes, propsDeVideo} from './lib/calendario';
 import {Clinica} from './lib/clinica';
 import clinicaJson from '@datos/clinica/clinica.json';
+import {Portada, REDES} from './portadas/Portada';
 
 const clinica = clinicaJson as Clinica;
 
@@ -87,6 +88,15 @@ export const RemotionRoot: React.FC = () => (
         component={Pieza}
         {...MEDIDAS.publicacion}
         defaultProps={{...ejemplo, formato: 'publicacion'}}
+      />
+      {/* Las portadas de las redes (src/portadas): las medidas salen de la red */}
+      <Still
+        id="Portada"
+        component={Portada}
+        width={REDES.facebook.width}
+        height={REDES.facebook.height}
+        defaultProps={{red: 'facebook' as const, clinica}}
+        calculateMetadata={({props}) => ({width: REDES[props.red].width, height: REDES[props.red].height})}
       />
       {/* Los videos del panel: las medidas salen del formato */}
       <Composition
