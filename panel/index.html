@@ -519,6 +519,8 @@ async function verMes(mes) {
   poner($vista, 
     h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' ›'),
     tarjetaEnfoque(mes, cal),
+    ok && h('div', {style: 'display:flex;justify-content:flex-end;margin:-4px 0 10px'},
+      h('button', {class: 'mini', title: 'Volver a editar la campaña con el enfoque nuevo y rehacer las variaciones', onclick: () => rehacerDesdeCampana(mes, cal)}, '↺ Rehacer desde la campaña')),
     !ok && h('p', {class: 'sub'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula} del mes; después se abren los demás pasos.`),
     h('div', {class: 'pasos'},
       paso(1, rubro().nombrePasoPrincipal, rubro().descripcionPasoPrincipal, `#/mes/${mes}/promos`,
@@ -533,6 +535,51 @@ async function verMes(mes) {
         ok ? h('span', {class: 'chip' + (sinDia ? ' aviso' : '')}, sinDia ? 'Hay piezas sin día' : 'Generar y descargar') : h('span', {class: 'chip'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula}`))),
     h('h3', {style: 'margin-top:34px'}, 'Archivos de este mes'),
     h('a', {class: 'boton', href: `#/mes/${mes}/archivos`}, `Imágenes (${imgs.length})  ·  Videos (${vids.length})`));
+}
+
+// Recién aprobada la campaña (no lo estaba): si hay variaciones hechas con la campaña de antes, se va a Variaciones,
+// donde "↻ Rehacer todas" las pone al día
+function irARehacerVariaciones(mes, cal, g, antes) {
+  if (antes || !g.aprobada) return;
+  const viejas = cal.entradas.filter((e) => e.variacion && !e.repetida && e.base && e.base !== firma(g)).length;
+  if (!viejas) return;
+  pendiente = null;
+  location.hash = `#/mes/${mes}/variaciones`;
+  avisar(`Campaña aprobada. Ahora rehaz las ${viejas} variaciones con "↻ Rehacer todas"`);
+}
+
+// "↺ Rehacer desde la campaña" (página del mes), con doble aprobación: el botón y luego escribir REHACER. Quita la
+// aprobación de la campaña para editarla con el enfoque nuevo; al aprobarla de nuevo, Variaciones las rehace todas.
+// El contenido del mes y el calendario no se tocan.
+function rehacerDesdeCampana(mes, cal) {
+  const dlg = h('dialog', {style: 'width:min(520px,94vw)'});
+  const $ok = h('button', {class: 'primario', disabled: true, onclick: async () => {
+    const antes = cal.global.aprobada;
+    cal.global.aprobada = false;
+    try {
+      await api(`/api/mes?mes=${mes}`, json('PUT', cal)); // también guarda lo que se haya escrito en el enfoque
+    } catch (e) {
+      cal.global.aprobada = antes;
+      return avisar('No se guardó: ' + e.message);
+    }
+    dlg.close();
+    pendiente = null;
+    location.hash = `#/mes/${mes}/promos`;
+    avisar('La campaña quedó sin aprobar: edítala y apruébala de nuevo');
+  }}, '↺ Rehacer');
+  dlg.append(
+    h('h3', {style: 'margin:0 0 10px;font-size:20px'}, '¿Rehacer el mes desde la campaña?'),
+    h('ul', {style: 'margin:0 0 12px;padding-left:20px;line-height:1.5'},
+      h('li', {}, `La ${rubro().nombrePrincipalMinuscula} queda sin aprobar, para editarla con el enfoque nuevo.`),
+      h('li', {}, 'Al aprobarla, vas a Variaciones y "↻ Rehacer todas" las hace con la campaña nueva (se pierden los cambios propios de cada variación; el día y "Sale como" se quedan).'),
+      h('li', {}, 'El contenido del mes y el calendario no se tocan.')),
+    h('label', {}, 'Para confirmar, escribe REHACER'),
+    h('input', {type: 'text', style: 'width:100%', oninput: (e) => { $ok.disabled = e.target.value.trim().toUpperCase() !== 'REHACER'; }}),
+    h('div', {style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:14px'},
+      h('button', {onclick: () => dlg.close()}, 'Cancelar'), $ok));
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
 }
 
 // La barra del mes (arriba de todas las pantallas de un mes): el mes, el enfoque en una línea (✎ lleva a editarlo) y los
@@ -586,15 +633,19 @@ function tarjetaEnfoque(mes, cal) {
   const vacio = () => !en.texto && !en.cta && !en.evitar;
   function pintarRevision() {
     const malas = chocan();
+    const ctaMala = chocaConEnfoque('', {cta: ctaDelMes()});
     const propios = new Map(); // botón propio → piezas que lo traen
     for (const x of piezas()) if (x.datos.cta && x.datos.cta !== ctaDelMes()) propios.set(x.datos.cta, [...(propios.get(x.datos.cta) || []), x]);
     const nPropios = [...propios.values()].reduce((n, xs) => n + xs.length, 0);
     poner($resumen,
       vacio() ? h('span', {class: 'nota', style: 'margin:0'}, 'Sin definir: sale el botón de la empresa')
         : [h('span', {class: 'chip'}, `Botón: ${ctaDelMes()}`), en.evitar && h('span', {class: 'chip'}, `Evitar: ${en.evitar}`)],
+      ctaMala && h('span', {class: 'chip aviso'}, '⚠ El botón menciona lo que se evita'),
       malas.length > 0 && h('span', {class: 'chip aviso'}, `⚠ ${malas.length} mencionan lo que se evita`),
       nPropios > 0 && h('span', {class: 'chip'}, `${nPropios} con botón propio`));
     poner($revision,
+      ctaMala && h('div', {class: 'nota', style: 'color:#b45309;margin:0;font-weight:600'},
+        `⚠ El botón del mes ("${ctaDelMes()}") menciona "${ctaMala}", que este mes se evita: escribe otro en "Botón del mes".`),
       malas.length
         ? h('div', {class: 'nota', style: 'color:#b45309;margin:0'}, h('b', {}, `⚠ ${malas.length} ${malas.length === 1 ? 'pieza menciona' : 'piezas mencionan'} algo que este mes se evita: `),
             malas.map(([x, w]) => `${nombre(x)} ("${w}")`).join(' · '))
@@ -619,7 +670,7 @@ function tarjetaEnfoque(mes, cal) {
     h(area ? 'textarea' : 'input', {...(area ? {rows: 2} : {type: 'text', value: en[clave] || ''}), placeholder: ayuda, style: 'width:100%',
       oninput: (e) => { if (e.target.value.trim()) en[clave] = e.target.value; else delete en[clave]; b.pintar(); pintarRevision(); }}, area ? en[clave] || '' : null));
   pintarRevision();
-  const abierto = abrirEnfoque || vacio() || chocan().length > 0;
+  const abierto = abrirEnfoque || vacio() || chocan().length > 0 || Boolean(chocaConEnfoque('', {cta: ctaDelMes()}));
   abrirEnfoque = false;
   return h('details', {class: 'tarjeta enfoque', open: abierto},
     h('summary', {style: 'cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none'},
@@ -1401,6 +1452,7 @@ async function verPromos(mes) {
       avisar('No se guardó: ' + e.message);
     }
     pintarAprobar();
+    irARehacerVariaciones(mes, cal, g, antes);
   }});
   const pintarAprobar = () => {
     const porAprobar = g.aprobada && b.hayCambios();
@@ -1610,6 +1662,7 @@ async function verCampana(mes) {
       avisar('No se guardó: ' + e.message);
     }
     pintarAprobar();
+    irARehacerVariaciones(mes, cal, g, antes);
   }});
   const pintarAprobar = () => {
     const porAprobar = g.aprobada && b.hayCambios();
