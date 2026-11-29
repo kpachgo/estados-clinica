@@ -2547,11 +2547,30 @@ async function verCalendario(mes) {
       const sinDia = d != null ? cal.entradas.filter((e) => e.dia == null) : [];
       const usados = new Set(cal.entradas.map((e) => e.contenido).filter(Boolean));
       const libres = bib[tipo.clave].filter((x) => !usados.has(x.id) && (tipo.clave !== 'fechas' || !x.cuando || diaDeFecha(x.cuando, anio, m)));
+      // De la campaña (② Variaciones): las variaciones sin usar se agregan; las que ya salen otro día y la campaña misma
+      // se repiten aquí (una copia, como "↻ Repetir")
+      const propuestas = proponerVariaciones(cal, (bib.beneficios || []).filter((x) => x.datos.titulo));
+      const enUso = (clave) => cal.entradas.find((e) => e.variacion === clave && !e.repetida);
+      const deCampana = d != null && [
+        h('h3', {style: 'margin:14px 0 4px'}, 'De la campaña'),
+        fila(rubro().nombrePasoPrincipal, 'Sale tal como está ahora', 'Repetir aquí', () => { dlg.close(); repetir(g, d); }),
+        propuestas.map((x) => enUso(x.clave)
+          ? enUso(x.clave).dia !== d && fila(x.nombre, `Ya sale el ${diaConNombre(enUso(x.clave).dia)}`, 'Repetir aquí', () => { dlg.close(); repetir(enUso(x.clave), d); })
+          : fila(x.nombre, x.descripcion, 'Agregar', () => {
+              const e = structuredClone(x.entrada);
+              e.dia = d;
+              const c = e.canales.filter((z) => (z === 'estado' ? diaE(d) : diaP(d)));
+              if (c.length) e.canales = c;
+              cal.entradas.push(e);
+              listo(e);
+            })),
+      ];
       poner($cuerpo,
         sinDia.length > 0 && [
           h('h3', {style: 'margin:14px 0 4px'}, `Por acomodar (${sinDia.length})`),
           sinDia.map((e) => fila(titulo(e), TIPOS_CAL[tipoCal(e)][0], 'Poner aquí', () => { e.dia = d; listo(e); })),
         ],
+        deCampana,
         h('h3', {style: 'margin:14px 0 8px'}, 'De la biblioteca'),
         h('div', {class: 'pestanas'}, TIPOS_CONTENIDO.map((z) =>
           h('button', {class: z === tipo ? 'activo' : '', onclick: () => { tipo = z; pintarDlg(); }}, z.nombre))),
