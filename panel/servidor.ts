@@ -23,7 +23,7 @@ import {
   piezasDeSalida,
   videosDelMes,
 } from './exportar';
-import {Calendario, NOMBRES_MES, piezaDeVideo, propsDeVideo} from '../src/lib/calendario';
+import {Calendario, NOMBRES_MES, clinicaDelMes, piezaDeVideo, propsDeVideo} from '../src/lib/calendario';
 import {asegurarMusica, asegurarMusicaVideo} from './musica'; // clips: la música de fondo sintetizada · música: la de Resaltar y Guion
 import {asegurarNarracion, chatterboxDisponible, narracionesDe, sugerirNarracion, vocesDisponibles} from './narracion'; // clips: el narrador con voz (Chatterbox + DeepSeek)
 import {revisarNarracion} from '../src/clips/guias'; // clips: alarga el cierre o detiene si la voz no cabe
@@ -139,6 +139,11 @@ const nombreLibre = (p: string) => {
     if (!fs.existsSync(q)) return q;
   }
 };
+
+// La empresa con el botón del mes (src/lib/calendario.ts → clinicaDelMes). La vista previa lo recibe del panel
+// (ctaMes), que ya tiene el mes abierto; lo demás lo lee del calendario guardado.
+const conCta = (clinica: any, cta: unknown) => clinicaDelMes(clinica, {enfoque: {cta: typeof cta === 'string' ? cta : ''}});
+const clinicaMes = (mes: string) => clinicaDelMes(leerJson(CLINICA), leerJson(rutaMes(mes)));
 
 async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL) {
   const r = url.pathname;
@@ -356,8 +361,9 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     const rubro = configurarRubro(clinica);
     const biblioteca = fs.existsSync(CONTENIDO) ? leerJson(CONTENIDO) : {};
     const usos = usosDeContenido();
+    const enfoque = fs.existsSync(rutaMes(p.mes)) ? (leerJson(rutaMes(p.mes)) as Calendario).enfoque : undefined;
     try {
-      const texto = await preguntarAClaude(armarPrompt(pedido, rubro, clinica, biblioteca, usos));
+      const texto = await preguntarAClaude(armarPrompt(pedido, rubro, clinica, biblioteca, usos, enfoque));
       return responder(res, 200, validarPropuesta(texto, pedido, rubro, biblioteca, usos));
     } catch (e: any) {
       return responder(res, 502, {error: e.message});
@@ -372,7 +378,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     const cuadro = Number.isInteger(p.cuadro) && p.cuadro >= 0 ? p.cuadro : undefined;
     const video = cuadro === undefined ? {} : {modo: p.modo === 'guion' ? ('guion' as const) : undefined, cuenta: Number(p.cuenta) || undefined, guion: p.guion};
     const {png, problemas} = await motor.dibujar(
-      {plantilla: p.plantilla, tema: p.tema, formato: p.formato, datos: p.datos, estilo: p.estilo, clinica: leerJson(CLINICA), revisar: Boolean(p.revisar), ...video},
+      {plantilla: p.plantilla, tema: p.tema, formato: p.formato, datos: p.datos, estilo: p.estilo, clinica: conCta(leerJson(CLINICA), p.ctaMes), revisar: Boolean(p.revisar), ...video},
       {vista: true, cuadro}, // fotos grandes reducidas: la vista previa sale en ~0.3 s
     );
     // Con revisar, los problemas que encontró la pieza van en un encabezado (la imagen lleva las marcas)
@@ -382,8 +388,8 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
 
   // Las escenas del guion con sus textos (los campos del editor del panel) y el cuadro de cada una para su miniatura
   if (r === '/api/guion' && m === 'POST') {
-    const {datos, cuenta, plantilla} = await leerCuerpo(req);
-    const campos = camposDe(datos ?? {}, leerJson(CLINICA), Number(cuenta) || undefined, plantilla);
+    const {datos, cuenta, plantilla, ctaMes} = await leerCuerpo(req);
+    const campos = camposDe(datos ?? {}, conCta(leerJson(CLINICA), ctaMes), Number(cuenta) || undefined, plantilla);
     const escenas = cuadrosDe(escenasDe(datos ?? {}, Number(cuenta) || undefined, plantilla), FPS).map((x) => ({
       ...x,
       cuadro: x.desde + x.dur - 12, // ya con todo adentro, antes de que empiece a irse
@@ -397,14 +403,14 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     const mes = url.searchParams.get('mes') ?? '';
     if (!MES.test(mes) || !fs.existsSync(rutaMes(mes))) return responder(res, 404, {error: 'Ese mes no existe'});
     const trabajo = trabajos.get(mes) ?? {corriendo: false, hechas: 0, total: 0};
-    if (m === 'GET') return responder(res, 200, {trabajo, piezas: piezasDeSalida(mes, leerJson(rutaMes(mes)), leerJson(CLINICA))});
+    if (m === 'GET') return responder(res, 200, {trabajo, piezas: piezasDeSalida(mes, leerJson(rutaMes(mes)), clinicaMes(mes))});
     if (m === 'POST') {
       if (trabajo.corriendo) return responder(res, 409, {error: 'Ya se está generando'});
       await motorListo;
       if (!motor) return responder(res, 503, {error: `El motor no arrancó: ${errorMotor}`});
       const nuevo = {corriendo: true, hechas: 0, total: 0};
       trabajos.set(mes, nuevo);
-      exportar(mes, leerJson(rutaMes(mes)), leerJson(CLINICA), motor, (hechas, total) => Object.assign(nuevo, {hechas, total})).then(
+      exportar(mes, leerJson(rutaMes(mes)), clinicaMes(mes), motor, (hechas, total) => Object.assign(nuevo, {hechas, total})).then(
         (resultado) => Object.assign(nuevo, {corriendo: false, resultado}),
         (e) => Object.assign(nuevo, {corriendo: false, error: String(e?.message ?? e).split('\n')[0]}),
       );
@@ -422,7 +428,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     if (!semanas.length) return responder(res, 404, {error: 'Esa semana no está generada'});
     // Los textos del feed al día con el calendario guardado (pueden haber cambiado sin volver a generar)
     const cal = leerJson(rutaMes(mes));
-    const clinica = leerJson(CLINICA);
+    const clinica = clinicaDelMes(leerJson(CLINICA), cal);
     const piezas = piezasDeSalida(mes, cal, clinica);
     const textos = escribirTextos(mes, cal, clinica, piezas);
     const videos = copiarVideos(mes, piezas);
@@ -442,7 +448,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     const mes = url.searchParams.get('mes') ?? '';
     if (!MES.test(mes) || !fs.existsSync(rutaMes(mes))) return responder(res, 404, {error: 'Ese mes no existe'});
     const cal: Calendario = leerJson(rutaMes(mes));
-    const clinica = leerJson(CLINICA);
+    const clinica = clinicaDelMes(leerJson(CLINICA), cal);
     if (m === 'GET') return responder(res, 200, {trabajo: grabacion?.mes === mes ? grabacion : null, videos: videosDelMes(mes, cal, clinica)});
     if (m === 'POST') {
       const {slug, formato, modo, musica} = await leerCuerpo(req); // música: la casilla "🎵 Con música y efectos"

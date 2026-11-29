@@ -31,7 +31,15 @@ type ConDia = Entrada & {dia: number; indice: number};
 // `plantilla` es el diseño elegido (src/plantillas/disenos.ts); sin ella, el clásico.
 export type Global = {dia: number; plantilla?: string; tema?: string; aprobada?: boolean; textoFeed?: string; datos: Record<string, any>};
 
-export type Calendario = {mes: string; temaBase: string; global?: Global; entradas: Entrada[]};
+// El enfoque del mes (se edita en la página del mes): de qué habla la publicidad, el botón del mes y lo que se evita
+// (palabras separadas por coma; el panel marca las piezas que las mencionan y "✨ Llenar el mes" las recibe).
+export type Enfoque = {texto?: string; cta?: string; evitar?: string};
+export type Calendario = {mes: string; temaBase: string; global?: Global; entradas: Entrada[]; enfoque?: Enfoque};
+
+// La empresa como la ve el mes: el botón del mes reemplaza al de la empresa en todo lo que no trae uno propio
+// (imágenes, videos, textos del feed). Todo lo que dibuja o escribe algo de un mes pasa por aquí.
+export const clinicaDelMes = <C extends Record<string, any>>(clinica: C, cal?: Pick<Calendario, 'enfoque'>): C =>
+  cal?.enfoque?.cta?.trim() ? {...clinica, cta: cal.enfoque.cta.trim()} : clinica;
 
 export type PiezaMes = {
   id: string;

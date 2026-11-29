@@ -496,6 +496,7 @@ async function verMes(mes) {
     h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' ›'),
     h('h1', {}, nombreMes(mes)),
     h('p', {class: 'sub'}, `Un paso a la vez: primero la ${rubro().nombrePrincipalMinuscula} del mes; cuando la apruebes, sigue lo demás.`),
+    tarjetaEnfoque(mes, cal),
     h('div', {class: 'pasos'},
       paso(1, rubro().nombrePasoPrincipal, rubro().descripcionPasoPrincipal, `#/mes/${mes}/promos`,
         h('span', {class: 'chip' + (ok ? ' ok' : '')}, ok ? 'Aprobada ✓' : 'Pendiente')),
@@ -511,16 +512,81 @@ async function verMes(mes) {
     h('a', {class: 'boton', href: `#/mes/${mes}/archivos`}, `Imágenes (${imgs.length})  ·  Videos (${vids.length})`));
 }
 
+// El enfoque del mes (calendario.json → enfoque): de qué habla la publicidad, el botón del mes y lo que se evita.
+// El botón del mes reemplaza al de la empresa en lo que no trae uno propio (src/lib/calendario.ts → clinicaDelMes);
+// abajo se ven las piezas que mencionan algo que se evita y las que traen su propio botón, para cambiarlas de un clic.
+function tarjetaEnfoque(mes, cal) {
+  const en = (cal.enfoque = cal.enfoque || {});
+  enfoqueMes = en; // las marcas y las vistas previas usan lo que se escribe, aunque no esté guardado
+  const $revision = h('div', {style: 'display:flex;flex-direction:column;gap:6px;margin-top:10px'});
+  const b = borrador(cal, `/api/mes?mes=${mes}`, () => verMes(mes));
+  const piezas = () => [cal.global, ...cal.entradas].filter((x) => x && x.datos);
+  const nombre = (x) => `${x === cal.global ? `${rubro().nombrePasoPrincipal}: ` : ''}${sinMarcas(x.datos.titulo || x.slug || x.plantilla || '')}`;
+  function pintarRevision() {
+    const chocan = piezas().map((x) => [x, chocaConEnfoque(x.plantilla, x.datos)]).filter(([, w]) => w);
+    const propios = new Map(); // botón propio → piezas que lo traen
+    for (const x of piezas()) if (x.datos.cta && x.datos.cta !== ctaDelMes()) propios.set(x.datos.cta, [...(propios.get(x.datos.cta) || []), x]);
+    poner($revision,
+      chocan.length
+        ? h('div', {class: 'nota', style: 'color:#b45309;margin:0'}, h('b', {}, `⚠ ${chocan.length} ${chocan.length === 1 ? 'pieza menciona' : 'piezas mencionan'} algo que este mes se evita: `),
+            chocan.map(([x, w]) => `${nombre(x)} ("${w}")`).join(' · '))
+        : en.evitar && h('div', {class: 'nota', style: 'color:var(--ok);margin:0'}, '✓ Ninguna pieza menciona lo que se evita'),
+      [...propios].map(([cta, xs]) => h('div', {style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},
+        h('span', {class: 'nota', style: 'margin:0'}, `${xs.length} ${xs.length === 1 ? 'pieza trae' : 'piezas traen'} su propio botón: "${cta}"`),
+        h('button', {class: 'mini', onclick: () => {
+          // Si cambia la campaña, sus variaciones siguen al día (su `base` es la firma de la campaña)
+          const antes = firma(cal.global);
+          for (const x of xs) delete x.datos.cta;
+          const ahora = firma(cal.global);
+          for (const e of cal.entradas) if (e.base === antes) e.base = ahora;
+          b.pintar();
+          pintarRevision();
+        }}, `Usar el botón del mes ("${ctaDelMes()}")`))));
+  }
+  const campo = (etiqueta, clave, ayuda, area) => h('div', {},
+    h('label', {}, etiqueta),
+    h(area ? 'textarea' : 'input', {...(area ? {rows: 2} : {type: 'text', value: en[clave] || ''}), placeholder: ayuda, style: 'width:100%',
+      oninput: (e) => { if (e.target.value.trim()) en[clave] = e.target.value; else delete en[clave]; b.pintar(); pintarRevision(); }}, area ? en[clave] || '' : null));
+  pintarRevision();
+  return h('div', {class: 'tarjeta', style: 'margin-bottom:22px'},
+    h('h3', {style: 'margin:0 0 4px'}, '🎯 Enfoque del mes'),
+    h('p', {class: 'nota', style: 'margin:0 0 12px'}, 'De qué habla la publicidad este mes. El botón sale en todas las piezas que no traen uno propio, en los videos y en los textos del feed; "✨ Llenar el mes" lo respeta.'),
+    h('div', {style: 'display:flex;flex-direction:column;gap:10px'},
+      campo('¿En qué se enfoca este mes?', 'texto', 'Ejemplo: el expediente clínico y la agenda; vender la suscripción anual', true),
+      h('div', {class: 'rejilla2'},
+        campo('Botón del mes', 'cta', `Vacío: el de la empresa (${clinica.cta || ''})`),
+        campo('Evitar este mes', 'evitar', 'Palabras separadas por coma. Ejemplo: demo, gratis'))),
+    $revision,
+    h('div', {style: 'margin-top:12px'}, b.$aviso, b.$botones));
+}
+
 // Piezas ya dibujadas en esta sesión del panel: volver a una pantalla sin cambios es instantáneo.
 // La clave lleva también la clínica (un cambio en Clínica dibuja de nuevo); al reemplazar un logo se vacía.
 const piezasDibujadas = new Map(); // JSON → {blob, problemas}
 // Con pieza.revisar, la imagen lleva las marcas y `problemas` la lista (src/componentes/Revision.tsx)
 // La clínica como la ve una pieza: sus días de publicación no cambian cómo se dibuja
-const clinicaDibujo = () => { const {calendario, ...c} = clinica; return c; };
+// Con el botón del mes (el enfoque del mes abierto): reemplaza al de la empresa, como en el servidor (clinicaDelMes)
+const clinicaDibujo = () => { const {calendario, ...c} = clinica; return enfoqueMes.cta ? {...c, cta: enfoqueMes.cta} : c; };
+// El enfoque del mes abierto (calendario.json → enfoque); navegar() lo pone al entrar a un mes
+let enfoqueMes = {};
+const ctaDelMes = () => enfoqueMes.cta || clinica.cta || '';
+const conMes = (pieza) => ({...pieza, ctaMes: enfoqueMes.cta || undefined});
+// Lo que el mes evita ("demos, precios"): sin tildes ni mayúsculas. Devuelve la palabra que menciona la pieza, o null.
+const sinTildes = (t) => String(t).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+function chocaConEnfoque(plantilla, datos) {
+  const evitar = String(enfoqueMes.evitar || '').split(/[,;\n]/).map((x) => sinTildes(x).trim()).filter(Boolean);
+  if (!evitar.length) return null;
+  const textos = [];
+  const juntar = (v) => typeof v === 'string' ? textos.push(v) : v && typeof v === 'object' && Object.values(v).forEach(juntar);
+  juntar(datos);
+  const todo = sinTildes(`${plantilla || ''} ${textos.join(' ')}`);
+  // "demo" también encuentra "demos" y "Demo" (la plantilla): basta con el comienzo de la palabra
+  return evitar.find((x) => todo.includes(x.replace(/s$/, ''))) || null;
+}
 async function pedirPieza(pieza) {
   const clave = JSON.stringify([pieza, clinicaDibujo()]);
   if (!piezasDibujadas.has(clave)) {
-    const r = await api('/api/vista', json('POST', pieza));
+    const r = await api('/api/vista', json('POST', conMes(pieza)));
     const problemas = JSON.parse(decodeURIComponent(r.headers.get('X-Revision') || '%5B%5D'));
     piezasDibujadas.set(clave, {blob: await r.blob(), problemas});
     if (piezasDibujadas.size > 60) piezasDibujadas.delete(piezasDibujadas.keys().next().value); // la más vieja
@@ -689,7 +755,7 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
   async function pintarTextos() {
     if (modo !== 'guion' || !guion) return poner($textos);
     try {
-      escenasGuion ??= (await api('/api/guion', json('POST', {datos: guion.pieza().datos, cuenta: guion.cuenta, plantilla: guion.pieza().plantilla}))).escenas;
+      escenasGuion ??= (await api('/api/guion', json('POST', {datos: guion.pieza().datos, cuenta: guion.cuenta, plantilla: guion.pieza().plantilla, ctaMes: enfoqueMes.cta || undefined}))).escenas;
     } catch (e) { return poner($textos, h('p', {class: 'problema'}, 'No se pudieron leer los textos del guion: ' + e.message)); }
     const propios = guion.entrada.guion || {};
     const valor = (c) => propios[c.clave] ?? c.auto;
@@ -1328,7 +1394,7 @@ async function verCampana(mes) {
   const mesNombre = opciones.meses[Number(mes.slice(5)) - 1].toLowerCase();
   const ultimoDia = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5)), 0).getDate();
   const campana = rubro().campanaDefecto;
-  const textoCampana = (t) => String(t || '').replaceAll('{mes}', mesNombre).replaceAll('{ultimoDia}', ultimoDia).replaceAll('{nombre}', clinica.nombre || '').replaceAll('{cta}', clinica.cta || '');
+  const textoCampana = (t) => String(t || '').replaceAll('{mes}', mesNombre).replaceAll('{ultimoDia}', ultimoDia).replaceAll('{nombre}', clinica.nombre || '').replaceAll('{cta}', ctaDelMes());
   d.etiqueta = d.etiqueta ?? textoCampana(campana.etiqueta);
   d.titulo = d.titulo ?? '';
   d.texto = d.texto ?? '';
@@ -1431,7 +1497,7 @@ async function verCampana(mes) {
         seccion('Oferta', true,
           texto('Oferta', d, 'oferta', textoCampana(campana.oferta)),
           texto('Fecha límite', d, 'hasta', textoCampana(campana.hasta)),
-          texto('Botón', d, 'cta', textoCampana(campana.cta)),
+          texto('Botón', d, 'cta', `Vacío: el botón del mes (${ctaDelMes()})`),
           h('p', {class: 'nota'}, 'Solo ofertas reales. Las variaciones del mes repiten esta oferta.')),
         seccion('Fondo y pantalla', true, $fondoPantalla),
         seccion('Foto', true, $foto),
@@ -2238,7 +2304,7 @@ async function miniaturaChica(pieza) {
   const clave = JSON.stringify([pieza, clinicaDibujo()]);
   if (!miniaturasCal.has(clave)) {
     const hecha = piezasDibujadas.get(clave);
-    const blob = hecha ? hecha.blob : await (await api('/api/vista', json('POST', pieza))).blob();
+    const blob = hecha ? hecha.blob : await (await api('/api/vista', json('POST', conMes(pieza)))).blob();
     const bmp = await createImageBitmap(blob);
     const lienzo = h('canvas', {width: 120, height: Math.round((120 * bmp.height) / bmp.width)});
     lienzo.getContext('2d').drawImage(bmp, 0, 0, lienzo.width, lienzo.height);
@@ -2504,7 +2570,11 @@ async function verCalendario(mes) {
     const filas = [
       ...propuesta.elegidos.map((x) => ({x, item: bib[x.clave].find((y) => y.id === x.id), nuevo: false})),
       ...propuesta.nuevos.map((x) => ({x, item: {datos: x.datos}, nuevo: true})),
-    ].filter((f) => f.item && tipoPor(f.x.clave)).map((f) => ({...f, marcada: true}));
+    ].filter((f) => f.item && tipoPor(f.x.clave)).map((f) => {
+      // Lo que menciona algo que el mes evita llega desmarcado y avisado (no se confía solo en las instrucciones)
+      const choca = chocaConEnfoque(tipoPor(f.x.clave).plantilla, f.item.datos);
+      return {...f, choca, marcada: !choca};
+    });
     if (!filas.length) return poner($cuerpo, h('p', {}, 'Claude no encontró nada para agregar.'), h('button', {onclick: () => dlg.close()}, 'Cerrar'));
     const agregar = async () => {
       const elegidas = filas.filter((f) => f.marcada);
@@ -2542,10 +2612,11 @@ async function verCalendario(mes) {
       h('p', {class: 'nota', style: 'margin:0 0 10px'}, 'Desmarca lo que no quieras. Nada se guarda hasta "Guardar cambios".'),
       h('div', {style: 'max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px'},
         filas.map((f) => h('label', {class: 'fila-agregar', style: 'cursor:pointer;align-items:flex-start'},
-          h('input', {type: 'checkbox', checked: true, style: 'margin-top:4px', onchange: (ev) => { f.marcada = ev.target.checked; contar(); }}),
+          h('input', {type: 'checkbox', checked: f.marcada, style: 'margin-top:4px', onchange: (ev) => { f.marcada = ev.target.checked; contar(); }}),
           h('div', {style: 'min-width:0;flex:1'},
             h('b', {}, `${tipoPor(f.x.clave).nombre}${f.x.dia ? ` · día ${f.x.dia}` : ''}${f.nuevo ? ' · ✍ nuevo' : ''}: `, tituloDe(f.item)),
             f.nuevo && h('div', {class: 'nota', style: 'margin:2px 0 0'}, resumenDe(f.item.datos)),
+            f.choca && h('span', {class: 'chip aviso', style: 'margin-top:4px'}, `⚠ Menciona "${f.choca}", que este mes se evita`),
             h('div', {class: 'nota', style: 'margin:2px 0 0;font-style:italic'}, f.x.motivo))))),
       h('div', {style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:16px'},
         h('button', {onclick: () => dlg.close()}, 'Cancelar'), $agregar));
@@ -3042,6 +3113,10 @@ async function verClinica() {
         h('div', {class: 'rejilla2'},
           texto('Formas de pago (banda de abajo)', c, 'pagos'), texto('Aviso de las promos', c, 'restricciones'),
           texto('Llamado a la acción', c, 'cta'), texto('Hashtags de las publicaciones (en todos los textos)', c, 'hashtags'))),
+      // Lo que vale todos los meses (el enfoque de cada mes va en la página del mes). Lo lee "✨ Llenar el mes".
+      seccion('Reglas de la marca', true,
+        h('p', {class: 'nota', style: 'margin:0 0 8px'}, 'Lo que siempre se respeta, todos los meses. Ejemplo: "La IA se menciona al final, nunca como lo principal".'),
+        h('textarea', {rows: 3, style: 'width:100%', oninput: (e) => { c.reglas = e.target.value; }}, c.reglas || '')),
       seccion('Colores de la marca', true,
         h('div', {style: 'display:flex;gap:24px'},
           color('Principal', 'principal'), color('Oscuro (fondo)', 'oscuro'), color('Acento (precios)', 'acento'))),
@@ -3108,6 +3183,9 @@ async function navegar() {
   pendiente = null;
   hashActual = location.hash || '#/';
   const hash = hashActual;
+  // El enfoque del mes que se abre: su botón sale en las vistas previas y lo que evita se marca
+  const mesAbierto = (hash.match(/^#\/mes\/(\d{4}-\d{2})/) || [])[1];
+  try { enfoqueMes = mesAbierto ? (await api(`/api/mes?mes=${mesAbierto}`)).enfoque || {} : {}; } catch { enfoqueMes = {}; }
   for (const [re, fn, nav] of rutas) {
     const m = hash.match(re);
     if (!m) continue;

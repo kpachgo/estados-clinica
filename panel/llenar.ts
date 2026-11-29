@@ -4,6 +4,7 @@
 import {spawn} from 'node:child_process';
 import os from 'node:os';
 import type {ConfiguracionRubro} from '../src/lib/rubros';
+import type {Enfoque} from '../src/lib/calendario';
 
 // Lo que el panel pide: cuántas piezas faltan por grupo de la mezcla (las cuentas de `mezcla(cal)`).
 export type Falta = {nombre: string; claves: string[]; faltan: number};
@@ -30,7 +31,7 @@ const resumen = (d: Record<string, any>) =>
     .slice(0, 160);
 
 export function armarPrompt(p: PedidoLlenar, rubro: ConfiguracionRubro, clinica: Record<string, any>,
-  biblioteca: Record<string, any[]>, usos: Record<string, string[]>) {
+  biblioteca: Record<string, any[]>, usos: Record<string, string[]>, enfoque?: Enfoque) {
   const tipos = new Map(rubro.tiposContenido.map((t) => [t.clave, t]));
   const usados = new Set<string>(); // ya están en el mes: no se proponen otra vez
   const candidatos: string[] = [];
@@ -51,7 +52,11 @@ export function armarPrompt(p: PedidoLlenar, rubro: ConfiguracionRubro, clinica:
   const [anio, m] = p.mes.split('-').map(Number);
   return `Empresa: ${clinica.nombre} (${rubro.rubro === 'software' ? 'software para clínicas dentales; le habla a dueños de clínicas' : 'clínica dental; le habla a pacientes'}), El Salvador.
 Mes: ${MESES[m - 1]} de ${anio}.
-Ya sale este mes: ${p.enElMes.length ? p.enElMes.map((t) => `"${t}"`).join(', ') : 'solo la promo del mes'}.
+${enfoque?.texto?.trim() ? `Enfoque de la publicidad este mes: ${enfoque.texto.trim()}
+` : ''}${enfoque?.cta?.trim() ? `Botón del mes: "${enfoque.cta.trim()}"
+` : ''}${enfoque?.evitar?.trim() ? `Este mes NO mencionar: ${enfoque.evitar.trim()}
+` : ''}${String(clinica.reglas ?? '').trim() ? `Reglas fijas de la marca: ${String(clinica.reglas).trim()}
+` : ''}Ya sale este mes: ${p.enElMes.length ? p.enElMes.map((t) => `"${t}"`).join(', ') : 'solo la promo del mes'}.
 
 Faltan para la mezcla del mes:
 ${p.faltan.filter((f) => f.faltan > 0).map((f) => `- ${f.nombre} (${f.claves.join(', ')}): ${f.faltan}`).join('\n') || '- nada'}
@@ -60,6 +65,7 @@ Biblioteca disponible (elige de aquí por id):
 ${candidatos.join('\n') || '- (vacía)'}
 
 Instrucciones:
+0. Respeta el enfoque del mes, lo que no se menciona y las reglas de la marca (si los hay): no elijas ni escribas nada que los contradiga.
 1. Elige de la biblioteca hasta cubrir lo que falta en cada grupo. Prefiere lo nunca usado o usado hace más tiempo, lo que va con la época del mes (fechas especiales, fiestas, temporada) y variedad de temas (no dos sobre lo mismo ni repetir lo que ya sale).
 2. Las fechas especiales que caen este mes van siempre que su grupo tenga lugar.
 3. ${escribir.length ? `Si la biblioteca no alcanza, escribe piezas nuevas SOLO de estos tipos, en español de El Salvador, cortas y claras (título de máx. 40 letras, texto de máx. 140):\n${formas.join('\n')}` : 'No escribas piezas nuevas.'}

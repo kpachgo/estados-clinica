@@ -2,12 +2,12 @@ import React from 'react';
 import {Composition, Folder, Still} from 'remotion';
 import {Pieza, PiezaProps} from './Pieza';
 import {FPS, Video, duracionVideo} from './video/Video';
-import {Calendario, MEDIDAS, VideoGuardado, idVideo, piezaDeVideo, piezasDelMes, propsDeVideo} from './lib/calendario';
+import {Calendario, MEDIDAS, VideoGuardado, clinicaDelMes, idVideo, piezaDeVideo, piezasDelMes, propsDeVideo} from './lib/calendario';
 import {Clinica} from './lib/clinica';
 import clinicaJson from '@datos/clinica/clinica.json';
 import {Portada, REDES} from './portadas/Portada';
 
-const clinica = clinicaJson as Clinica;
+const clinicaBase = clinicaJson as Clinica;
 
 // Todos los meses de datos/meses aparecen solos en el estudio
 const ctx = require.context('@datos/meses', true, /calendario\.json$/);
@@ -25,7 +25,7 @@ const ejemplo: PiezaProps = {
   plantilla: 'Promos',
   tema: 'marca',
   formato: 'estado',
-  clinica,
+  clinica: clinicaBase,
   datos: {titulo: 'Noviembre', promos: [{precio: '$15.00', texto: 'Limpieza dental'}]},
 };
 
@@ -35,6 +35,7 @@ export const RemotionRoot: React.FC = () => (
   <>
     {meses.map((cal) => {
       const piezas = piezasDelMes(cal);
+      const clinica = clinicaDelMes(clinicaBase, cal); // con el botón del mes
       // Con los datos de ahora del calendario, por día
       const videos = videosDe(cal.mes)
         .flatMap((v) => {
@@ -95,7 +96,7 @@ export const RemotionRoot: React.FC = () => (
         component={Portada}
         width={REDES.facebook.width}
         height={REDES.facebook.height}
-        defaultProps={{red: 'facebook' as const, clinica}}
+        defaultProps={{red: 'facebook' as const, clinica: clinicaBase}}
         calculateMetadata={({props}) => ({width: REDES[props.red].width, height: REDES[props.red].height})}
       />
       {/* Los videos del panel: las medidas salen del formato */}

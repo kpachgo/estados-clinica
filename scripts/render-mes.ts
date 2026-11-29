@@ -2,7 +2,7 @@
 // Lo mismo que "Generar el mes" en el paso 5 del panel (panel/exportar.ts): solo dibuja lo que cambió.
 import fs from 'node:fs';
 import path from 'node:path';
-import {Calendario} from '../src/lib/calendario';
+import {Calendario, clinicaDelMes} from '../src/lib/calendario';
 import {DATOS, iniciarMotor} from '../panel/motor';
 import {exportar} from '../panel/exportar';
 
@@ -13,7 +13,7 @@ async function main() {
     process.exit(1);
   }
   const cal: Calendario = JSON.parse(fs.readFileSync(path.join(DATOS, 'meses', mes, 'calendario.json'), 'utf8'));
-  const clinica = JSON.parse(fs.readFileSync(path.join(DATOS, 'clinica', 'clinica.json'), 'utf8'));
+  const clinica = clinicaDelMes(JSON.parse(fs.readFileSync(path.join(DATOS, 'clinica', 'clinica.json'), 'utf8')), cal);
 
   console.log('Preparando el motor…');
   const motor = await iniciarMotor();
