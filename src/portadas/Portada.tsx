@@ -7,7 +7,8 @@ import {Encajar} from '../componentes/Encajar';
 import {Fondo, Foto, Laptop, Titulo, useColores} from '../software/piezas';
 
 // Las portadas y la foto de perfil de las redes de la empresa: todo sale de clinica.json (logo, colores, lema, valores,
-// contacto). Opcional en clinica.json: "portada": {titulo (*x* en color), texto, foto (las clínicas, en vez de la laptop)}.
+// contacto). Opcional en clinica.json: "portada": {titulo (*x* en color), texto, valores (hasta 4; si no, los de la
+// empresa), foto (las clínicas, en vez de la laptop)}.
 // segura: lo que se ve en todos lados. Facebook corta los lados en el teléfono; en LinkedIn y X la foto de perfil tapa
 // la esquina de abajo a la izquierda; YouTube en la TV muestra todo pero en la computadora solo la franja del centro.
 export type Red = 'facebook' | 'linkedin' | 'youtube' | 'x' | 'perfil';
@@ -72,7 +73,7 @@ const Banda: React.FC<{zona: Zona}> = ({zona}) => {
         <Titulo texto={clinica.portada?.titulo || clinica.lema} modo="noche" max={13 * u} min={7 * u} ancho={ancho} lineas={2} />
         {clinica.portada?.texto ? <div style={{fontSize: 5.4 * u, lineHeight: 1.3, color: k.texto}}>{clinica.portada.texto}</div> : null}
         <div style={{display: 'flex', flexWrap: 'wrap', gap: 1.8 * u}}>
-          {(clinica.valores || []).slice(0, 3).map((v: {icono: string; texto: string}) => (
+          {(clinica.portada?.valores || clinica.valores || []).slice(0, 4).map((v: {icono: string; texto: string}) => (
             <div
               key={v.texto}
               style={{

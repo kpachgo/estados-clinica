@@ -51,6 +51,24 @@
   "rubro": "software",
   "portada": {
     "titulo": "Software dental para una clínica *digital y en orden*",
-    "texto": "Agenda, expediente, odontograma y cobros en un solo lugar."
+    "texto": "El expediente de cada paciente, la agenda y los cobros, organizados y en un solo lugar.",
+    "valores": [
+      {
+        "icono": "documento",
+        "texto": "Expediente clínico digital"
+      },
+      {
+        "icono": "calendario",
+        "texto": "Agenda en orden"
+      },
+      {
+        "icono": "usuarios",
+        "texto": "Cada quien en su parte"
+      },
+      {
+        "icono": "whatsapp",
+        "texto": "Y un agente IA en WhatsApp"
+      }
+    ]
   }
 }
