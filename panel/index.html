@@ -29,7 +29,22 @@
   .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
   .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 20px; text-decoration: none; color: inherit; display: block; }
   a.tarjeta:hover { border-color: var(--p); }
-  .pasos { display: flex; flex-direction: column; gap: 12px; max-width: 680px; }
+  .pasos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  /* La barra del mes: en qué mes y paso se está, el enfoque y los cinco pasos, en todas las pantallas del mes */
+  #barra-mes:empty { display: none; }
+  .barra-mes { max-width: 1240px; margin: 0 auto; padding: 14px 24px 0; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+  .barra-mes .titulo-mes { font-weight: 700; font-size: 19px; color: var(--o); text-decoration: none; }
+  .barra-mes .enfoque-mini { font-size: 13px; color: var(--suave); text-decoration: none; border: 1px dashed var(--borde); border-radius: 999px; padding: 4px 10px; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra-pasos { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; background: #fff; border: 1px solid var(--borde); border-radius: 999px; padding: 4px; }
+  .barra-paso { padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--o); font-weight: 600; font-size: 14px; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+  .barra-paso.activo { background: var(--p); color: #fff; }
+  .barra-paso.bloqueado { opacity: .45; cursor: not-allowed; }
+  .barra-paso .estado { font-size: 12px; color: var(--ok); }
+  .barra-paso .estado.aviso { color: #b45309; }
+  .barra-paso.activo .estado { color: #fff; }
+  /* Con la barra, las migas sobran */
+  #barra-mes:not(:empty) + main .migas { display: none; }
+  details.enfoque > summary::-webkit-details-marker { display: none; }
   .paso { display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 18px 20px; text-decoration: none; color: inherit; }
   a.paso:hover { border-color: var(--p); }
   .paso .num { width: 42px; height: 42px; flex-shrink: 0; border-radius: 50%; background: var(--p); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
@@ -227,6 +242,7 @@
   </nav>
   <span id="motor" class="chip" style="margin-left:auto">Preparando el motor…</span>
 </header>
+<div id="barra-mes"></div>
 <main id="vista"></main>
 <div id="aviso"></div>
 
@@ -502,9 +518,8 @@ async function verMes(mes) {
       chip);
   poner($vista, 
     h('div', {class: 'migas'}, h('a', {href: '#/'}, 'Meses'), ' ›'),
-    h('h1', {}, nombreMes(mes)),
-    h('p', {class: 'sub'}, `Un paso a la vez: primero la ${rubro().nombrePrincipalMinuscula} del mes; cuando la apruebes, sigue lo demás.`),
     tarjetaEnfoque(mes, cal),
+    !ok && h('p', {class: 'sub'}, `Primero aprueba la ${rubro().nombrePrincipalMinuscula} del mes; después se abren los demás pasos.`),
     h('div', {class: 'pasos'},
       paso(1, rubro().nombrePasoPrincipal, rubro().descripcionPasoPrincipal, `#/mes/${mes}/promos`,
         h('span', {class: 'chip' + (ok ? ' ok' : '')}, ok ? 'Aprobada ✓' : 'Pendiente')),
@@ -520,45 +535,96 @@ async function verMes(mes) {
     h('a', {class: 'boton', href: `#/mes/${mes}/archivos`}, `Imágenes (${imgs.length})  ·  Videos (${vids.length})`));
 }
 
+// La barra del mes (arriba de todas las pantallas de un mes): el mes, el enfoque en una línea (✎ lleva a editarlo) y los
+// cinco pasos con su estado. Se pinta al navegar y otra vez al guardar (borrador → refrescarBarraMes).
+const $barraMes = document.getElementById('barra-mes');
+function pintarBarraMes(mes, cal, hash) {
+  if (!mes || !cal) return poner($barraMes);
+  const ok = cal.global && cal.global.aprobada;
+  const enUso = cal.entradas.filter((e) => e.variacion && !e.repetida).length;
+  const contenido = cal.entradas.filter(tipoDe).length;
+  const sinDia = cal.entradas.filter((e) => e.dia == null).length;
+  const actual = hash.split('/')[3] || '';
+  const en = cal.enfoque || {};
+  const pasos = [
+    ['promos', `① ${rubro().nombrePasoPrincipal}`, ok ? '✓' : ''],
+    ['variaciones', '② Variaciones', enUso ? '✓' : ''],
+    ['contenido', '③ Contenido', contenido ? '✓' : ''],
+    ['calendario', '④ Calendario', sinDia ? `⚠ ${sinDia}` : ok ? '✓' : ''],
+    ['descargar', '⑤ Descargar', ''],
+  ];
+  poner($barraMes, h('div', {class: 'barra-mes'},
+    h('a', {class: 'titulo-mes', href: `#/mes/${mes}`}, nombreMes(mes)),
+    h('a', {class: 'enfoque-mini', href: `#/mes/${mes}`, title: 'Editar el enfoque del mes', onclick: () => { abrirEnfoque = true; if (actual === '') navegar(); }},
+      `🎯 ${en.cta || en.texto || en.evitar ? `${en.cta || clinica.cta || ''}${en.evitar ? ` · sin ${en.evitar}` : ''}` : 'Sin enfoque'} ✎`),
+    h('div', {class: 'barra-pasos'}, pasos.map(([clave, nombre, estado]) => {
+      const bloqueado = clave !== 'promos' && !ok;
+      return h(bloqueado ? 'span' : 'a', {class: 'barra-paso' + (actual === clave ? ' activo' : '') + (bloqueado ? ' bloqueado' : ''),
+        href: bloqueado ? null : `#/mes/${mes}/${clave}`, title: bloqueado ? `Primero aprueba la ${rubro().nombrePrincipalMinuscula}` : null},
+        nombre, estado && h('span', {class: 'estado' + (estado.startsWith('⚠') ? ' aviso' : '')}, estado));
+    }))));
+}
+const refrescarBarraMes = async () => {
+  const mes = (location.hash.match(/^#\/mes\/(\d{4}-\d{2})/) || [])[1];
+  if (mes) try { pintarBarraMes(mes, await api(`/api/mes?mes=${mes}`), location.hash); } catch {}
+};
+
 // El enfoque del mes (calendario.json → enfoque): de qué habla la publicidad, el botón del mes y lo que se evita.
-// El botón del mes reemplaza al de la empresa en lo que no trae uno propio (src/lib/calendario.ts → clinicaDelMes);
-// abajo se ven las piezas que mencionan algo que se evita y las que traen su propio botón, para cambiarlas de un clic.
+// El botón del mes reemplaza al de la empresa en lo que no trae uno propio (src/lib/calendario.ts → clinicaDelMes).
+// Compacto: una línea con el resumen que se despliega para editar. Se abre solo si está vacío, si alguna pieza menciona
+// lo que se evita o si se llegó con el ✎ de la barra del mes. Los botones propios van en "Revisar", cerrado.
+let abrirEnfoque = false;
 function tarjetaEnfoque(mes, cal) {
   const en = (cal.enfoque = cal.enfoque || {});
   enfoqueMes = en; // las marcas y las vistas previas usan lo que se escribe, aunque no esté guardado
+  const $resumen = h('span', {style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:500'});
   const $revision = h('div', {style: 'display:flex;flex-direction:column;gap:6px;margin-top:10px'});
   const b = borrador(cal, `/api/mes?mes=${mes}`, () => verMes(mes));
   const piezas = () => [cal.global, ...cal.entradas].filter((x) => x && x.datos);
   const nombre = (x) => `${x === cal.global ? `${rubro().nombrePasoPrincipal}: ` : ''}${sinMarcas(x.datos.titulo || x.slug || x.plantilla || '')}`;
+  const chocan = () => piezas().map((x) => [x, chocaConEnfoque(x.plantilla, x.datos)]).filter(([, w]) => w);
+  const vacio = () => !en.texto && !en.cta && !en.evitar;
   function pintarRevision() {
-    const chocan = piezas().map((x) => [x, chocaConEnfoque(x.plantilla, x.datos)]).filter(([, w]) => w);
+    const malas = chocan();
     const propios = new Map(); // botón propio → piezas que lo traen
     for (const x of piezas()) if (x.datos.cta && x.datos.cta !== ctaDelMes()) propios.set(x.datos.cta, [...(propios.get(x.datos.cta) || []), x]);
+    const nPropios = [...propios.values()].reduce((n, xs) => n + xs.length, 0);
+    poner($resumen,
+      vacio() ? h('span', {class: 'nota', style: 'margin:0'}, 'Sin definir: sale el botón de la empresa')
+        : [h('span', {class: 'chip'}, `Botón: ${ctaDelMes()}`), en.evitar && h('span', {class: 'chip'}, `Evitar: ${en.evitar}`)],
+      malas.length > 0 && h('span', {class: 'chip aviso'}, `⚠ ${malas.length} mencionan lo que se evita`),
+      nPropios > 0 && h('span', {class: 'chip'}, `${nPropios} con botón propio`));
     poner($revision,
-      chocan.length
-        ? h('div', {class: 'nota', style: 'color:#b45309;margin:0'}, h('b', {}, `⚠ ${chocan.length} ${chocan.length === 1 ? 'pieza menciona' : 'piezas mencionan'} algo que este mes se evita: `),
-            chocan.map(([x, w]) => `${nombre(x)} ("${w}")`).join(' · '))
+      malas.length
+        ? h('div', {class: 'nota', style: 'color:#b45309;margin:0'}, h('b', {}, `⚠ ${malas.length} ${malas.length === 1 ? 'pieza menciona' : 'piezas mencionan'} algo que este mes se evita: `),
+            malas.map(([x, w]) => `${nombre(x)} ("${w}")`).join(' · '))
         : en.evitar && h('div', {class: 'nota', style: 'color:var(--ok);margin:0'}, '✓ Ninguna pieza menciona lo que se evita'),
-      [...propios].map(([cta, xs]) => h('div', {style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},
-        h('span', {class: 'nota', style: 'margin:0'}, `${xs.length} ${xs.length === 1 ? 'pieza trae' : 'piezas traen'} su propio botón: "${cta}"`),
-        h('button', {class: 'mini', onclick: () => {
-          // Si cambia la campaña, sus variaciones siguen al día (su `base` es la firma de la campaña)
-          const antes = firma(cal.global);
-          for (const x of xs) delete x.datos.cta;
-          const ahora = firma(cal.global);
-          for (const e of cal.entradas) if (e.base === antes) e.base = ahora;
-          b.pintar();
-          pintarRevision();
-        }}, `Usar el botón del mes ("${ctaDelMes()}")`))));
+      propios.size > 0 && h('details', {},
+        h('summary', {style: 'cursor:pointer;font-weight:600;font-size:14px'}, `Revisar las ${nPropios} piezas con botón propio`),
+        h('div', {style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px'},
+          [...propios].map(([cta, xs]) => h('div', {style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},
+            h('span', {class: 'nota', style: 'margin:0'}, `${xs.length} ${xs.length === 1 ? 'pieza trae' : 'piezas traen'}: "${cta}"`),
+            h('button', {class: 'mini', onclick: () => {
+              // Si cambia la campaña, sus variaciones siguen al día (su `base` es la firma de la campaña)
+              const antes = firma(cal.global);
+              for (const x of xs) delete x.datos.cta;
+              const ahora = firma(cal.global);
+              for (const e of cal.entradas) if (e.base === antes) e.base = ahora;
+              b.pintar();
+              pintarRevision();
+            }}, `Usar el botón del mes ("${ctaDelMes()}")`))))));
   }
   const campo = (etiqueta, clave, ayuda, area) => h('div', {},
     h('label', {}, etiqueta),
     h(area ? 'textarea' : 'input', {...(area ? {rows: 2} : {type: 'text', value: en[clave] || ''}), placeholder: ayuda, style: 'width:100%',
       oninput: (e) => { if (e.target.value.trim()) en[clave] = e.target.value; else delete en[clave]; b.pintar(); pintarRevision(); }}, area ? en[clave] || '' : null));
   pintarRevision();
-  return h('div', {class: 'tarjeta', style: 'margin-bottom:22px'},
-    h('h3', {style: 'margin:0 0 4px'}, '🎯 Enfoque del mes'),
-    h('p', {class: 'nota', style: 'margin:0 0 12px'}, 'De qué habla la publicidad este mes. El botón sale en todas las piezas que no traen uno propio, en los videos y en los textos del feed; "✨ Llenar el mes" lo respeta.'),
+  const abierto = abrirEnfoque || vacio() || chocan().length > 0;
+  abrirEnfoque = false;
+  return h('details', {class: 'tarjeta enfoque', open: abierto},
+    h('summary', {style: 'cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none'},
+      h('b', {style: 'font-size:17px'}, '🎯 Enfoque del mes'), $resumen, h('span', {class: 'nota', style: 'margin:0 0 0 auto'}, '✎ Editar')),
+    h('p', {class: 'nota', style: 'margin:10px 0 12px'}, 'De qué habla la publicidad este mes. El botón sale en todas las piezas que no traen uno propio, en los videos y en los textos del feed; "✨ Llenar el mes" lo respeta.'),
     h('div', {style: 'display:flex;flex-direction:column;gap:10px'},
       campo('¿En qué se enfoca este mes?', 'texto', 'Ejemplo: el expediente clínico y la agenda; vender la suscripción anual', true),
       h('div', {class: 'rejilla2'},
@@ -1069,6 +1135,7 @@ function borrador(obj, ruta, recargar, alGuardar) {
   async function guardar() {
     await (typeof ruta === 'function' ? ruta() : api(ruta, json('PUT', obj)));
     guardado = JSON.stringify(obj);
+    refrescarBarraMes(); // los estados de los pasos (✓, ⚠ por acomodar) y el enfoque
     pintar();
     if (alGuardar) alGuardar();
   }
@@ -2523,13 +2590,17 @@ async function verCalendario(mes) {
     dlg.showModal();
   }
 
-  // Agregar a un día (o sin día, con d = null): una pieza por acomodar o algo de la biblioteca de contenido
+  // Agregar a un día (o sin día, con d = null). Tres pestañas: Por acomodar, Campaña (② Variaciones: las sin usar se
+  // agregan; las que ya salen otro día y la campaña misma se repiten aquí) y Biblioteca (todos los tipos o uno). El
+  // buscador filtra la pestaña abierta; arriba y abajo quedan fijos y solo la lista se desplaza.
   async function agregarEn(d) {
     let bib;
     try { bib = (await api('/api/contenido')).biblioteca; } catch (e) { return avisar('No se pudo leer la biblioteca: ' + e.message); }
-    let tipo = TIPOS_CONTENIDO[1];
-    const dlg = h('dialog', {style: 'width:min(620px,94vw)'});
-    const $cuerpo = h('div');
+    const sinDia = d != null ? cal.entradas.filter((e) => e.dia == null) : [];
+    let fuente = sinDia.length ? 'acomodar' : 'biblioteca';
+    let tipo = ''; // '' = todos los tipos
+    let busca = '';
+    const dlg = h('dialog', {style: 'width:min(680px,94vw);padding:0'});
     const listo = (e) => {
       dlg.close();
       elegida = e;
@@ -2539,22 +2610,33 @@ async function verCalendario(mes) {
       v.cambio(true);
       pedirMinis();
     };
-    const fila = (tit, sub, boton, alClic) => h('div', {class: 'fila-agregar'},
-      h('div', {style: 'min-width:0;flex:1'}, h('b', {}, tit),
+    const fila = (tit, sub, boton, alClic, chip) => h('div', {class: 'fila-agregar'},
+      h('div', {style: 'min-width:0;flex:1'},
+        h('div', {style: 'display:flex;gap:8px;align-items:center;min-width:0'}, chip && h('span', {class: 'chip', style: 'font-size:11px;padding:2px 8px'}, chip), h('b', {style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis'}, tit)),
         h('div', {class: 'nota', style: 'margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'}, sub)),
       h('button', {class: 'mini primario', onclick: alClic}, boton));
-    function pintarDlg() {
-      const sinDia = d != null ? cal.entradas.filter((e) => e.dia == null) : [];
-      const usados = new Set(cal.entradas.map((e) => e.contenido).filter(Boolean));
-      const libres = bib[tipo.clave].filter((x) => !usados.has(x.id) && (tipo.clave !== 'fechas' || !x.cuando || diaDeFecha(x.cuando, anio, m)));
-      // De la campaña (② Variaciones): las variaciones sin usar se agregan; las que ya salen otro día y la campaña misma
-      // se repiten aquí (una copia, como "↻ Repetir")
-      const propuestas = proponerVariaciones(cal, (bib.beneficios || []).filter((x) => x.datos.titulo));
-      const enUso = (clave) => cal.entradas.find((e) => e.variacion === clave && !e.repetida);
-      const deCampana = d != null && [
-        h('h3', {style: 'margin:14px 0 4px'}, 'De la campaña'),
-        fila(rubro().nombrePasoPrincipal, 'Sale tal como está ahora', 'Repetir aquí', () => { dlg.close(); repetir(g, d); }),
-        propuestas.map((x) => enUso(x.clave)
+    const coincide = (...textos) => !busca || sinTildes(textos.join(' ')).includes(sinTildes(busca));
+    const propuestas = proponerVariaciones(cal, (bib.beneficios || []).filter((x) => x.datos.titulo));
+    const enUso = (clave) => cal.entradas.find((e) => e.variacion === clave && !e.repetida);
+    const usados = new Set(cal.entradas.map((e) => e.contenido).filter(Boolean));
+    const libresDe = (t) => (bib[t.clave] || []).filter((x) => !usados.has(x.id) && (t.clave !== 'fechas' || !x.cuando || diaDeFecha(x.cuando, anio, m)));
+    const agregarDeBiblioteca = (t, x) => {
+      const e = entradaDeBiblioteca(t, x);
+      const dia = d ?? (x.cuando ? diaDeFecha(x.cuando, anio, m) : null);
+      if (dia) {
+        e.dia = dia;
+        // Sale como lo que se publica ese día (un testimonio un martes: solo historia)
+        const c = e.canales.filter((z) => (z === 'estado' ? diaE(dia) : diaP(dia)));
+        if (c.length) e.canales = c;
+      }
+      cal.entradas.push(e);
+      listo(e);
+    };
+    const filas = {
+      acomodar: () => sinDia.filter((e) => coincide(titulo(e))).map((e) => fila(titulo(e), '', 'Poner aquí', () => { e.dia = d; listo(e); }, TIPOS_CAL[tipoCal(e)][0])),
+      campana: () => [
+        coincide(rubro().nombrePasoPrincipal) && fila(rubro().nombrePasoPrincipal, 'Sale tal como está ahora', 'Repetir aquí', () => { dlg.close(); repetir(g, d); }),
+        ...propuestas.filter((x) => coincide(x.nombre, x.descripcion)).map((x) => enUso(x.clave)
           ? enUso(x.clave).dia !== d && fila(x.nombre, `Ya sale el ${diaConNombre(enUso(x.clave).dia)}`, 'Repetir aquí', () => { dlg.close(); repetir(enUso(x.clave), d); })
           : fila(x.nombre, x.descripcion, 'Agregar', () => {
               const e = structuredClone(x.entrada);
@@ -2564,36 +2646,39 @@ async function verCalendario(mes) {
               cal.entradas.push(e);
               listo(e);
             })),
-      ];
-      poner($cuerpo,
-        sinDia.length > 0 && [
-          h('h3', {style: 'margin:14px 0 4px'}, `Por acomodar (${sinDia.length})`),
-          sinDia.map((e) => fila(titulo(e), TIPOS_CAL[tipoCal(e)][0], 'Poner aquí', () => { e.dia = d; listo(e); })),
-        ],
-        deCampana,
-        h('h3', {style: 'margin:14px 0 8px'}, 'De la biblioteca'),
-        h('div', {class: 'pestanas'}, TIPOS_CONTENIDO.map((z) =>
-          h('button', {class: z === tipo ? 'activo' : '', onclick: () => { tipo = z; pintarDlg(); }}, z.nombre))),
-        libres.length
-          ? libres.map((x) => fila(tituloDe(x), resumenDe(x.datos), 'Agregar', () => {
-              const e = entradaDeBiblioteca(tipo, x);
-              const dia = d ?? (x.cuando ? diaDeFecha(x.cuando, anio, m) : null);
-              if (dia) {
-                e.dia = dia;
-                // Sale como lo que se publica ese día (un testimonio un martes: solo historia)
-                const c = e.canales.filter((z) => (z === 'estado' ? diaE(dia) : diaP(dia)));
-                if (c.length) e.canales = c;
-              }
-              cal.entradas.push(e);
-              listo(e);
-            }))
-          : h('p', {class: 'nota'}, 'No hay más de este tipo en la biblioteca.'),
-        h('div', {style: 'display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap'},
-          h('a', {class: 'boton', href: `#/mes/${mes}/contenido`, onclick: () => { pestanaContenido = tipo.clave; dlg.close(); }}, '＋ Crear uno nuevo en Contenido del mes'),
-          h('button', {onclick: () => dlg.close()}, 'Cerrar')));
+      ].filter(Boolean),
+      biblioteca: () => TIPOS_CONTENIDO.filter((t) => !tipo || t.clave === tipo).flatMap((t) =>
+        libresDe(t).filter((x) => coincide(tituloDe(x), resumenDe(x.datos))).map((x) =>
+          fila(tituloDe(x), resumenDe(x.datos), 'Agregar', () => agregarDeBiblioteca(t, x), tipo ? null : t.nombre))),
+    };
+    const $pestanas = h('div', {class: 'pestanas', style: 'margin:0'});
+    const $tipo = seleccion([['', 'Todos los tipos'], ...TIPOS_CONTENIDO.map((t) => [t.clave, `${t.nombre} (${libresDe(t).length})`])], tipo,
+      (val) => { tipo = val; pintarLista(); });
+    $tipo.style.width = 'auto';
+    const $lista = h('div', {style: 'overflow:auto;padding:4px 22px;flex:1;min-height:200px'});
+    function pintarLista() {
+      const nombres = [['acomodar', `Por acomodar (${sinDia.length})`], ...(d != null ? [['campana', 'Campaña']] : []), ['biblioteca', 'Biblioteca']];
+      poner($pestanas, nombres.filter(([k]) => k !== 'acomodar' || sinDia.length).map(([k, et]) =>
+        h('button', {class: k === fuente && !busca ? 'activo' : '', onclick: () => { fuente = k; pintarLista(); }}, et)));
+      $tipo.style.display = fuente === 'biblioteca' || busca ? '' : 'none';
+      // Con algo escrito se busca en las tres pestañas a la vez (cada grupo con su título)
+      const grupos = busca ? [['acomodar', 'Por acomodar'], ['campana', 'Campaña'], ['biblioteca', 'Biblioteca']].filter(([k]) => d != null || k === 'biblioteca') : [[fuente]];
+      const lista = grupos.flatMap(([k, et]) => {
+        const xs = filas[k]();
+        return xs.length && et ? [h('h4', {style: 'margin:12px 0 2px;color:var(--suave);font-size:13px;text-transform:uppercase;letter-spacing:.04em'}, et), ...xs] : xs;
+      });
+      poner($lista, lista.length ? lista : h('p', {class: 'nota'}, busca ? 'Nada coincide con la búsqueda.' : fuente === 'biblioteca' ? 'No hay más de este tipo en la biblioteca.' : 'No hay nada aquí.'));
     }
-    dlg.append(h('h3', {style: 'margin:0;font-size:20px'}, d != null ? `Agregar al ${DIAS_SEMANA[dow(d)].toLowerCase()} ${d}` : 'Agregar al mes (sin día)'), $cuerpo);
-    pintarDlg();
+    dlg.append(h('div', {style: 'display:flex;flex-direction:column;max-height:85vh'},
+      h('div', {style: 'padding:20px 22px 12px;border-bottom:1px solid var(--borde);display:flex;flex-direction:column;gap:10px'},
+        h('h3', {style: 'margin:0;font-size:20px'}, d != null ? `Agregar al ${DIAS_SEMANA[dow(d)].toLowerCase()} ${d}` : 'Agregar al mes (sin día)'),
+        h('input', {type: 'text', placeholder: '🔍 Buscar en todo por título o texto…', style: 'width:100%', oninput: (ev) => { busca = ev.target.value.trim(); pintarLista(); }}),
+        h('div', {style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between'}, $pestanas, $tipo)),
+      $lista,
+      h('div', {style: 'padding:12px 22px;border-top:1px solid var(--borde);display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap'},
+        h('a', {class: 'boton', href: `#/mes/${mes}/contenido`, onclick: () => { if (tipo) pestanaContenido = tipo; dlg.close(); }}, '＋ Crear uno nuevo en Contenido'),
+        h('button', {onclick: () => dlg.close()}, 'Cerrar'))));
+    pintarLista();
     dlg.addEventListener('close', () => dlg.remove());
     document.body.append(dlg);
     dlg.showModal();
@@ -3250,7 +3335,10 @@ async function navegar() {
   const hash = hashActual;
   // El enfoque del mes que se abre: su botón sale en las vistas previas y lo que evita se marca
   const mesAbierto = (hash.match(/^#\/mes\/(\d{4}-\d{2})/) || [])[1];
-  try { enfoqueMes = mesAbierto ? (await api(`/api/mes?mes=${mesAbierto}`)).enfoque || {} : {}; } catch { enfoqueMes = {}; }
+  let calAbierto = null;
+  try { calAbierto = mesAbierto ? await api(`/api/mes?mes=${mesAbierto}`) : null; } catch {}
+  enfoqueMes = (calAbierto && calAbierto.enfoque) || {};
+  pintarBarraMes(mesAbierto, calAbierto, hash);
   for (const [re, fn, nav] of rutas) {
     const m = hash.match(re);
     if (!m) continue;
