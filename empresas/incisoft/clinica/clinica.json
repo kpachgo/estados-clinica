@@ -50,25 +50,38 @@
   },
   "rubro": "software",
   "portada": {
-    "titulo": "Software dental para una clínica *digital y en orden*",
-    "texto": "El expediente de cada paciente, la agenda y los cobros, organizados y en un solo lugar.",
+    "titulo": "Toda tu clínica dental *en un solo sistema*",
     "valores": [
       {
-        "icono": "documento",
-        "texto": "Expediente clínico digital"
+        "icono": "calendario",
+        "texto": "Agenda"
       },
       {
-        "icono": "calendario",
-        "texto": "Agenda en orden"
+        "icono": "documento",
+        "texto": "Expediente clínico"
+      },
+      {
+        "icono": "diente",
+        "texto": "Odontograma digital"
+      },
+      {
+        "icono": "camara",
+        "texto": "Registro radiográfico"
+      },
+      {
+        "icono": "check",
+        "texto": "Seguimientos"
+      },
+      {
+        "icono": "dinero",
+        "texto": "Cobros"
       },
       {
         "icono": "usuarios",
-        "texto": "Cada quien en su parte"
-      },
-      {
-        "icono": "whatsapp",
-        "texto": "Y un agente IA en WhatsApp"
+        "texto": "Sala de espera en orden"
       }
-    ]
+    ],
+    "extra": "Además: agente IA en WhatsApp",
+    "cta": "Solicita tu cotización por WhatsApp"
   }
 }

@@ -7,14 +7,15 @@ import {Encajar} from '../componentes/Encajar';
 import {Fondo, Foto, Laptop, Titulo, useColores} from '../software/piezas';
 
 // Las portadas y la foto de perfil de las redes de la empresa: todo sale de clinica.json (logo, colores, lema, valores,
-// contacto). Opcional en clinica.json: "portada": {titulo (*x* en color), texto, valores (hasta 4; si no, los de la
-// empresa), foto (las clínicas, en vez de la laptop)}.
+// contacto). Opcional en clinica.json: "portada": {titulo (*x* en color), texto, valores (hasta 8; si no, los de la
+// empresa), extra (una línea pequeña y tenue después de los valores), cta (va con el WhatsApp en una píldora),
+// foto (las clínicas, en vez de la laptop)}.
 // segura: lo que se ve en todos lados. Facebook corta los lados en el teléfono; en LinkedIn y X la foto de perfil tapa
 // la esquina de abajo a la izquierda; YouTube en la TV muestra todo pero en la computadora solo la franja del centro.
 export type Red = 'facebook' | 'linkedin' | 'youtube' | 'x' | 'perfil';
 type Zona = {x: number; y: number; w: number; h: number};
 export const REDES: Record<Red, {nombre: string; width: number; height: number; segura: Zona}> = {
-  facebook: {nombre: 'Facebook (portada)', width: 1640, height: 624, segura: {x: 280, y: 40, w: 1080, h: 544}},
+  facebook: {nombre: 'Facebook (portada)', width: 1640, height: 624, segura: {x: 320, y: 40, w: 1000, h: 544}},
   linkedin: {nombre: 'LinkedIn (portada)', width: 1584, height: 396, segura: {x: 470, y: 40, w: 1074, h: 316}},
   youtube: {nombre: 'YouTube (banner)', width: 2560, height: 1440, segura: {x: 507, y: 508, w: 1546, h: 423}},
   x: {nombre: 'X / Twitter (encabezado)', width: 1500, height: 500, segura: {x: 380, y: 50, w: 1060, h: 400}},
@@ -55,8 +56,10 @@ const Banda: React.FC<{zona: Zona}> = ({zona}) => {
   const u = zona.h / 100;
   const software = clinica.rubro === 'software';
   const foto = clinica.portada?.foto as string | undefined;
-  const lado = software || foto ? Math.min(zona.w * 0.44, zona.h * 1.25) : 0;
+  const lado = software || foto ? Math.min(zona.w * 0.4, zona.h * 1.25) : 0;
   const ancho = zona.w - lado - (lado ? 6 * u : 0);
+  const cta: string | undefined = clinica.portada?.cta;
+  const extra: string | undefined = clinica.portada?.extra;
   const web = String(clinica.direccion || '').match(/^(https?:\/\/)?(www\.)?[\w-]+\.[a-z.]{2,}(\/\S*)?$/i);
   const dato = (icono: string, texto: string) => (
     <span style={{display: 'flex', alignItems: 'center', gap: 1.4 * u}}>
@@ -73,7 +76,7 @@ const Banda: React.FC<{zona: Zona}> = ({zona}) => {
         <Titulo texto={clinica.portada?.titulo || clinica.lema} modo="noche" max={13 * u} min={7 * u} ancho={ancho} lineas={2} />
         {clinica.portada?.texto ? <div style={{fontSize: 5.4 * u, lineHeight: 1.3, color: k.texto}}>{clinica.portada.texto}</div> : null}
         <div style={{display: 'flex', flexWrap: 'wrap', gap: 1.8 * u}}>
-          {(clinica.portada?.valores || clinica.valores || []).slice(0, 4).map((v: {icono: string; texto: string}) => (
+          {(clinica.portada?.valores || clinica.valores || []).slice(0, 8).map((v: {icono: string; texto: string}) => (
             <div
               key={v.texto}
               style={{
@@ -96,8 +99,32 @@ const Banda: React.FC<{zona: Zona}> = ({zona}) => {
             </div>
           ))}
         </div>
+        {/* Lo que se menciona pero no es el centro (InciSoft: el agente IA), más chico y tenue, después de los valores */}
+        {extra ? <div style={{fontSize: 4 * u, fontWeight: 600, color: 'rgba(255,255,255,0.55)', marginTop: -1.5 * u}}>{extra}</div> : null}
+        {cta && clinica.whatsapp ? (
+          <div
+            style={{
+              alignSelf: 'flex-start',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.6 * u,
+              padding: `${1.8 * u}px ${3.6 * u}px`,
+              borderRadius: 999,
+              background: `linear-gradient(90deg, ${k.principal}, ${k.acento})`,
+              boxShadow: '0 10px 30px rgba(0,0,0,0.35)',
+              fontFamily: FUENTE_GRUESA,
+              fontWeight: 800,
+              fontSize: 4.8 * u,
+              color: '#ffffff',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Icono nombre="whatsapp" tam={6 * u} color="#ffffff" />
+            {cta} · {clinica.whatsapp}
+          </div>
+        ) : null}
         <div style={{display: 'flex', flexWrap: 'wrap', columnGap: 4 * u, rowGap: u, fontSize: 4.8 * u, whiteSpace: 'nowrap'}}>
-          {clinica.whatsapp ? dato('whatsapp', clinica.whatsapp) : null}
+          {clinica.whatsapp && !cta ? dato('whatsapp', clinica.whatsapp) : null}
           {web ? dato('computadora', clinica.direccion) : null}
         </div>
       </Encajar>
