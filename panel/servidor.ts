@@ -145,6 +145,10 @@ const nombreLibre = (p: string) => {
 const conCta = (clinica: any, cta: unknown) => clinicaDelMes(clinica, {enfoque: {cta: typeof cta === 'string' ? cta : ''}});
 const clinicaMes = (mes: string) => clinicaDelMes(leerJson(CLINICA), leerJson(rutaMes(mes)));
 
+// Lo publicado de cada mes (vista Hoy, panel/hoy.js): meses/AAAA-MM/publicadas.json → {id de la pieza: fecha}. Aparte
+// del calendario: guardar el calendario desde otra pestaña no borra las marcas.
+const rutaPublicadas = (mes: string) => path.join(DATOS, 'meses', mes, 'publicadas.json');
+
 async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL) {
   const r = url.pathname;
   const m = req.method;
@@ -237,6 +241,20 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
         return {red, nombre: REDES[red].nombre, ancho: REDES[red].width, alto: REDES[red].height, ruta: hecha ? `portadas/${red}.png?v=${fs.statSync(archivo).mtimeMs}` : null};
       }),
     );
+  }
+
+  if (r === '/api/publicadas') {
+    const mes = url.searchParams.get('mes') ?? '';
+    if (!MES.test(mes) || !fs.existsSync(rutaMes(mes))) return responder(res, 404, {error: 'Ese mes no existe'});
+    const marcas: Record<string, string> = fs.existsSync(rutaPublicadas(mes)) ? leerJson(rutaPublicadas(mes)) : {};
+    if (m === 'PUT') {
+      const {id, publicada} = await leerCuerpo(req);
+      if (typeof id !== 'string' || !/^[\w-]+$/.test(id)) return responder(res, 400, {error: 'Falta la pieza'});
+      if (publicada) marcas[id] = new Date().toISOString();
+      else delete marcas[id];
+      escribirJson(rutaPublicadas(mes), marcas);
+    }
+    return responder(res, 200, marcas);
   }
 
   if (r === '/api/archivos') {
@@ -568,8 +586,18 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
 
 let estudio: ReturnType<typeof spawn> | null = null;
 
+// npm run telefono (--telefono): el panel también escucha en la red de la casa, para abrir la vista Hoy en el teléfono.
+// Lo que llega de otro aparato solo puede leer y marcar lo publicado: nada se cambia ni se borra desde el wifi.
+const TELEFONO = process.argv.includes('--telefono');
+const deEstaPC = (req: http.IncomingMessage) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '');
+const ipDeLaCasa = () =>
+  Object.values(os.networkInterfaces()).flat().find((x) => x && x.family === 'IPv4' && !x.internal && /^(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))/.test(x.address))?.address;
+
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
+  if (!deEstaPC(req) && req.method !== 'GET' && !(url.pathname === '/api/publicadas' && req.method === 'PUT')) {
+    return responder(res, 403, {error: 'Desde el teléfono solo se puede ver y marcar lo publicado'});
+  }
   try {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (url.pathname.startsWith('/datos/')) {
@@ -578,6 +606,7 @@ const servidor = http.createServer(async (req, res) => {
     if (url.pathname === '/') return servirArchivo(res, path.join(RAIZ, 'panel'), 'index.html');
     if (url.pathname === '/nuevo-mes.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'nuevo-mes.js');
     if (url.pathname === '/clips.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'clips.js'); // clips
+    if (url.pathname === '/hoy.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'hoy.js');
     if (url.pathname === '/portadas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'portadas.js');
     if (url.pathname === '/empresas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'empresas.js');
     responder(res, 404, {error: 'No existe'});
@@ -607,11 +636,12 @@ const ocupado = (p: number) =>
   let intentos = 0;
   servidor.on('error', (e: any) => {
     if (e.code !== 'EADDRINUSE' || !fijo || ++intentos > 30) throw e;
-    setTimeout(() => servidor.listen(puerto, '127.0.0.1'), 500);
+    setTimeout(() => servidor.listen(puerto, TELEFONO ? '0.0.0.0' : '127.0.0.1'), 500);
   });
-  servidor.listen(puerto, '127.0.0.1', () => { // clips: en IPv4, así el servidor de OffthreadVideo de Remotion no toma este mismo puerto
+  servidor.listen(puerto, TELEFONO ? '0.0.0.0' : '127.0.0.1', () => { // clips: en IPv4, así el servidor de OffthreadVideo de Remotion no toma este mismo puerto
     const url = `http://localhost:${puerto}`;
     console.log(`Panel de ${leerJson(CLINICA).nombre} (empresa "${EMPRESA}"): ${url}`);
+    if (TELEFONO) console.log(`En el teléfono (mismo wifi): http://${ipDeLaCasa() ?? 'IP-de-esta-PC'}:${puerto}/#/hoy`);
     process.send?.({puerto});
     console.log('Preparando el motor de imágenes (la primera vez tarda un poco)…');
     motorListo.then(() => motor && console.log('Motor listo.'));

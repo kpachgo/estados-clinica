@@ -207,6 +207,14 @@
     .fila-promo { grid-template-columns: 1fr 1fr; }
     header { flex-wrap: wrap; gap: 12px; }
   }
+  /* El teléfono (vista Hoy): el menú en una sola fila que se desliza */
+  @media (max-width: 600px) {
+    header { padding: 10px 14px; }
+    header img { height: 34px; }
+    nav { width: 100%; overflow-x: auto; }
+    nav a { padding: 6px 12px; white-space: nowrap; }
+    main { padding: 18px 12px 60px; }
+  }
 </style>
 </head>
 <body>
@@ -3261,6 +3269,7 @@ window.addEventListener('beforeunload', (e) => { if (pendiente && pendiente.hayC
 </script>
 <script src="clips.js"></script><!-- clips -->
 <script src="portadas.js"></script>
+<script src="hoy.js"></script>
 <script src="empresas.js"></script>
 </body>
 </html>

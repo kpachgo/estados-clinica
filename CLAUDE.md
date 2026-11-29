@@ -34,7 +34,8 @@ con un panel web para llenarlas. Cada plantilla es un componente React; cada mes
   **Nunca cerrar el del 3000: es el del usuario.**
 
 ## Comandos
-- `npm run dev`: el panel (http://localhost:3000 o el siguiente libre).
+- `npm run dev`: el panel (http://localhost:3000 o el siguiente libre). `npm run telefono`: igual, y además escucha en el
+  wifi para la vista **Hoy** en el teléfono (desde otro aparato solo se lee y se marca lo publicado).
 - `npm run render -- AAAA-MM`: igual que "Generar el mes" (⑤); solo dibuja lo que cambió.
 - `npm run revisar -- [Plantilla|todos] [AAAA-MM]`: revisa los diseños de promos en casos difíciles + su video (~2 min todos).
 - `npm run revisar-guion -- [Plantilla|todos]`: la hoja del "Guion completo".
@@ -79,7 +80,13 @@ repetir) → ⑤ Descargar (PNG + videos + textos del feed, ZIP). Los pasos ②�
 mes cambiado, las variaciones en sus días nuevos, y el contenido solo si se marca. **"✨ Llenar el mes"** (④ Calendario;
 `panel/llenar.ts`, POST `/api/llenar`): `claude -p` liviano (Sonnet, sin herramientas, ~10 s) elige de la biblioteca lo que
 falta de la mezcla y puede escribir tips o recordatorios nuevos (nunca testimonios ni resultados); el servidor valida
-la respuesta (`panel/llenar.test.ts`) y el panel la muestra con casillas. **Nada se guarda solo:** Guardar / Descartar y "¿Desea guardar los cambios?" al salir. Detalle de cada paso y del
+la respuesta (`panel/llenar.test.ts`) y el panel la muestra con casillas (lo que choca con el enfoque llega desmarcado).
+**🎯 Enfoque del mes** (página del mes; `calendario.json` → `enfoque: {texto, cta, evitar}`): el botón del mes reemplaza al
+de la empresa en todo lo que no trae uno propio (`clinicaDelMes`, src/lib/calendario.ts: todo lo que dibuja o escribe un
+mes pasa por ahí); marca las piezas que mencionan lo que se evita y cambia los botones propios de un clic. Reglas fijas de
+la empresa: `clinica.json` → `reglas` (Marca). **Hoy** (`panel/hoy.js`, `#/hoy`): lo del día con imagen, video, texto y
+"Ya la publiqué" (`meses/AAAA-MM/publicadas.json`). **Portadas** (`panel/portadas.js`, `src/portadas/`): portadas de
+redes y foto de perfil por empresa (`clinica.json` → `portada`), en `<empresa>/portadas/`. **Nada se guarda solo:** Guardar / Descartar y "¿Desea guardar los cambios?" al salir. Detalle de cada paso y del
 formato de `calendario.json`: HISTORIA.md.
 
 ## Reglas para un diseño nuevo de promos (resumen; completas en HISTORIA.md)
@@ -99,8 +106,7 @@ formato de `calendario.json`: HISTORIA.md.
 - Renombrar `datos/` → `empresas/orthoplace` (con su panel cerrado).
 - Contacto real y fotos reales (hoy son de ejemplo / Unsplash).
 - ¿Publicación 3:4? ¿Precios en amarillo? ¿Qué diseños quitar?
-- Extra aprobado que falta: vista "Hoy" en el teléfono.
-  Descartados: publicar en Instagram/Facebook por API (por ahora), achicar fotos al subir (quiere la resolución
+- Descartados: publicar en Instagram/Facebook por API (por ahora), achicar fotos al subir (quiere la resolución
   completa), editar a mano la posición de los elementos (doory: no; ajustes sobre la vista previa: no por ahora).
 
 ## Detalles conocidos
