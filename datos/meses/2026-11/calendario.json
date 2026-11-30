@@ -1,0 +1,806 @@
+{
+  "mes": "2026-11",
+  "temaBase": "marca",
+  "global": {
+    "dia": 2,
+    "aprobada": true,
+    "datos": {
+      "encabezado": "Promociones",
+      "titulo": "Noviembre",
+      "foto": "biblioteca/fotos/prueba.jpg",
+      "fotoEstilo": "arriba",
+      "fotoPosicion": 53,
+      "promos": [
+        {
+          "precio": "$15.00",
+          "texto": "Limpieza profunda",
+          "detalle": "+ Diagnóstico + Plan de tratamiento"
+        },
+        {
+          "precio": "$45.00",
+          "texto": "Retiro de brackets"
+        },
+        {
+          "precio": "$45.00",
+          "texto": "3 rellenos de resina"
+        },
+        {
+          "precio": "$40.00",
+          "texto": "Guarda oclusal o retenedores"
+        },
+        {
+          "precio": "10%",
+          "texto": "Endodoncias"
+        },
+        {
+          "precio": "CERO PRIMA",
+          "texto": "Inicio de brackets"
+        }
+      ],
+      "frase": ""
+    }
+  },
+  "entradas": [
+    {
+      "dia": 3,
+      "plantilla": "Tip",
+      "slug": "tip-cepillado",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "titulo": "Cepíllate 2 minutos",
+        "texto": "Divide tu boca en 4 partes y dedica 30 segundos a cada una. No olvides la lengua."
+      }
+    },
+    {
+      "dia": 4,
+      "plantilla": "AntesDespues",
+      "slug": "antes-despues-resinas",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "titulo": "Resultados reales",
+        "antes": "",
+        "despues": "",
+        "tratamiento": "Rellenos de resina estética"
+      }
+    },
+    {
+      "dia": 5,
+      "plantilla": "Recordatorio",
+      "slug": "recordatorio-horarios",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "etiqueta": "Horarios",
+        "titulo": "Te esperamos",
+        "lineas": [
+          "Lunes a viernes: 8:00 a 5:00",
+          "Sábados: 8:00 a 12:00"
+        ],
+        "cta": "Agenda tu cita"
+      }
+    },
+    {
+      "dia": 6,
+      "plantilla": "Testimonio",
+      "slug": "testimonio-paciente",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "texto": "Texto de ejemplo: aquí va la opinión real de un paciente.",
+        "nombre": "Nombre del paciente"
+      }
+    },
+    {
+      "dia": 7,
+      "plantilla": "Promos",
+      "slug": "promo-limpieza",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "encabezado": "Promo del fin de semana",
+        "titulo": "Limpieza",
+        "promos": [
+          {
+            "precio": "$15.00",
+            "texto": "Limpieza dental con ultrasonido"
+          }
+        ]
+      }
+    },
+    {
+      "dia": 7,
+      "plantilla": "Tip",
+      "slug": "tip-hilo-dental",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "titulo": "El hilo dental sí importa",
+        "texto": "El cepillo no llega entre los dientes. Usa hilo una vez al día, de preferencia en la noche."
+      }
+    },
+    {
+      "dia": 9,
+      "plantilla": "Promos",
+      "slug": "promo-retiro-brackets",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "encabezado": "Promo de la semana",
+        "titulo": "Brackets",
+        "promos": [
+          {
+            "precio": "$45.00",
+            "texto": "Retiro de brackets"
+          },
+          {
+            "precio": "$60.00",
+            "texto": "Retiro + limpieza dental"
+          }
+        ]
+      }
+    },
+    {
+      "dia": 10,
+      "plantilla": "Tip",
+      "slug": "tip-sensibilidad",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "titulo": "¿Te duele con lo frío?",
+        "texto": "La sensibilidad dental tiene solución. Una revisión nos dice la causa."
+      }
+    },
+    {
+      "dia": 11,
+      "plantilla": "AntesDespues",
+      "slug": "antes-despues-limpieza",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "titulo": "Una limpieza hace la diferencia",
+        "tratamiento": "Limpieza profunda"
+      }
+    },
+    {
+      "dia": 12,
+      "plantilla": "Recordatorio",
+      "slug": "recordatorio-agenda-cita",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "titulo": "¿Hace cuánto no vas al dentista?",
+        "lineas": [
+          "Lo ideal es una revisión cada 6 meses",
+          "Agenda por WhatsApp"
+        ],
+        "cta": "Escríbenos"
+      }
+    },
+    {
+      "dia": 13,
+      "plantilla": "Anuncio",
+      "slug": "conoce-la-clinica",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "etiqueta": "Conócenos",
+        "titulo": "Tu clínica",
+        "subtitulo": "de confianza",
+        "texto": "Atención personalizada, un paciente a la vez."
+      }
+    },
+    {
+      "dia": 14,
+      "plantilla": "Promos",
+      "slug": "promo-guarda-oclusal",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "encabezado": "¿Aprietas los dientes?",
+        "titulo": "Guarda oclusal",
+        "promos": [
+          {
+            "precio": "$40.00",
+            "texto": "Guarda oclusal o férula"
+          }
+        ]
+      }
+    },
+    {
+      "dia": 14,
+      "plantilla": "Anuncio",
+      "slug": "mito-vs-realidad",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "etiqueta": "Mito o realidad",
+        "titulo": "¿Blanquear daña el esmalte?",
+        "texto": "Hecho por un profesional y con los productos adecuados, no."
+      }
+    },
+    {
+      "dia": 16,
+      "plantilla": "Promos",
+      "slug": "promo-resinas",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "encabezado": "Promo de la semana",
+        "titulo": "Resinas",
+        "promos": [
+          {
+            "precio": "$45.00",
+            "texto": "3 rellenos de resina"
+          },
+          {
+            "precio": "$50.00",
+            "texto": "2 rellenos + limpieza"
+          }
+        ]
+      }
+    },
+    {
+      "dia": 17,
+      "plantilla": "Tip",
+      "slug": "tip-ninos",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "titulo": "Su primera visita",
+        "texto": "Lleva a tus hijos al dentista desde que sale su primer diente."
+      }
+    },
+    {
+      "dia": 18,
+      "plantilla": "Testimonio",
+      "slug": "testimonio-paciente-2",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "texto": "Texto de ejemplo: aquí va la opinión real de un paciente.",
+        "nombre": "Nombre del paciente"
+      }
+    },
+    {
+      "dia": 19,
+      "plantilla": "Recordatorio",
+      "slug": "recordatorio-pagos",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "etiqueta": "Formas de pago",
+        "titulo": "Paga como prefieras",
+        "lineas": [
+          "Efectivo",
+          "Tarjeta de crédito y débito",
+          "Transferencia"
+        ]
+      }
+    },
+    {
+      "dia": 20,
+      "plantilla": "AntesDespues",
+      "slug": "antes-despues-ortodoncia",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "titulo": "Sonrisa transformada",
+        "tratamiento": "Ortodoncia"
+      }
+    },
+    {
+      "dia": 21,
+      "plantilla": "Promos",
+      "slug": "promo-endodoncia",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "encabezado": "Promo de la semana",
+        "titulo": "Endodoncia",
+        "promos": [
+          {
+            "precio": "10%",
+            "texto": "de descuento en endodoncias"
+          }
+        ]
+      }
+    },
+    {
+      "dia": 21,
+      "plantilla": "Tip",
+      "slug": "tip-alimentos",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "titulo": "Cuida lo que tomas",
+        "texto": "Las bebidas azucaradas entre comidas son de los peores enemigos de tus dientes."
+      }
+    },
+    {
+      "dia": 23,
+      "plantilla": "Promos",
+      "slug": "promo-black-friday",
+      "tema": "blackfriday",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "encabezado": "Se viene",
+        "titulo": "Black Friday",
+        "promos": [
+          {
+            "precio": "$12.00",
+            "texto": "Limpieza dental"
+          },
+          {
+            "precio": "$40.00",
+            "texto": "3 rellenos de resina"
+          },
+          {
+            "precio": "15%",
+            "texto": "Prótesis fijas y removibles"
+          }
+        ]
+      }
+    },
+    {
+      "dia": 24,
+      "plantilla": "Tip",
+      "slug": "tip-blanqueamiento",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "titulo": "Antes de blanquear",
+        "texto": "Primero una limpieza: así el blanqueamiento queda más parejo."
+      }
+    },
+    {
+      "dia": 25,
+      "plantilla": "Anuncio",
+      "slug": "cuenta-regresiva-bf",
+      "tema": "blackfriday",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "etiqueta": "Faltan",
+        "titulo": "2 días",
+        "subtitulo": "Black Friday",
+        "cta": "Aparta tu cita"
+      }
+    },
+    {
+      "dia": 26,
+      "plantilla": "Recordatorio",
+      "slug": "recordatorio-ultimos-cupos",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "titulo": "Últimos cupos",
+        "lineas": [
+          "Cupos limitados para Black Friday",
+          "Reserva por WhatsApp"
+        ],
+        "cta": "Reservar ahora"
+      }
+    },
+    {
+      "dia": 27,
+      "plantilla": "Anuncio",
+      "slug": "black-friday",
+      "tema": "blackfriday",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "etiqueta": "Solo hoy",
+        "titulo": "Black Friday",
+        "texto": "Todas las promos del mes con descuento extra.",
+        "cta": "Escríbenos"
+      }
+    },
+    {
+      "dia": 28,
+      "plantilla": "Testimonio",
+      "slug": "testimonio-paciente-3",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "texto": "Texto de ejemplo: aquí va la opinión real de un paciente.",
+        "nombre": "Nombre del paciente"
+      }
+    },
+    {
+      "dia": 28,
+      "plantilla": "Tip",
+      "slug": "tip-cepillo",
+      "canales": [
+        "estado"
+      ],
+      "datos": {
+        "titulo": "Cambia tu cepillo",
+        "texto": "Cada 3 meses, o antes si las cerdas ya están abiertas."
+      }
+    },
+    {
+      "dia": 30,
+      "plantilla": "Anuncio",
+      "slug": "teaser-diciembre",
+      "tema": "navidad",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "datos": {
+        "etiqueta": "Muy pronto",
+        "titulo": "Diciembre",
+        "subtitulo": "promos navideñas",
+        "texto": "Estrena sonrisa para las fiestas."
+      }
+    },
+    {
+      "dia": 9,
+      "plantilla": "PromosMinimal",
+      "slug": "promo-semana-1",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "promo-semana-1",
+      "base": "yxypyf",
+      "datos": {
+        "encabezado": "Promo de la semana",
+        "titulo": "Noviembre",
+        "foto": "biblioteca/fotos/prueba.jpg",
+        "fotoEstilo": "arriba",
+        "fotoPosicion": 53,
+        "promos": [
+          {
+            "precio": "$15.00",
+            "texto": "Limpieza profunda",
+            "detalle": "+ Diagnóstico + Plan de tratamiento"
+          }
+        ],
+        "frase": ""
+      }
+    },
+    {
+      "dia": 16,
+      "plantilla": "PromosMinimal",
+      "slug": "promo-semana-2",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "promo-semana-2",
+      "base": "yxypyf",
+      "datos": {
+        "encabezado": "Promo de la semana",
+        "titulo": "Noviembre",
+        "foto": "biblioteca/fotos/prueba.jpg",
+        "fotoEstilo": "arriba",
+        "fotoPosicion": 53,
+        "promos": [
+          {
+            "precio": "$45.00",
+            "texto": "Retiro de brackets"
+          }
+        ],
+        "frase": ""
+      }
+    },
+    {
+      "dia": 23,
+      "plantilla": "PromosMinimal",
+      "slug": "promo-semana-3",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "promo-semana-3",
+      "base": "yxypyf",
+      "datos": {
+        "encabezado": "Promo de la semana",
+        "titulo": "Noviembre",
+        "foto": "biblioteca/fotos/prueba.jpg",
+        "fotoEstilo": "arriba",
+        "fotoPosicion": 53,
+        "promos": [
+          {
+            "precio": "$45.00",
+            "texto": "3 rellenos de resina"
+          }
+        ],
+        "frase": ""
+      }
+    },
+    {
+      "dia": 13,
+      "plantilla": "PromosMinimal",
+      "slug": "aun-a-tiempo",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "aun-a-tiempo",
+      "base": "yxypyf",
+      "datos": {
+        "encabezado": "¡Aún estás a tiempo!",
+        "titulo": "Noviembre",
+        "foto": "biblioteca/fotos/prueba.jpg",
+        "fotoEstilo": "arriba",
+        "fotoPosicion": 53,
+        "promos": [
+          {
+            "precio": "$15.00",
+            "texto": "Limpieza profunda",
+            "detalle": "+ Diagnóstico + Plan de tratamiento"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "Retiro de brackets"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "3 rellenos de resina"
+          },
+          {
+            "precio": "$40.00",
+            "texto": "Guarda oclusal o retenedores"
+          },
+          {
+            "precio": "10%",
+            "texto": "Endodoncias"
+          },
+          {
+            "precio": "CERO PRIMA",
+            "texto": "Inicio de brackets"
+          }
+        ],
+        "frase": ""
+      }
+    },
+    {
+      "dia": 25,
+      "plantilla": "PromosMinimal",
+      "slug": "ultimos-dias",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "ultimos-dias",
+      "base": "yxypyf",
+      "datos": {
+        "encabezado": "Últimos días",
+        "titulo": "Noviembre",
+        "foto": "biblioteca/fotos/prueba.jpg",
+        "fotoEstilo": "arriba",
+        "fotoPosicion": 53,
+        "promos": [
+          {
+            "precio": "$15.00",
+            "texto": "Limpieza profunda",
+            "detalle": "+ Diagnóstico + Plan de tratamiento"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "Retiro de brackets"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "3 rellenos de resina"
+          },
+          {
+            "precio": "$40.00",
+            "texto": "Guarda oclusal o retenedores"
+          },
+          {
+            "precio": "10%",
+            "texto": "Endodoncias"
+          },
+          {
+            "precio": "CERO PRIMA",
+            "texto": "Inicio de brackets"
+          }
+        ],
+        "frase": ""
+      }
+    },
+    {
+      "dia": 27,
+      "plantilla": "PromosMinimal",
+      "slug": "quedan-3",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "quedan-3",
+      "base": "yxypyf",
+      "datos": {
+        "encabezado": "Quedan 3 días",
+        "titulo": "Noviembre",
+        "foto": "biblioteca/fotos/prueba.jpg",
+        "fotoEstilo": "arriba",
+        "fotoPosicion": 53,
+        "promos": [
+          {
+            "precio": "$15.00",
+            "texto": "Limpieza profunda",
+            "detalle": "+ Diagnóstico + Plan de tratamiento"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "Retiro de brackets"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "3 rellenos de resina"
+          },
+          {
+            "precio": "$40.00",
+            "texto": "Guarda oclusal o retenedores"
+          },
+          {
+            "precio": "10%",
+            "texto": "Endodoncias"
+          },
+          {
+            "precio": "CERO PRIMA",
+            "texto": "Inicio de brackets"
+          }
+        ],
+        "frase": ""
+      }
+    },
+    {
+      "dia": 28,
+      "plantilla": "PromosMinimal",
+      "slug": "quedan-2",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "quedan-2",
+      "base": "yxypyf",
+      "datos": {
+        "encabezado": "Quedan 2 días",
+        "titulo": "Noviembre",
+        "foto": "biblioteca/fotos/prueba.jpg",
+        "fotoEstilo": "arriba",
+        "fotoPosicion": 53,
+        "promos": [
+          {
+            "precio": "$15.00",
+            "texto": "Limpieza profunda",
+            "detalle": "+ Diagnóstico + Plan de tratamiento"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "Retiro de brackets"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "3 rellenos de resina"
+          },
+          {
+            "precio": "$40.00",
+            "texto": "Guarda oclusal o retenedores"
+          },
+          {
+            "precio": "10%",
+            "texto": "Endodoncias"
+          },
+          {
+            "precio": "CERO PRIMA",
+            "texto": "Inicio de brackets"
+          }
+        ],
+        "frase": ""
+      }
+    },
+    {
+      "dia": 30,
+      "plantilla": "PromosMinimal",
+      "slug": "quedan-1",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "quedan-1",
+      "base": "yxypyf",
+      "datos": {
+        "encabezado": "¡Último día!",
+        "titulo": "Noviembre",
+        "foto": "biblioteca/fotos/prueba.jpg",
+        "fotoEstilo": "arriba",
+        "fotoPosicion": 53,
+        "promos": [
+          {
+            "precio": "$15.00",
+            "texto": "Limpieza profunda",
+            "detalle": "+ Diagnóstico + Plan de tratamiento"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "Retiro de brackets"
+          },
+          {
+            "precio": "$45.00",
+            "texto": "3 rellenos de resina"
+          },
+          {
+            "precio": "$40.00",
+            "texto": "Guarda oclusal o retenedores"
+          },
+          {
+            "precio": "10%",
+            "texto": "Endodoncias"
+          },
+          {
+            "precio": "CERO PRIMA",
+            "texto": "Inicio de brackets"
+          }
+        ],
+        "frase": ""
+      }
+    },
+    {
+      "plantilla": "VideoClips",
+      "slug": "video-clips",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "video-clips-mvl1u3ix",
+      "datos": {
+        "guia": "normal",
+        "videoClips": [
+          {
+            "clip": "biblioteca/clips/14250675_2160_3840_30fps.mp4",
+            "seg": 7.43
+          },
+          {
+            "clip": "biblioteca/clips/6998340-hd_1080_1920_25fps.mp4",
+            "seg": 24.4
+          }
+        ],
+        "clips": {
+          "gancho": {
+            "texto": "Llega tu clinica al siguiente nivel"
+          }
+        }
+      }
+    }
+  ]
+}

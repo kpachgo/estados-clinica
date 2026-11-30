@@ -1,0 +1,874 @@
+{
+  "resultados": [],
+  "tips": [
+    {
+      "id": "tip-tu-whatsapp-responde-aunque-estes-atendi",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Tu WhatsApp responde aunque estés atendiendo",
+        "texto": "El agente de IA de InciSoft contesta a tus pacientes por WhatsApp y les ayuda a agendar su cita."
+      }
+    },
+    {
+      "id": "tip-el-odontograma-a-un-clic",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "El odontograma, a un clic",
+        "texto": "Marca cada pieza y mira en la ficha del paciente todo lo que se le ha hecho."
+      }
+    },
+    {
+      "id": "tip-el-expediente-listo-para-imprimir",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "El expediente listo para imprimir",
+        "texto": "Odontograma, diagnóstico y citas firmadas en un solo documento, sin mostrar precios."
+      }
+    },
+    {
+      "id": "tip-citas-con-firma-y-sello-del-doctor",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Citas con firma y sello del doctor",
+        "texto": "Cada doctor autoriza sus citas con su firma y su sello digital."
+      }
+    },
+    {
+      "id": "tip-cada-quien-ve-lo-suyo",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Cada quien ve lo suyo",
+        "texto": "Recepción, doctores, asistentes y administración entran con permisos distintos."
+      }
+    },
+    {
+      "id": "tip-quien-sigue",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "¿Quién sigue?",
+        "texto": "La vista En Cola muestra en orden a los pacientes que están esperando."
+      }
+    },
+    {
+      "id": "tip-el-cierre-del-dia-sin-calculadora",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "El cierre del día sin calculadora",
+        "texto": "Las cuentas del día te dicen lo cobrado a cada paciente."
+      }
+    },
+    {
+      "id": "tip-sabe-a-quien-ya-le-confirmaste",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Sabe a quién ya le confirmaste",
+        "texto": "Marca en la agenda si la cita se confirmó por llamada o por SMS."
+      }
+    },
+    {
+      "id": "tip-las-fotos-en-la-ficha-del-paciente",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Las fotos, en la ficha del paciente",
+        "texto": "Guarda las fotos del tratamiento junto a su expediente."
+      }
+    },
+    {
+      "id": "tip-tus-datos-respaldados-y-cifrados",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Tus datos, respaldados y cifrados",
+        "texto": "Copias de seguridad cifradas que solo un administrador puede restaurar."
+      }
+    },
+    {
+      "id": "tip-fotos-en-la-nube",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Fotos en la nube",
+        "texto": "Las fotos, firmas y sellos pueden guardarse en la nube para no llenar la computadora."
+      }
+    },
+    {
+      "id": "tip-se-actualiza-solo",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Se actualiza solo",
+        "texto": "Cuando sale una versión nueva, InciSoft te avisa y se actualiza."
+      }
+    },
+    {
+      "id": "tip-windows-mac-y-linux",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Windows, Mac y Linux",
+        "texto": "InciSoft funciona en la computadora que ya tienes en tu clínica."
+      }
+    },
+    {
+      "id": "tip-pensado-tambien-para-la-tablet",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Pensado también para la tablet",
+        "texto": "Doctores y asistentes llenan el expediente y el odontograma desde la tablet, y puedes usar todas las tablets que quieras con tu misma licencia."
+      }
+    },
+    {
+      "id": "tip-pedidos-de-materiales-en-orden",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Pedidos de materiales en orden",
+        "texto": "Arma el pedido de odontología, ortodoncia e instrumentos sin perder la lista."
+      }
+    },
+    {
+      "id": "tip-modo-claro-u-oscuro",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Modo claro u oscuro",
+        "texto": "Trabaja con la pantalla que menos te cansa la vista."
+      }
+    }
+  ],
+  "testimonios": [],
+  "recordatorios": [
+    {
+      "id": "llamado-pide-tu-demo",
+      "datos": {
+        "etiqueta": "Demo sin compromiso",
+        "titulo": "Pide tu demo",
+        "lineas": [
+          "Te mostramos InciSoft con la forma de trabajar de tu clínica",
+          "Sin compromiso"
+        ],
+        "cta": "Pide tu demo"
+      }
+    },
+    {
+      "id": "llamado-dile-adios-al-papel",
+      "datos": {
+        "etiqueta": "Clínica digital",
+        "titulo": "Dile adiós al papel",
+        "lineas": [
+          "Agenda, fichas y cobros en un solo lugar",
+          "Desde cualquier computadora de la clínica"
+        ],
+        "cta": "Escríbenos"
+      }
+    },
+    {
+      "id": "llamado-todo-tu-consultorio-en-un-sistema",
+      "datos": {
+        "etiqueta": "Hecho para dentistas",
+        "titulo": "Todo tu consultorio en un sistema",
+        "lineas": [
+          "Odontograma y expediente",
+          "Agenda y cobros",
+          "WhatsApp con IA"
+        ],
+        "cta": "Pide tu demo"
+      }
+    },
+    {
+      "id": "llamado-elige-el-plan-de-tu-clinica",
+      "datos": {
+        "etiqueta": "Planes",
+        "titulo": "Elige el plan de tu clínica",
+        "lineas": [
+          "Pago mensual o anual",
+          "Para uno o varios doctores"
+        ],
+        "cta": "Conoce los planes"
+      }
+    },
+    {
+      "id": "llamado-una-clinica-varias-sedes",
+      "datos": {
+        "etiqueta": "¿Varias sucursales?",
+        "titulo": "Una clínica, varias sedes",
+        "lineas": [
+          "Escríbenos y te contamos cómo trabajar con todas"
+        ],
+        "cta": "Escríbenos"
+      }
+    },
+    {
+      "id": "llamado-menos-papeleo-mas-pacientes",
+      "datos": {
+        "etiqueta": "Tu tiempo vale",
+        "titulo": "Menos papeleo, más pacientes",
+        "lineas": [
+          "Deja que InciSoft ordene la agenda y los cobros",
+          "Tú enfócate en atender"
+        ],
+        "cta": "Pide tu demo"
+      }
+    }
+  ],
+  "fechas": [
+    {
+      "id": "anuncio-ano-nuevo",
+      "nombre": "Año Nuevo",
+      "cuando": "01-01",
+      "datos": {
+        "etiqueta": "1 de enero",
+        "titulo": "Feliz Año Nuevo",
+        "subtitulo": "Un año con tu clínica en orden",
+        "texto": "Gracias por confiar en InciSoft. Vamos por un gran año para tu consultorio."
+      }
+    },
+    {
+      "id": "anuncio-santa-apolonia",
+      "nombre": "Santa Apolonia",
+      "cuando": "02-09",
+      "datos": {
+        "etiqueta": "9 de febrero",
+        "titulo": "Día de Santa Apolonia",
+        "subtitulo": "Patrona de los dentistas",
+        "texto": "Felicidades a todos los que cuidan las sonrisas."
+      }
+    },
+    {
+      "id": "anuncio-dia-mundial-de-la-salud-bucodental",
+      "nombre": "Día Mundial de la Salud Bucodental",
+      "cuando": "03-20",
+      "datos": {
+        "etiqueta": "20 de marzo",
+        "titulo": "Día de la Salud Bucodental",
+        "subtitulo": "Gracias, dentistas",
+        "texto": "Hoy celebramos a quienes cuidan la salud de nuestras sonrisas."
+      }
+    },
+    {
+      "id": "anuncio-dia-internacional-del-odontologo",
+      "nombre": "Día Internacional del Odontólogo",
+      "cuando": "10-03",
+      "datos": {
+        "etiqueta": "3 de octubre",
+        "titulo": "Feliz Día del Odontólogo",
+        "subtitulo": "Gracias por cada sonrisa",
+        "texto": "A todos los odontólogos: gracias por su vocación."
+      }
+    },
+    {
+      "id": "anuncio-black-friday",
+      "nombre": "Black Friday",
+      "cuando": "11-jue4+1",
+      "datos": {
+        "etiqueta": "Black Friday",
+        "titulo": "Black Friday InciSoft",
+        "subtitulo": "Solo por tiempo limitado",
+        "texto": "Aprovecha el mejor precio del año para digitalizar tu clínica.",
+        "cta": "Pide tu demo"
+      }
+    },
+    {
+      "id": "anuncio-navidad",
+      "nombre": "Navidad",
+      "cuando": "12-25",
+      "datos": {
+        "etiqueta": "25 de diciembre",
+        "titulo": "Feliz Navidad",
+        "subtitulo": "De parte del equipo InciSoft",
+        "texto": "Gracias por dejarnos ser parte de tu clínica este año."
+      }
+    },
+    {
+      "id": "anuncio-fin-de-ano",
+      "nombre": "Fin de año",
+      "cuando": "12-31",
+      "datos": {
+        "etiqueta": "31 de diciembre",
+        "titulo": "Cierra el año en orden",
+        "subtitulo": "Y empieza el próximo digital",
+        "texto": "Que el próximo año tu consultorio trabaje sin papeles.",
+        "cta": "Pide tu demo"
+      }
+    },
+    {
+      "id": "anuncio-se-viene-una-promocion",
+      "nombre": "Se viene una promoción",
+      "datos": {
+        "etiqueta": "Muy pronto",
+        "titulo": "Se viene algo especial",
+        "subtitulo": "Atento a nuestras redes",
+        "texto": "Muy pronto, una promoción para que tu clínica dé el paso a lo digital."
+      }
+    },
+    {
+      "id": "anuncio-fin-de-la-promocion",
+      "nombre": "Fin de la promoción",
+      "datos": {
+        "etiqueta": "Últimos días",
+        "titulo": "La promoción termina pronto",
+        "subtitulo": "No te quedes fuera",
+        "texto": "Quedan pocos días para aprovechar el precio especial.",
+        "cta": "Pide tu demo"
+      }
+    },
+    {
+      "id": "anuncio-nueva-version",
+      "nombre": "Nueva versión",
+      "datos": {
+        "etiqueta": "Novedad",
+        "titulo": "Nueva versión de InciSoft",
+        "subtitulo": "Ya está disponible",
+        "texto": "Actualízala desde el sistema y conoce lo nuevo."
+      }
+    }
+  ],
+  "beneficios": [
+    {
+      "id": "beneficio-recupera-el-control-de-tu-agenda",
+      "datos": {
+        "etiqueta": "Hecho para dentistas",
+        "titulo": "Recupera el *control* de tu [agenda]",
+        "texto": "InciSoft ordena las citas de tu clínica y responde a tus pacientes por WhatsApp.",
+        "cta": "Solicita tu demo gratis"
+      }
+    },
+    {
+      "id": "beneficio-menos-papeles-mas-pacientes",
+      "datos": {
+        "etiqueta": "Clínica digital",
+        "titulo": "Menos *papeles*, más [pacientes]",
+        "texto": "Odontograma, expediente y cobros en un solo sistema, desde cualquier computadora.",
+        "cta": "Pide tu demo",
+        "pantalla": "odontograma"
+      }
+    },
+    {
+      "id": "beneficio-cierra-el-dia-sin-calculadora",
+      "datos": {
+        "etiqueta": "Tu tiempo vale",
+        "titulo": "Cierra el día sin *calculadora*",
+        "texto": "Las cuentas del día te dicen lo cobrado a cada paciente, al centavo.",
+        "fondo": "noche",
+        "pantalla": "cuentas"
+      }
+    },
+    {
+      "id": "beneficio-todo-tu-equipo-una-sola-licencia",
+      "datos": {
+        "etiqueta": "Sin cobro por usuario",
+        "titulo": "Todo tu equipo, [una sola licencia]",
+        "texto": "Doctores, asistentes, recepción, administración y tu equipo de redes: con InciSoft no pagas por cada usuario. Tu licencia incluye a toda tu clínica.",
+        "cta": "Cotiza tu licencia",
+        "pantalla": "pacientes",
+        "tarjetas": [
+          {
+            "icono": "diente",
+            "titulo": "Dra. Flores",
+            "texto": "su propia agenda"
+          },
+          {
+            "icono": "whatsapp",
+            "titulo": "Recepción",
+            "texto": "atiende el WhatsApp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "beneficio-llena-el-expediente-desde-la-tablet",
+      "datos": {
+        "etiqueta": "Desde la tablet",
+        "titulo": "Llena el expediente y el odontograma *desde la tablet*",
+        "texto": "Tu asistente anota mientras atiendes: sin papeles ni pasar nada a la computadora después.",
+        "pantalla": "odontograma",
+        "dispositivo": "tablet",
+        "tarjetas": [
+          {
+            "icono": "diente",
+            "titulo": "Odontograma",
+            "texto": "en segundos"
+          },
+          {
+            "icono": "documento",
+            "titulo": "Expediente",
+            "texto": "al día"
+          }
+        ],
+        "cta": "Solicita tu demo"
+      }
+    }
+  ],
+  "consejos": [
+    {
+      "id": "consejo-planifica-para-el-futuro",
+      "datos": {
+        "numero": "1",
+        "etiqueta": "Consejo",
+        "titulo": "Planifica para el futuro",
+        "texto": "Emplea el tiempo disponible para **planificar con tranquilidad**. Enfócate en la oportunidad que tienes para ==mejorar tu consultorio==.",
+        "icono": "calendario"
+      }
+    },
+    {
+      "id": "consejo-confirma-las-citas-un-dia-antes",
+      "datos": {
+        "numero": "2",
+        "titulo": "Confirma las citas un día antes",
+        "texto": "Una llamada o un mensaje el día anterior **reduce los que no llegan** y te deja la agenda ==en orden==.",
+        "icono": "reloj"
+      }
+    },
+    {
+      "id": "consejo-revisa-las-cuentas-al-cerrar",
+      "datos": {
+        "numero": "3",
+        "titulo": "Revisa las cuentas al cerrar el día",
+        "texto": "Cierra cada día sabiendo **cuánto cobraste** y qué quedó pendiente. Es un ==buen hábito== para cualquier clínica.",
+        "icono": "brillo"
+      }
+    },
+    {
+      "id": "consejo-pide-que-vuelvan-a-su-control",
+      "datos": {
+        "numero": "4",
+        "titulo": "Pide que vuelvan a su control",
+        "texto": "Invita a tus pacientes a **volver a su control** cada seis meses. Una boca sana ==empieza por la constancia==.",
+        "icono": "corazon"
+      }
+    }
+  ],
+  "comparativos": [
+    {
+      "id": "comparativo-agenda-en-cuaderno",
+      "datos": {
+        "etiqueta": "Clínica tradicional vs. InciSoft",
+        "titulo": "¿Cuál es *tu* clínica?",
+        "tituloAntes": "Clínica tradicional",
+        "puntosAntes": [
+          "La agenda en un cuaderno",
+          "Confirmar cada cita por teléfono",
+          "El que no llegó, sigue en la lista"
+        ],
+        "fotoAntes": "biblioteca/fotos/doctor-writing-clipboard-while-patient-lying-dental-bed.jpg",
+        "tituloDespues": "Clínica con InciSoft",
+        "puntosDespues": [
+          "Las citas se confirman solas por WhatsApp",
+          "La agenda del día, en orden",
+          "Sabes a quién ya le confirmaste"
+        ],
+        "pantalla": "agenda",
+        "frase": "Hecho en El Salvador para clínicas salvadoreñas"
+      }
+    },
+    {
+      "id": "comparativo-expediente-en-papel",
+      "datos": {
+        "titulo": "El papel se *acabó*",
+        "tituloAntes": "Expedientes de papel",
+        "puntosAntes": [
+          "Carpetas que se traspapelan",
+          "Buscar el historial a mano",
+          "Las fotos sueltas, sin orden"
+        ],
+        "fotoAntes": "biblioteca/fotos/doctor-writing-clipboard-while-patient-lying-dental-bed.jpg",
+        "tituloDespues": "Expediente con InciSoft",
+        "puntosDespues": [
+          "El odontograma a un clic",
+          "Las fotos junto al expediente",
+          "Listo para imprimir cuando lo necesites"
+        ],
+        "pantalla": "odontograma",
+        "frase": "Hecho en El Salvador para clínicas salvadoreñas"
+      }
+    },
+    {
+      "id": "comparativo-cuentas-a-mano",
+      "datos": {
+        "titulo": "Cierra el día sin *calculadora*",
+        "tituloAntes": "Cuentas a mano",
+        "puntosAntes": [
+          "Sumar y restar al final del día",
+          "Discutir cuánto quedó a deber",
+          "El cierre, en una libreta"
+        ],
+        "fotoAntes": "biblioteca/fotos/doctor-writing-clipboard-while-patient-lying-dental-bed.jpg",
+        "tituloDespues": "Cuentas con InciSoft",
+        "puntosDespues": [
+          "Las cuentas del día, al centavo",
+          "Lo cobrado a cada paciente",
+          "El cierre, en segundos"
+        ],
+        "fotoDespues": "biblioteca/fotos/smiling-doctor-using-desktop-pc.jpg",
+        "frase": "Hecho en El Salvador para clínicas salvadoreñas"
+      }
+    },
+    {
+      "id": "comparativo-la-tablet-vs-el-papel",
+      "datos": {
+        "titulo": "El papel se *acabó*",
+        "tituloAntes": "Sin InciSoft",
+        "puntosAntes": [
+          "Hojas de papel que después alguien pasa a la computadora",
+          "Letra que no se entiende",
+          "Expedientes que se pierden"
+        ],
+        "fotoAntes": "biblioteca/fotos/doctor-writing-clipboard-while-patient-lying-dental-bed.jpg",
+        "tituloDespues": "Con InciSoft",
+        "puntosDespues": [
+          "Se llena en la tablet durante la consulta",
+          "Todo legible y ordenado",
+          "El expediente queda al día"
+        ],
+        "pantalla": "expediente",
+        "dispositivo": "tablet",
+        "frase": "Hecho en El Salvador para clínicas salvadoreñas"
+      }
+    }
+  ],
+  "opciones": [
+    {
+      "id": "opciones-planes-de-incisoft",
+      "datos": {
+        "etiqueta": "Planes",
+        "titulo": "Elige el plan *para tu clínica*",
+        "opcion1Icono": "candado",
+        "opcion1Titulo": "Local",
+        "opcion1Puntos": [
+          "Funciona sin internet",
+          "Tus datos no salen de tu clínica",
+          "Respaldos cifrados"
+        ],
+        "opcion2Icono": "hibrido",
+        "opcion2Titulo": "Híbrida",
+        "opcion2Puntos": [
+          "Trabaja sin internet y respalda en la nube",
+          "Lo mejor de las dos"
+        ],
+        "opcion3Icono": "nube",
+        "opcion3Titulo": "Nube",
+        "opcion3Puntos": [
+          "Entra desde tu laptop o PC",
+          "Sin servidor en tu clínica",
+          "Actualización automática"
+        ],
+        "destacada": 2,
+        "periodo": "Pago mensual o anual",
+        "cta": "Cotiza tu plan"
+      }
+    },
+    {
+      "id": "opciones-a-tu-manera",
+      "datos": {
+        "etiqueta": "Tú eliges",
+        "titulo": "InciSoft, *a tu manera*",
+        "opcion1Icono": "candado",
+        "opcion1Titulo": "En tu clínica",
+        "opcion1Puntos": [
+          "Tus datos no salen de tu clínica",
+          "Funciona aunque se caiga el internet",
+          "Respaldos cifrados"
+        ],
+        "opcion2Icono": "nube",
+        "opcion2Titulo": "En la nube",
+        "opcion2Puntos": [
+          "Entra desde cualquier computadora",
+          "Desde la clínica o desde tu casa",
+          "Todo tu equipo conectado"
+        ],
+        "opcion3Icono": "hibrido",
+        "opcion3Titulo": "Híbrida",
+        "opcion3Puntos": [
+          "Lo mejor de las dos",
+          "Trabaja aunque no haya internet",
+          "Y tu información respaldada en la nube"
+        ],
+        "frase": "¿Necesitas algo más? Lo adaptamos a tu clínica.",
+        "cta": "Cotiza tu personalización"
+      }
+    },
+    {
+      "id": "opciones-funciona-en-tu-computadora",
+      "datos": {
+        "etiqueta": "Tú eliges",
+        "titulo": "Funciona en *tu* computadora",
+        "opcion1Icono": "computadora",
+        "opcion1Titulo": "Windows",
+        "opcion1Puntos": [
+          "Se instala en tu computadora",
+          "Se actualiza solo",
+          "Modo claro u oscuro"
+        ],
+        "opcion2Icono": "computadora",
+        "opcion2Titulo": "Mac",
+        "opcion2Puntos": [
+          "Funciona en la Mac de tu clínica",
+          "Se actualiza solo",
+          "Modo claro u oscuro"
+        ],
+        "opcion3Icono": "computadora",
+        "opcion3Titulo": "Linux",
+        "opcion3Puntos": [
+          "Funciona en Linux",
+          "Se actualiza solo",
+          "Pensado también para la tablet"
+        ],
+        "frase": "InciSoft funciona en la computadora que ya tienes.",
+        "cta": "Cotiza tu personalización"
+      }
+    },
+    {
+      "id": "opciones-confirma-tus-citas",
+      "datos": {
+        "etiqueta": "Tú eliges",
+        "titulo": "Confirma tus citas *como prefieras*",
+        "opcion1Icono": "whatsapp",
+        "opcion1Titulo": "WhatsApp",
+        "opcion1Puntos": [
+          "El agente de IA responde por WhatsApp",
+          "Les ayuda a agendar su cita"
+        ],
+        "opcion2Icono": "telefono",
+        "opcion2Titulo": "Llamada",
+        "opcion2Puntos": [
+          "Marca la cita confirmada por llamada",
+          "Sabes a quién ya le confirmaste"
+        ],
+        "opcion3Icono": "telefono",
+        "opcion3Titulo": "SMS",
+        "opcion3Puntos": [
+          "Confirma la cita por SMS",
+          "Sabes a quién ya le confirmaste"
+        ],
+        "cta": "Cotiza tu personalización"
+      }
+    }
+  ],
+  "funciones": [
+    {
+      "id": "funcion-tu-whatsapp-responde-por-ti",
+      "datos": {
+        "etiqueta": "Función destacada",
+        "titulo": "Tu WhatsApp *responde* por ti",
+        "texto": "El agente de IA confirma las citas por WhatsApp y te deja la agenda en orden.",
+        "pantalla": "agenda"
+      }
+    },
+    {
+      "id": "funcion-el-odontograma-a-un-clic",
+      "datos": {
+        "etiqueta": "Función destacada",
+        "titulo": "El odontograma, *a un clic*",
+        "texto": "Marca cada pieza y mira en la ficha del paciente todo lo que se le ha hecho.",
+        "pantalla": "odontograma"
+      }
+    },
+    {
+      "id": "funcion-cierra-el-dia-sin-calculadora",
+      "datos": {
+        "etiqueta": "Función destacada",
+        "titulo": "Cierra el día sin *calculadora*",
+        "texto": "Las cuentas del día te dicen lo cobrado a cada paciente, al centavo.",
+        "pantalla": "cuentas"
+      }
+    }
+  ],
+  "listas": [
+    {
+      "id": "lista-tu-consultorio-en-un-solo-lugar",
+      "datos": {
+        "etiqueta": "En un solo lugar",
+        "titulo": "Tu consultorio *en un solo lugar*",
+        "intro": "Con InciSoft puedes:",
+        "lineas": [
+          "Llevar la agenda del día en orden",
+          "Marcar el odontograma a un clic",
+          "Imprimir el expediente con firma y sello",
+          "Cerrar las cuentas del día al centavo",
+          "Armar el pedido de materiales sin perder la lista",
+          "Guardar las fotos del tratamiento en la ficha del paciente"
+        ],
+        "masLineas": true,
+        "nota": "Todo desde la computadora que ya tienes en tu clínica."
+      }
+    },
+    {
+      "id": "lista-lo-que-hace-tu-asistente-de-whatsapp",
+      "datos": {
+        "etiqueta": "WhatsApp con IA",
+        "titulo": "Lo que hace *tu asistente* de WhatsApp",
+        "intro": "El agente de IA de InciSoft:",
+        "lineas": [
+          "Responde a tus pacientes aunque estés atendiendo",
+          "Les ayuda a agendar su cita",
+          "Confirma las citas sin que llames a nadie"
+        ],
+        "masLineas": true,
+        "nota": "Te deja la agenda en orden mientras tú atiendes."
+      }
+    },
+    {
+      "id": "lista-tus-datos-protegidos",
+      "datos": {
+        "etiqueta": "Seguridad",
+        "titulo": "Tus datos, *protegidos*",
+        "intro": "Con InciSoft:",
+        "lineas": [
+          "Respaldos cifrados que solo un administrador restaura",
+          "Cada quien ve lo suyo, con roles y permisos",
+          "En la nube o en tu clínica, tú decides"
+        ],
+        "masLineas": true,
+        "nota": "Tu información, a salvo y en orden.",
+        "fondo": "noche"
+      }
+    },
+    {
+      "id": "lista-todo-tu-equipo-con-tablet",
+      "datos": {
+        "etiqueta": "En un solo sistema",
+        "titulo": "Todo tu equipo, *con tablet*",
+        "intro": "Con InciSoft en la tablet:",
+        "lineas": [
+          "Los doctores marcan el odontograma en segundos",
+          "Los asistentes llenan el expediente durante la consulta",
+          "Todas las tablets que quieras, con tu misma licencia"
+        ],
+        "masLineas": true,
+        "nota": "Todo legible y ordenado, sin pasar nada a la computadora después."
+      }
+    }
+  ],
+  "mosaicos": [
+    {
+      "id": "mosaico-todo-tu-consultorio-un-solo-sistema",
+      "datos": {
+        "etiqueta": "Todo en un solo sistema",
+        "titulo": "Todo tu consultorio, *un solo sistema*",
+        "modulos": [
+          "Agenda",
+          "Agente de WhatsApp",
+          "Odontograma",
+          "Expediente para imprimir",
+          "Firma y sello",
+          "Roles y permisos",
+          "En Cola",
+          "Cuentas del día",
+          "Confirmación por llamada o SMS",
+          "Fotos del tratamiento",
+          "Respaldos cifrados",
+          "En la nube"
+        ],
+        "frase": "Y lo adaptamos a tu clínica"
+      }
+    },
+    {
+      "id": "mosaico-lo-que-ya-trae-incisoft",
+      "datos": {
+        "etiqueta": "Todo en un solo sistema",
+        "titulo": "Lo que *ya trae* InciSoft",
+        "modulos": [
+          "Agenda",
+          "Agente de WhatsApp",
+          "Odontograma",
+          "Expediente para imprimir",
+          "Firma y sello",
+          "Cuentas del día",
+          "Inventario",
+          "Respaldos cifrados",
+          "Windows, Mac y Linux"
+        ]
+      }
+    }
+  ],
+  "demos": [
+    {
+      "id": "demo-noviembre-en-vivo",
+      "datos": {
+        "etiqueta": "En vivo",
+        "titulo": "Mira InciSoft *funcionando en tu clínica*",
+        "texto": "Te enseñamos la agenda, el odontograma y el agente de WhatsApp con casos reales.",
+        "fechas": [
+          "Miércoles 11 de noviembre · 10:00 a. m.",
+          "Jueves 20 de noviembre · 3:00 p. m."
+        ],
+        "lugar": "Por videollamada, desde donde estés",
+        "cupos": "Cupos limitados",
+        "oferta": "Asesoría sin costo extra al agendar",
+        "cta": "Solicita tu demo en vivo"
+      }
+    },
+    {
+      "id": "demo-agenda-tu-demo-personal",
+      "datos": {
+        "etiqueta": "En vivo",
+        "titulo": "Agenda *tu demo personal* de InciSoft",
+        "texto": "Elige el día y la hora; un asesor te muestra solo lo que tu clínica necesita.",
+        "lugar": "Por videollamada",
+        "cupos": "Una clínica por horario",
+        "cta": "Solicita tu demo en vivo"
+      }
+    }
+  ],
+  "novedades": [
+    {
+      "id": "novedad-la-version-6-ya-esta-en-tu-clinica",
+      "datos": {
+        "etiqueta": "Nuevo en InciSoft",
+        "version": "Versión 6.0",
+        "titulo": "La versión 6.0 ya está *en tu clínica*",
+        "novedades": [
+          {
+            "icono": "whatsapp",
+            "titulo": "Tu asistente de WhatsApp, *más listo*",
+            "texto": "El agente de IA confirma las citas de hoy; ofrece horarios por tramos; la agenda trae un reporte con lo que hizo la IA."
+          },
+          {
+            "icono": "chat",
+            "titulo": "Mensajes *como en WhatsApp*",
+            "texto": "Avisa al paciente si su cita pasa a otro día (\"Mover\"); lista de pacientes que no se presentaron (\"Retrasos\"); chats fijados, archivados y \"Sin responder\"; acepta teléfonos extranjeros."
+          },
+          {
+            "icono": "documento",
+            "titulo": "Un expediente *más completo*",
+            "texto": "Alergias del paciente; el motivo de consulta destacado; nueva ficha del expediente con sección de impresiones; inventario y análisis de cobros."
+          }
+        ],
+        "cta": "Ya está en tu InciSoft"
+      }
+    }
+  ],
+  "preguntas": [
+    {
+      "id": "pregunta-agenda-en-cuaderno",
+      "datos": {
+        "pregunta": "¿Tu clínica todavía usa *cuaderno* para la agenda?",
+        "opcionA": "Sí",
+        "opcionB": "No",
+        "fondo": "noche"
+      }
+    },
+    {
+      "id": "pregunta-como-confirmas-tus-citas",
+      "datos": {
+        "pregunta": "¿Cómo confirmas tus citas?",
+        "opcionA": "Por llamada",
+        "opcionB": "Por WhatsApp",
+        "fondo": "noche"
+      }
+    },
+    {
+      "id": "pregunta-expediente-papel-o-digital",
+      "datos": {
+        "pregunta": "¿El expediente de tus pacientes es…?",
+        "opcionA": "De papel",
+        "opcionB": "Digital",
+        "fondo": "noche"
+      }
+    },
+    {
+      "id": "pregunta-cuentas-del-dia",
+      "datos": {
+        "pregunta": "¿Cuánto tardas en cerrar las cuentas del día?",
+        "opcionA": "Menos de 10 min",
+        "opcionB": "Más de 30 min",
+        "fondo": "noche"
+      }
+    }
+  ],
+  "videosClips": []
+}

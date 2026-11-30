@@ -1,0 +1,640 @@
+{
+  "mes": "2026-11",
+  "temaBase": "marca",
+  "global": {
+    "dia": 2,
+    "aprobada": true,
+    "plantilla": "Beneficio",
+    "datos": {
+      "etiqueta": "Solo en noviembre",
+      "titulo": "No mas perdidas de tiempo [agenda]",
+      "texto": "InciSoft olvida el papel y lápiz, organízate completamente digital.",
+      "oferta": "Capacitación y asesoría sin costo extra",
+      "hasta": "Hasta el 30 de noviembre"
+    }
+  },
+  "entradas": [
+    {
+      "dia": 9,
+      "plantilla": "Beneficio",
+      "slug": "beneficio-semana-1",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "beneficio-semana-1",
+      "base": "1h84d2u",
+      "datos": {
+        "etiqueta": "Solo en noviembre",
+        "titulo": "Recupera el *control* de tu [agenda]",
+        "texto": "InciSoft ordena las citas de tu clínica y responde a tus pacientes por WhatsApp.",
+        "oferta": "Capacitación y asesoría sin costo extra",
+        "hasta": "Hasta el 30 de noviembre"
+      }
+    },
+    {
+      "dia": 16,
+      "plantilla": "Beneficio",
+      "slug": "beneficio-semana-2",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "beneficio-semana-2",
+      "base": "1h84d2u",
+      "datos": {
+        "etiqueta": "Solo en noviembre",
+        "titulo": "Menos *papeles*, más [pacientes]",
+        "texto": "Odontograma, expediente y cobros en un solo sistema, desde cualquier computadora.",
+        "oferta": "Capacitación y asesoría sin costo extra",
+        "hasta": "Hasta el 30 de noviembre",
+        "pantalla": "odontograma"
+      }
+    },
+    {
+      "dia": 23,
+      "plantilla": "Beneficio",
+      "slug": "beneficio-semana-3",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "beneficio-semana-3",
+      "base": "1h84d2u",
+      "datos": {
+        "etiqueta": "Solo en noviembre",
+        "titulo": "Cierra el día sin *calculadora*",
+        "texto": "Las cuentas del día te dicen lo cobrado a cada paciente, al centavo.",
+        "oferta": "Capacitación y asesoría sin costo extra",
+        "hasta": "Hasta el 30 de noviembre",
+        "fondo": "noche",
+        "pantalla": "cuentas"
+      }
+    },
+    {
+      "dia": 13,
+      "plantilla": "Beneficio",
+      "slug": "aun-a-tiempo",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "aun-a-tiempo",
+      "base": "1h84d2u",
+      "datos": {
+        "etiqueta": "Solo en noviembre",
+        "titulo": "No mas perdidas de tiempo [agenda]",
+        "texto": "InciSoft olvida el papel y lápiz, organízate completamente digital.",
+        "oferta": "Capacitación y asesoría sin costo extra",
+        "hasta": "Hasta el 30 de noviembre",
+        "encabezado": "¡Aún estás a tiempo!"
+      }
+    },
+    {
+      "dia": 25,
+      "plantilla": "Beneficio",
+      "slug": "ultimos-dias",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "ultimos-dias",
+      "base": "1h84d2u",
+      "datos": {
+        "etiqueta": "Solo en noviembre",
+        "titulo": "No mas perdidas de tiempo [agenda]",
+        "texto": "InciSoft olvida el papel y lápiz, organízate completamente digital.",
+        "oferta": "Capacitación y asesoría sin costo extra",
+        "hasta": "Hasta el 30 de noviembre",
+        "encabezado": "Últimos días"
+      }
+    },
+    {
+      "dia": 27,
+      "plantilla": "Beneficio",
+      "slug": "quedan-3",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "quedan-3",
+      "base": "1h84d2u",
+      "datos": {
+        "etiqueta": "Solo en noviembre",
+        "titulo": "No mas perdidas de tiempo [agenda]",
+        "texto": "InciSoft olvida el papel y lápiz, organízate completamente digital.",
+        "oferta": "Capacitación y asesoría sin costo extra",
+        "hasta": "Hasta el 30 de noviembre",
+        "encabezado": "Quedan 3 días"
+      }
+    },
+    {
+      "dia": 28,
+      "plantilla": "Beneficio",
+      "slug": "quedan-2",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "quedan-2",
+      "base": "1h84d2u",
+      "datos": {
+        "etiqueta": "Solo en noviembre",
+        "titulo": "No mas perdidas de tiempo [agenda]",
+        "texto": "InciSoft olvida el papel y lápiz, organízate completamente digital.",
+        "oferta": "Capacitación y asesoría sin costo extra",
+        "hasta": "Hasta el 30 de noviembre",
+        "encabezado": "Quedan 2 días"
+      }
+    },
+    {
+      "dia": 30,
+      "plantilla": "Beneficio",
+      "slug": "quedan-1",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "quedan-1",
+      "base": "1h84d2u",
+      "datos": {
+        "etiqueta": "Solo en noviembre",
+        "titulo": "No mas perdidas de tiempo [agenda]",
+        "texto": "InciSoft olvida el papel y lápiz, organízate completamente digital.",
+        "oferta": "Capacitación y asesoría sin costo extra",
+        "hasta": "Hasta el 30 de noviembre",
+        "encabezado": "¡Último día!"
+      }
+    },
+    {
+      "plantilla": "Tip",
+      "slug": "tip-pensado-tambien-para-la-tablet",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "tip-pensado-tambien-para-la-tablet",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Pensado también para la tablet",
+        "texto": "Doctores y asistentes llenan el expediente y el odontograma desde la tablet, y puedes usar todas las tablets que quieras con tu misma licencia."
+      },
+      "dia": 3
+    },
+    {
+      "plantilla": "Tip",
+      "slug": "tip-el-expediente-listo-para-imprimir",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "tip-el-expediente-listo-para-imprimir",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "El expediente listo para imprimir",
+        "texto": "Odontograma, diagnóstico y citas firmadas en un solo documento, sin mostrar precios."
+      },
+      "dia": 7
+    },
+    {
+      "plantilla": "Tip",
+      "slug": "tip-cada-quien-ve-lo-suyo",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "tip-cada-quien-ve-lo-suyo",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Cada quien ve lo suyo",
+        "texto": "Recepción, doctores, asistentes y administración entran con permisos distintos."
+      },
+      "dia": 12
+    },
+    {
+      "plantilla": "Tip",
+      "slug": "tip-quien-sigue",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "tip-quien-sigue",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "¿Quién sigue?",
+        "texto": "La vista En Cola muestra en orden a los pacientes que están esperando."
+      },
+      "dia": 17
+    },
+    {
+      "plantilla": "Tip",
+      "slug": "tip-tus-datos-respaldados-y-cifrados",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "tip-tus-datos-respaldados-y-cifrados",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Tus datos, respaldados y cifrados",
+        "texto": "Copias de seguridad cifradas que solo un administrador puede restaurar."
+      },
+      "dia": 21
+    },
+    {
+      "plantilla": "Consejo",
+      "slug": "consejo-confirma-las-citas-un-dia-antes",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "consejo-confirma-las-citas-un-dia-antes",
+      "datos": {
+        "numero": "2",
+        "titulo": "Confirma las citas un día antes",
+        "texto": "Una llamada o un mensaje el día anterior **reduce los que no llegan** y te deja la agenda ==en orden==.",
+        "icono": "reloj"
+      },
+      "dia": 4
+    },
+    {
+      "plantilla": "Consejo",
+      "slug": "consejo-revisa-las-cuentas-al-cerrar",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "consejo-revisa-las-cuentas-al-cerrar",
+      "datos": {
+        "numero": "3",
+        "titulo": "Revisa las cuentas al cerrar el día",
+        "texto": "Cierra cada día sabiendo **cuánto cobraste** y qué quedó pendiente. Es un ==buen hábito== para cualquier clínica.",
+        "icono": "brillo"
+      },
+      "dia": 2
+    },
+    {
+      "plantilla": "Funcion",
+      "slug": "funcion-tu-whatsapp-responde-por-ti",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "funcion-tu-whatsapp-responde-por-ti",
+      "datos": {
+        "etiqueta": "Función destacada",
+        "titulo": "Tu WhatsApp *responde* por ti",
+        "texto": "El agente de IA confirma las citas por WhatsApp y te deja la agenda en orden.",
+        "pantalla": "agenda"
+      },
+      "dia": 6
+    },
+    {
+      "plantilla": "Funcion",
+      "slug": "funcion-el-odontograma-a-un-clic",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "funcion-el-odontograma-a-un-clic",
+      "datos": {
+        "etiqueta": "Función destacada",
+        "titulo": "El odontograma, *a un clic*",
+        "texto": "Marca cada pieza y mira en la ficha del paciente todo lo que se le ha hecho.",
+        "pantalla": "odontograma"
+      },
+      "dia": 4
+    },
+    {
+      "plantilla": "Funcion",
+      "slug": "funcion-cierra-el-dia-sin-calculadora",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "funcion-cierra-el-dia-sin-calculadora",
+      "datos": {
+        "etiqueta": "Función destacada",
+        "titulo": "Cierra el día sin *calculadora*",
+        "texto": "Las cuentas del día te dicen lo cobrado a cada paciente, al centavo.",
+        "pantalla": "cuentas"
+      },
+      "dia": 9
+    },
+    {
+      "plantilla": "Comparativo",
+      "slug": "comparativo-la-tablet-vs-el-papel",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "comparativo-la-tablet-vs-el-papel",
+      "datos": {
+        "titulo": "El papel se *acabó*",
+        "tituloAntes": "Sin InciSoft",
+        "puntosAntes": [
+          "Hojas de papel que después alguien pasa a la computadora",
+          "Letra que no se entiende",
+          "Expedientes que se pierden"
+        ],
+        "fotoAntes": "biblioteca/fotos/doctor-writing-clipboard-while-patient-lying-dental-bed.jpg",
+        "tituloDespues": "Con InciSoft",
+        "puntosDespues": [
+          "Se llena en la tablet durante la consulta",
+          "Todo legible y ordenado",
+          "El expediente queda al día"
+        ],
+        "pantalla": "expediente",
+        "dispositivo": "tablet",
+        "frase": "Hecho en El Salvador para clínicas salvadoreñas"
+      },
+      "dia": 11
+    },
+    {
+      "plantilla": "Comparativo",
+      "slug": "comparativo-agenda-en-cuaderno",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "comparativo-agenda-en-cuaderno",
+      "datos": {
+        "etiqueta": "Clínica tradicional vs. InciSoft",
+        "titulo": "¿Cuál es *tu* clínica?",
+        "tituloAntes": "Clínica tradicional",
+        "puntosAntes": [
+          "La agenda en un cuaderno",
+          "Confirmar cada cita por teléfono",
+          "El que no llegó, sigue en la lista"
+        ],
+        "fotoAntes": "biblioteca/fotos/doctor-writing-clipboard-while-patient-lying-dental-bed.jpg",
+        "tituloDespues": "Clínica con InciSoft",
+        "puntosDespues": [
+          "Las citas se confirman solas por WhatsApp",
+          "La agenda del día, en orden",
+          "Sabes a quién ya le confirmaste"
+        ],
+        "pantalla": "agenda",
+        "frase": "Hecho en El Salvador para clínicas salvadoreñas"
+      },
+      "dia": 6
+    },
+    {
+      "plantilla": "Opciones",
+      "slug": "opciones-planes-de-incisoft",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "opciones-planes-de-incisoft",
+      "datos": {
+        "etiqueta": "Planes",
+        "titulo": "Elige el plan *para tu clínica*",
+        "opcion1Icono": "candado",
+        "opcion1Titulo": "Local",
+        "opcion1Puntos": [
+          "Funciona sin internet",
+          "Tus datos no salen de tu clínica",
+          "Respaldos cifrados"
+        ],
+        "opcion2Icono": "hibrido",
+        "opcion2Titulo": "Híbrida",
+        "opcion2Puntos": [
+          "Trabaja sin internet y respalda en la nube",
+          "Lo mejor de las dos"
+        ],
+        "opcion3Icono": "nube",
+        "opcion3Titulo": "Nube",
+        "opcion3Puntos": [
+          "Entra desde tu laptop o PC",
+          "Sin servidor en tu clínica",
+          "Actualización automática"
+        ],
+        "destacada": 2,
+        "periodo": "Pago mensual o anual",
+        "cta": "Cotiza tu plan"
+      },
+      "dia": 18
+    },
+    {
+      "plantilla": "Lista",
+      "slug": "lista-todo-tu-equipo-con-tablet",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "lista-todo-tu-equipo-con-tablet",
+      "datos": {
+        "etiqueta": "En un solo sistema",
+        "titulo": "Todo tu equipo, *con tablet*",
+        "intro": "Con InciSoft en la tablet:",
+        "lineas": [
+          "Los doctores marcan el odontograma en segundos",
+          "Los asistentes llenan el expediente durante la consulta",
+          "Todas las tablets que quieras, con tu misma licencia"
+        ],
+        "masLineas": true,
+        "nota": "Todo legible y ordenado, sin pasar nada a la computadora después."
+      },
+      "dia": 20
+    },
+    {
+      "plantilla": "Mosaico",
+      "slug": "mosaico-todo-tu-consultorio-un-solo-sistema",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "mosaico-todo-tu-consultorio-un-solo-sistema",
+      "datos": {
+        "etiqueta": "Todo en un solo sistema",
+        "titulo": "Todo tu consultorio, *un solo sistema*",
+        "modulos": [
+          "Agenda",
+          "Agente de WhatsApp",
+          "Odontograma",
+          "Expediente para imprimir",
+          "Firma y sello",
+          "Roles y permisos",
+          "En Cola",
+          "Cuentas del día",
+          "Confirmación por llamada o SMS",
+          "Fotos del tratamiento",
+          "Respaldos cifrados",
+          "En la nube"
+        ],
+        "frase": "Y lo adaptamos a tu clínica"
+      },
+      "dia": 27
+    },
+    {
+      "plantilla": "Demo",
+      "slug": "demo-agenda-tu-demo-personal",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "demo-agenda-tu-demo-personal",
+      "datos": {
+        "etiqueta": "En vivo",
+        "titulo": "Agenda *tu demo personal* de InciSoft",
+        "texto": "Elige el día y la hora; un asesor te muestra solo lo que tu clínica necesita.",
+        "lugar": "Por videollamada",
+        "cupos": "Una clínica por horario",
+        "cta": "Solicita tu demo en vivo"
+      },
+      "dia": 30
+    },
+    {
+      "plantilla": "Recordatorio",
+      "slug": "llamado-pide-tu-demo",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "llamado-pide-tu-demo",
+      "datos": {
+        "etiqueta": "Demo sin compromiso",
+        "titulo": "Pide tu demo",
+        "lineas": [
+          "Te mostramos InciSoft con la forma de trabajar de tu clínica",
+          "Sin compromiso"
+        ],
+        "cta": "Pide tu demo"
+      },
+      "dia": 5
+    },
+    {
+      "plantilla": "Recordatorio",
+      "slug": "llamado-dile-adios-al-papel",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "llamado-dile-adios-al-papel",
+      "datos": {
+        "etiqueta": "Clínica digital",
+        "titulo": "Dile adiós al papel",
+        "lineas": [
+          "Agenda, fichas y cobros en un solo lugar",
+          "Desde cualquier computadora de la clínica"
+        ],
+        "cta": "Escríbenos"
+      },
+      "dia": 10
+    },
+    {
+      "plantilla": "Recordatorio",
+      "slug": "llamado-elige-el-plan-de-tu-clinica",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "llamado-elige-el-plan-de-tu-clinica",
+      "datos": {
+        "etiqueta": "Planes",
+        "titulo": "Elige el plan de tu clínica",
+        "lineas": [
+          "Pago mensual o anual",
+          "Para uno o varios doctores"
+        ],
+        "cta": "Conoce los planes"
+      },
+      "dia": 14
+    },
+    {
+      "plantilla": "Recordatorio",
+      "slug": "llamado-menos-papeleo-mas-pacientes",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "llamado-menos-papeleo-mas-pacientes",
+      "datos": {
+        "etiqueta": "Tu tiempo vale",
+        "titulo": "Menos papeleo, más pacientes",
+        "lineas": [
+          "Deja que InciSoft ordene la agenda y los cobros",
+          "Tú enfócate en atender"
+        ],
+        "cta": "Pide tu demo"
+      },
+      "dia": 19
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "beneficio-menos-papeles-mas-pacientes",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "beneficio-menos-papeles-mas-pacientes",
+      "datos": {
+        "etiqueta": "Clínica digital",
+        "titulo": "Menos *papeles*, más [pacientes]",
+        "texto": "Odontograma, expediente y cobros en un solo sistema, desde cualquier computadora.",
+        "cta": "Pide tu demo",
+        "pantalla": "odontograma"
+      },
+      "dia": 28
+    },
+    {
+      "plantilla": "Tip",
+      "slug": "tip-las-fotos-en-la-ficha-del-paciente",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "tip-las-fotos-en-la-ficha-del-paciente",
+      "datos": {
+        "etiqueta": "¿Sabías que?",
+        "titulo": "Las fotos, en la ficha del paciente",
+        "texto": "Guarda las fotos del tratamiento junto a su expediente."
+      },
+      "dia": 28
+    },
+    {
+      "plantilla": "Opciones",
+      "slug": "opciones-funciona-en-tu-computadora",
+      "canales": [
+        "estado"
+      ],
+      "contenido": "opciones-funciona-en-tu-computadora",
+      "datos": {
+        "etiqueta": "Tú eliges",
+        "titulo": "Funciona en *tu* computadora",
+        "opcion1Icono": "computadora",
+        "opcion1Titulo": "Windows",
+        "opcion1Puntos": [
+          "Se instala en tu computadora",
+          "Se actualiza solo",
+          "Modo claro u oscuro"
+        ],
+        "opcion2Icono": "computadora",
+        "opcion2Titulo": "Mac",
+        "opcion2Puntos": [
+          "Funciona en la Mac de tu clínica",
+          "Se actualiza solo",
+          "Modo claro u oscuro"
+        ],
+        "opcion3Icono": "computadora",
+        "opcion3Titulo": "Linux",
+        "opcion3Puntos": [
+          "Funciona en Linux",
+          "Se actualiza solo",
+          "Pensado también para la tablet"
+        ],
+        "frase": "InciSoft funciona en la computadora que ya tienes.",
+        "cta": "Cotiza tu personalización"
+      },
+      "dia": 28
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "beneficio-cierra-el-dia-sin-calculadora",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "beneficio-cierra-el-dia-sin-calculadora",
+      "datos": {
+        "etiqueta": "Tu tiempo vale",
+        "titulo": "Cierra el día sin *calculadora*",
+        "texto": "Las cuentas del día te dicen lo cobrado a cada paciente, al centavo.",
+        "fondo": "noche",
+        "pantalla": "cuentas"
+      }
+    }
+  ],
+  "dias": {},
+  "enfoque": {
+    "texto": "El enfoque es Expediente Digital",
+    "evitar": "demo"
+  }
+}

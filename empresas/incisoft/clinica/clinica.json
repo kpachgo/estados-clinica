@@ -1,0 +1,87 @@
+{
+  "nombre": "InciSoft",
+  "lema": "Software para clínicas dentales",
+  "fuente": "Quicksand",
+  "colores": {
+    "principal": "#1A9BEA",
+    "oscuro": "#0B1E40",
+    "acento": "#2EC8FF"
+  },
+  "telefono": "7268 2797",
+  "whatsapp": "7268 2797",
+  "correo": "incisfotdental@asistencia.com",
+  "direccion": "www.incisoftdental.com",
+  "redes": {
+    "facebook": "InciSoft",
+    "instagram": "@incisoft"
+  },
+  "pagos": "Pago mensual o anual · Tarjeta y transferencia",
+  "restricciones": "Aplican términos y condiciones",
+  "cta": "Pide tu demo",
+  "hashtags": "#InciSoft #SoftwareDental",
+  "valores": [
+    {
+      "icono": "escudo",
+      "texto": "Tus datos seguros"
+    },
+    {
+      "icono": "whatsapp",
+      "texto": "Agente IA en WhatsApp"
+    },
+    {
+      "icono": "reloj",
+      "texto": "Agenda en orden"
+    }
+  ],
+  "calendario": {
+    "estados": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "publicaciones": [
+      1,
+      3,
+      5
+    ]
+  },
+  "rubro": "software",
+  "portada": {
+    "titulo": "Toda tu clínica dental *en un solo sistema*",
+    "valores": [
+      {
+        "icono": "calendario",
+        "texto": "Agenda"
+      },
+      {
+        "icono": "documento",
+        "texto": "Expediente clínico"
+      },
+      {
+        "icono": "diente",
+        "texto": "Odontograma digital"
+      },
+      {
+        "icono": "camara",
+        "texto": "Registro radiográfico"
+      },
+      {
+        "icono": "check",
+        "texto": "Seguimientos"
+      },
+      {
+        "icono": "dinero",
+        "texto": "Cobros"
+      },
+      {
+        "icono": "usuarios",
+        "texto": "Sala de espera en orden"
+      }
+    ],
+    "extra": "Además: agente IA en WhatsApp",
+    "cta": "Solicita tu cotización por WhatsApp"
+  }
+}

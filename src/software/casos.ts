@@ -1,0 +1,981 @@
+// Los casos difíciles de cada plantilla de software, para `npm run revisar -- <Plantilla>` (scripts/revisar-diseno.ts).
+// Una plantilla nueva agrega aquí los suyos: con foto y sin ella, los dos fondos, textos cortos y muy largos.
+export type CasoSoftware = {nombre: string; detalle: string; datos: Record<string, any>};
+
+const FOTO = 'biblioteca/fotos/smiling-doctor-using-desktop-pc.jpg';
+const FOTO_PORTAPAPELES = 'biblioteca/fotos/doctor-writing-clipboard-while-patient-lying-dental-bed.jpg';
+const CLIP_VIDEO = 'biblioteca/clips/prueba-vertical.mp4'; // clips
+
+export const CASOS_SOFTWARE: Record<string, CasoSoftware[]> = {
+  Beneficio: [
+    {
+      nombre: 'Con foto',
+      detalle: 'fondo claro, etiqueta y texto',
+      datos: {
+        etiqueta: 'Demo gratis',
+        titulo: 'Aumenta la *rentabilidad* de tu [clínica]',
+        texto: 'Agenda, expediente y cuentas en un solo lugar.',
+        foto: FOTO,
+        fotoPosicionX: 30,
+      },
+    },
+    {
+      nombre: 'Sin foto (laptop)',
+      detalle: 'la agenda dibujada',
+      datos: {etiqueta: 'Agenda inteligente', titulo: 'Tus citas *confirmadas* solas por WhatsApp', pantalla: 'agenda'},
+    },
+    {
+      nombre: 'Noche con foto',
+      detalle: 'fondo oscuro',
+      datos: {titulo: 'Deja el papel y [crece]', texto: 'Todo tu consultorio en InciSoft.', fondo: 'noche', foto: FOTO, fotoPosicionX: 30},
+    },
+    {
+      nombre: 'Noche sin foto',
+      detalle: 'odontograma',
+      datos: {etiqueta: 'Odontograma', titulo: 'El historial de cada pieza *a un clic*', fondo: 'noche', pantalla: 'odontograma'},
+    },
+    {
+      nombre: 'Textos largos',
+      detalle: 'título y texto muy largos, botón largo',
+      datos: {
+        etiqueta: 'Para clínicas que quieren crecer',
+        titulo: 'Controla tu agenda, tus pacientes, tus cuentas y tu inventario *desde cualquier computadora* de tu clínica',
+        texto:
+          'InciSoft junta todo lo que hoy llevas en cuadernos, hojas de Excel y mensajes sueltos, y te deja ver cómo va tu clínica en un solo vistazo.',
+        cta: 'Solicita tu demo en vivo gratis',
+        pantalla: 'cuentas',
+      },
+    },
+    {
+      nombre: 'Campaña',
+      detalle: 'con la oferta del mes y una variación',
+      datos: {
+        encabezado: '¡Aún estás a tiempo!',
+        titulo: 'Tu clínica *en orden* desde el primer día',
+        oferta: 'Capacitación y asesoría sin costo extra',
+        hasta: 'Hasta el 31 de octubre',
+        cta: 'Solicita tu demo gratis',
+        foto: FOTO,
+        fotoPosicionX: 30,
+      },
+    },
+    {
+      nombre: 'Campaña larga sin foto',
+      detalle: 'oferta larga, fondo noche',
+      datos: {
+        encabezado: 'Quedan 2 días',
+        titulo: 'Controla tu agenda, tus pacientes y tus cuentas *en un solo lugar*',
+        texto: 'Te acompañamos en la adaptación de todo tu equipo.',
+        oferta: 'Capacitación para todo tu equipo y asesoría personalizada sin costo extra',
+        hasta: 'Solo para las clínicas que se registren antes del 31 de octubre',
+        fondo: 'noche',
+        pantalla: 'cuentas',
+      },
+    },
+    {
+      nombre: 'Tarjetas propias',
+      detalle: 'todo tu equipo, una sola licencia',
+      datos: {
+        etiqueta: 'Sin cobro por usuario',
+        titulo: 'Todo tu equipo, [una sola licencia]',
+        texto:
+          'Doctores, asistentes, recepción, administración y tu equipo de redes: con InciSoft no pagas por cada usuario. Tu licencia incluye a toda tu clínica.',
+        cta: 'Cotiza tu licencia',
+        pantalla: 'pacientes',
+        tarjetas: [
+          {icono: 'diente', titulo: 'Dra. Flores', texto: 'su propia agenda'},
+          {icono: 'whatsapp', titulo: 'Recepción', texto: 'atiende el WhatsApp'},
+        ],
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: 'solo título, sin tarjetas',
+      datos: {titulo: 'Más tiempo para tus pacientes', tarjetas: [], pantalla: 'pacientes'},
+    },
+    {
+      nombre: 'Tablet con expediente',
+      detalle: 'el formulario en una tablet',
+      datos: {
+        etiqueta: 'Desde la tablet',
+        titulo: 'Llena el *expediente* desde la tablet',
+        texto: 'Tu asistente anota mientras atiendes, sin papeles.',
+        pantalla: 'expediente',
+        dispositivo: 'tablet',
+      },
+    },
+    {
+      nombre: 'Tablet con odontograma en noche',
+      detalle: 'el odontograma en una tablet sobre fondo oscuro',
+      datos: {etiqueta: 'Odontograma', titulo: 'El odontograma, *a un clic*', fondo: 'noche', pantalla: 'odontograma', dispositivo: 'tablet'},
+    },
+  ],
+  Comparativo: [
+    {
+      nombre: 'Normal',
+      detalle: 'foto antes, laptop después',
+      datos: {
+        etiqueta: 'Clínica tradicional vs. InciSoft',
+        titulo: '¿Cuál es *tu* clínica?',
+        tituloAntes: 'Clínica tradicional',
+        puntosAntes: ['La agenda en un cuaderno', 'Confirmar cada cita por teléfono', 'El que no llegó, sigue en la lista'],
+        fotoAntes: FOTO_PORTAPAPELES,
+        tituloDespues: 'Clínica con InciSoft',
+        puntosDespues: ['Las citas se confirman solas por WhatsApp', 'La agenda del día, en orden', 'Sabes a quién ya le confirmaste'],
+        pantalla: 'agenda',
+        frase: 'Hecho en El Salvador para clínicas salvadoreñas',
+      },
+    },
+    {
+      nombre: 'Las dos con foto',
+      detalle: 'foto antes y foto después',
+      datos: {
+        titulo: '¿Cuál es *tu* clínica?',
+        tituloAntes: 'Clínica tradicional',
+        puntosAntes: ['Papeles por todos lados', 'El historial, en una carpeta'],
+        fotoAntes: FOTO_PORTAPAPELES,
+        tituloDespues: 'Clínica con InciSoft',
+        puntosDespues: ['Todo en un solo sistema', 'El odontograma a un clic'],
+        fotoDespues: FOTO,
+      },
+    },
+    {
+      nombre: 'Noche',
+      detalle: 'fondo oscuro',
+      datos: {
+        titulo: 'Deja el papel y [crece]',
+        tituloAntes: 'Clínica tradicional',
+        puntosAntes: ['Agenda en cuaderno', 'Cuentas a mano', 'Pacientes en la lista'],
+        fotoAntes: FOTO_PORTAPAPELES,
+        tituloDespues: 'Clínica con InciSoft',
+        puntosDespues: ['Citas confirmadas por WhatsApp', 'Cuentas del día al centavo', 'El expediente con odontograma'],
+        fondo: 'noche',
+        pantalla: 'cuentas',
+        frase: 'Hecho en El Salvador para clínicas salvadoreñas',
+      },
+    },
+    {
+      nombre: 'Textos muy largos',
+      detalle: '5 puntos de ~60 letras y título largo',
+      datos: {
+        titulo: 'Una clínica que todavía pelea con los papeles contra una clínica que ya trabaja en *un solo sistema*',
+        tituloAntes: 'La clínica tradicional y su papeleo de todos los días',
+        puntosAntes: [
+          'Anotar cada cita en un cuaderno y volver a llamar a cada paciente para confirmar que sí va a llegar',
+          'Buscar el expediente entre carpetas de papel cada vez que un paciente vuelve a la clínica',
+          'Sumar con calculadora lo que cobró cada doctor y discutir cuánto quedó pendiente al final del día',
+          'Perder las fotos del tratamiento o guardarlas sueltas en el teléfono sin saber de quién son',
+          'Quemar el tiempo de la recepcionista llamando y llamando en vez de atender a los que están esperando',
+        ],
+        fotoAntes: FOTO_PORTAPAPELES,
+        tituloDespues: 'La clínica con InciSoft y todo su consultorio en orden',
+        puntosDespues: [
+          'Las citas se confirman solas por WhatsApp y la agenda del día se arma y se reacomoda sin esfuerzo',
+          'El odontograma y el expediente de cada paciente, listos para imprimir, a un clic desde cualquier computadora',
+          'Las cuentas del día te dicen al centavo lo cobrado a cada paciente y el cierre sale en segundos',
+          'Las fotos del tratamiento se guardan junto al expediente del paciente, ordenadas y con su historial',
+          'Cada quien ve lo suyo con sus permisos y el inventario queda en orden para el siguiente pedido',
+        ],
+        pantalla: 'pacientes',
+        frase: 'Hecho en El Salvador para clínicas salvadoreñas, con acompañamiento en la adaptación',
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: 'solo títulos de columna y 2 puntos',
+      datos: {
+        tituloAntes: 'Clínica tradicional',
+        puntosAntes: ['Agenda en cuaderno'],
+        tituloDespues: 'Clínica con InciSoft',
+        puntosDespues: ['Agenda en orden'],
+      },
+    },
+    {
+      nombre: 'Tablet',
+      detalle: 'la columna de InciSoft con una tablet y el expediente',
+      datos: {
+        titulo: '¿Cuál es *tu* clínica?',
+        tituloAntes: 'Clínica tradicional',
+        puntosAntes: ['La agenda en un cuaderno', 'Confirmar cada cita por teléfono'],
+        fotoAntes: FOTO_PORTAPAPELES,
+        tituloDespues: 'Clínica con InciSoft',
+        puntosDespues: ['El expediente en la tablet', 'Todo legible y ordenado'],
+        pantalla: 'expediente',
+        dispositivo: 'tablet',
+      },
+    },
+  ],
+  Opciones: [
+    {
+      nombre: 'Normal (3 opciones)',
+      detalle: 'local, nube e híbrida',
+      datos: {
+        etiqueta: 'Tú eliges',
+        titulo: 'InciSoft, *a tu manera*',
+        opcion1Icono: 'candado',
+        opcion1Titulo: 'En tu clínica',
+        opcion1Puntos: ['Tus datos no salen de tu clínica', 'Funciona aunque se caiga el internet', 'Respaldos cifrados'],
+        opcion2Icono: 'nube',
+        opcion2Titulo: 'En la nube',
+        opcion2Puntos: ['Entra desde cualquier computadora', 'Desde la clínica o desde tu casa', 'Todo tu equipo conectado'],
+        opcion3Icono: 'hibrido',
+        opcion3Titulo: 'Híbrida',
+        opcion3Puntos: ['Lo mejor de las dos', 'Trabaja aunque no haya internet', 'Y tu información respaldada en la nube'],
+        frase: '¿Necesitas algo más? Lo adaptamos a tu clínica.',
+        cta: 'Cotiza tu personalización',
+      },
+    },
+    {
+      nombre: 'Dos opciones',
+      detalle: 'con la "o" entre ellas',
+      datos: {
+        titulo: 'InciSoft, *a tu manera*',
+        opcion1Icono: 'candado',
+        opcion1Titulo: 'En tu clínica',
+        opcion1Puntos: ['Tus datos no salen de tu clínica', 'Respaldos cifrados'],
+        opcion2Icono: 'nube',
+        opcion2Titulo: 'En la nube',
+        opcion2Puntos: ['Entra desde cualquier computadora', 'Todo tu equipo conectado'],
+      },
+    },
+    {
+      nombre: 'Noche',
+      detalle: 'fondo oscuro, tarjetas blancas',
+      datos: {
+        titulo: 'InciSoft, *a tu manera*',
+        opcion1Icono: 'candado',
+        opcion1Titulo: 'En tu clínica',
+        opcion1Puntos: ['Tus datos no salen de tu clínica', 'Funciona aunque se caiga el internet'],
+        opcion2Icono: 'nube',
+        opcion2Titulo: 'En la nube',
+        opcion2Puntos: ['Entra desde cualquier computadora', 'Todo tu equipo conectado'],
+        opcion3Icono: 'hibrido',
+        opcion3Titulo: 'Híbrida',
+        opcion3Puntos: ['Lo mejor de las dos', 'Y tu información respaldada en la nube'],
+        fondo: 'noche',
+        frase: '¿Necesitas algo más? Lo adaptamos a tu clínica.',
+      },
+    },
+    {
+      nombre: 'Textos muy largos',
+      detalle: '3 opciones con 4 puntos de ~55 letras',
+      datos: {
+        titulo: 'Elige cómo quieres que trabaje *tu clínica*',
+        opcion1Icono: 'candado',
+        opcion1Titulo: 'En tu clínica',
+        opcion1Puntos: [
+          'Tus datos no salen de tu clínica ni dependen de internet',
+          'Trabajas aunque se caiga la conexión o no haya señal',
+          'Los respaldos quedan cifrados y solo tú los restauras',
+          'Cada expediente y cada foto se guarda en su lugar',
+        ],
+        opcion2Icono: 'nube',
+        opcion2Titulo: 'En la nube',
+        opcion2Puntos: [
+          'Entras desde cualquier computadora de la clínica o tu casa',
+          'Todo el equipo ve la misma agenda y la misma información',
+          'Se sincroniza sola sin que nadie tenga que copiar nada',
+          'Los datos quedan respaldados en la nube con cifrado',
+        ],
+        opcion3Icono: 'hibrido',
+        opcion3Titulo: 'Híbrida',
+        opcion3Puntos: [
+          'Trabaja en la clínica aunque no haya internet disponible',
+          'Y tu información queda respaldada en la nube siempre',
+          'Lo mejor de la versión local y de la versión en la nube',
+          'Se adapta a la forma de trabajar de tu equipo',
+        ],
+        frase: '¿Necesitas algo más? Lo adaptamos a tu clínica.',
+      },
+    },
+    {
+      nombre: 'Planes (destacada 2)',
+      detalle: 'tabla de planes con la híbrida destacada y periodo',
+      datos: {
+        etiqueta: 'Planes',
+        titulo: 'Elige el plan *para tu clínica*',
+        opcion1Icono: 'candado',
+        opcion1Titulo: 'Local',
+        opcion1Puntos: ['Funciona sin internet', 'Tus datos no salen de tu clínica', 'Respaldos cifrados'],
+        opcion2Icono: 'hibrido',
+        opcion2Titulo: 'Híbrida',
+        opcion2Puntos: ['Trabaja sin internet y respalda en la nube', 'Lo mejor de las dos'],
+        opcion3Icono: 'nube',
+        opcion3Titulo: 'Nube',
+        opcion3Puntos: ['Entra desde tu laptop o PC', 'Sin servidor en tu clínica', 'Actualización automática'],
+        destacada: 2,
+        periodo: 'Pago mensual o anual',
+        cta: 'Cotiza tu plan',
+      },
+    },
+    {
+      nombre: 'Destacada con cinta larga',
+      detalle: '2 opciones, la 1 destacada con un texto largo',
+      datos: {
+        titulo: 'InciSoft, *a tu manera*',
+        opcion1Icono: 'candado',
+        opcion1Titulo: 'En tu clínica',
+        opcion1Puntos: ['Tus datos no salen de tu clínica', 'Respaldos cifrados'],
+        opcion2Icono: 'nube',
+        opcion2Titulo: 'En la nube',
+        opcion2Puntos: ['Entra desde cualquier computadora', 'Todo tu equipo conectado'],
+        destacada: 1,
+        destacadaTexto: 'Recomendada para clínicas con varias sillas',
+      },
+    },
+    {
+      nombre: 'Destacada 3 con muchos puntos',
+      detalle: '5 puntos por opción, la híbrida destacada y periodo',
+      datos: {
+        titulo: 'Elige el plan *para tu clínica*',
+        opcion1Icono: 'candado',
+        opcion1Titulo: 'Local',
+        opcion1Puntos: ['Funciona sin internet', 'Tus datos no salen de tu clínica', 'Respaldos cifrados', 'Se actualiza solo', 'Modo claro u oscuro'],
+        opcion2Icono: 'nube',
+        opcion2Titulo: 'Nube',
+        opcion2Puntos: ['Entra desde tu laptop o PC', 'Sin servidor en tu clínica', 'Actualización automática', 'Todo tu equipo conectado', 'Respaldos en la nube'],
+        opcion3Icono: 'hibrido',
+        opcion3Titulo: 'Híbrida',
+        opcion3Puntos: ['Trabaja sin internet', 'Y respalda en la nube', 'Lo mejor de las dos', 'Se adapta a tu equipo', 'Actualización automática'],
+        destacada: 3,
+        periodo: 'Pago mensual o anual',
+        cta: 'Cotiza tu plan',
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: '2 opciones con título y 1 punto',
+      datos: {
+        titulo: 'InciSoft, *a tu manera*',
+        opcion1Icono: 'candado',
+        opcion1Titulo: 'En tu clínica',
+        opcion1Puntos: ['Tus datos no salen de tu clínica'],
+        opcion2Icono: 'nube',
+        opcion2Titulo: 'En la nube',
+        opcion2Puntos: ['Entra desde cualquier computadora'],
+      },
+    },
+  ],
+  Funcion: [
+    {
+      nombre: 'Agenda',
+      detalle: 'lupa sobre una fila de la agenda',
+      datos: {
+        etiqueta: 'Función destacada',
+        titulo: 'Tus citas se *confirman* solas por WhatsApp',
+        texto: 'La agenda del día se arma sola y cada paciente recibe su confirmación.',
+        pantalla: 'agenda',
+      },
+    },
+    {
+      nombre: 'Odontograma',
+      detalle: 'lupa sobre los dientes marcados',
+      datos: {
+        numero: '1',
+        titulo: 'El odontograma, *a un clic*',
+        texto: 'Marca cada pieza y mira en la ficha todo lo que se le ha hecho.',
+        pantalla: 'odontograma',
+      },
+    },
+    {
+      nombre: 'Cuentas en noche',
+      detalle: 'fondo oscuro y número 2',
+      datos: {
+        numero: '2',
+        titulo: 'Cierra el día sin *calculadora*',
+        texto: 'Las cuentas del día te dicen lo cobrado a cada paciente.',
+        fondo: 'noche',
+        pantalla: 'cuentas',
+      },
+    },
+    {
+      nombre: 'Con captura',
+      detalle: 'una imagen subida en vez de la laptop',
+      datos: {
+        titulo: 'Todo tu consultorio, *en orden*',
+        captura: 'biblioteca/fotos/calendar-planner-agenda-schedule-concept.jpg',
+        lupaX: 60,
+        lupaY: 35,
+      },
+    },
+    {
+      nombre: 'Textos muy largos',
+      detalle: 'título y texto largos, botón largo',
+      datos: {
+        etiqueta: 'Para clínicas que quieren crecer',
+        titulo: 'Controla tu agenda, tus pacientes, tus cuentas y tu inventario *desde cualquier computadora* de tu clínica',
+        texto: 'InciSoft junta todo lo que hoy llevas en cuadernos, hojas de Excel y mensajes sueltos, y te deja ver cómo va tu clínica en un solo vistazo.',
+        cta: 'Solicita tu demo en vivo gratis',
+        pantalla: 'pacientes',
+      },
+    },
+    {
+      nombre: 'Lupa en una esquina',
+      detalle: 'lupaX 95 y lupaY 5: el círculo no se sale y la línea señala el punto',
+      datos: {
+        titulo: 'El detalle que *importa*',
+        pantalla: 'cuentas',
+        lupaX: 95,
+        lupaY: 5,
+      },
+    },
+    {
+      nombre: 'Pacientes',
+      detalle: 'el detalle de la lista de pacientes en la lupa',
+      datos: {
+        etiqueta: 'Función destacada',
+        titulo: 'El expediente de cada paciente, *al día*',
+        pantalla: 'pacientes',
+      },
+    },
+    {
+      nombre: 'Campaña',
+      detalle: 'con la oferta del mes y una variación',
+      datos: {
+        encabezado: '¡Aún estás a tiempo!',
+        titulo: 'Tu clínica *en orden* desde el primer día',
+        oferta: 'Capacitación y asesoría sin costo extra',
+        hasta: 'Hasta el 31 de octubre',
+        cta: 'Solicita tu demo gratis',
+        pantalla: 'agenda',
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: 'solo título, sin número ni texto',
+      datos: {titulo: 'El detalle que *importa*', pantalla: 'agenda'},
+    },
+    {
+      nombre: 'Tablet con expediente',
+      detalle: 'la lupa sobre el formulario en una tablet',
+      datos: {
+        numero: '3',
+        titulo: 'El *expediente*, en la tablet',
+        texto: 'Marca lo revisado y firma en la pantalla.',
+        pantalla: 'expediente',
+        dispositivo: 'tablet',
+      },
+    },
+  ],
+  Lista: [
+    {
+      nombre: 'Con nota y foto',
+      detalle: '4 líneas, el globo y el círculo con la foto',
+      datos: {
+        etiqueta: 'En un solo lugar',
+        titulo: 'Tu consultorio *en un solo lugar*',
+        intro: 'Con InciSoft puedes:',
+        lineas: [
+          'Llevar la agenda del día en orden',
+          'Marcar el odontograma a un clic',
+          'Imprimir el expediente con firma y sello',
+          'Cerrar las cuentas del día al centavo',
+        ],
+        masLineas: true,
+        nota: 'Todo desde la computadora que ya tienes en tu clínica.',
+        foto: 'biblioteca/fotos/dentist-with-dentistry-tools-isolated.jpg',
+        fotoPosicionX: 62,
+        fotoPosicion: 20,
+      },
+    },
+    {
+      nombre: 'Siete líneas sin nota',
+      detalle: 'la lista más larga',
+      datos: {
+        titulo: 'Todo lo que tu clínica *necesita*',
+        intro: 'Con InciSoft puedes:',
+        lineas: [
+          'Confirmar las citas por WhatsApp o por llamada',
+          'Marcar el odontograma a un clic',
+          'Imprimir el expediente con firma y sello',
+          'Cerrar las cuentas del día al centavo',
+          'Guardar las fotos del tratamiento en la ficha',
+          'Armar el pedido de materiales sin perder la lista',
+          'Ver en orden a los pacientes que esperan',
+        ],
+      },
+    },
+    {
+      nombre: 'Noche',
+      detalle: 'fondo oscuro, tarjeta blanca',
+      datos: {
+        titulo: 'Tus datos, *protegidos*',
+        intro: 'Con InciSoft:',
+        lineas: ['Respaldos cifrados', 'Cada quien ve lo suyo', 'En la nube o en tu clínica'],
+        nota: 'Tu información, a salvo y en orden.',
+        fondo: 'noche',
+      },
+    },
+    {
+      nombre: 'Textos muy largos',
+      detalle: '7 líneas de ~70 letras y una nota larga',
+      datos: {
+        titulo: 'Todo lo que hoy haces a mano y con papeles, *en un solo sistema*',
+        intro: 'Con InciSoft tienes en un solo lugar:',
+        lineas: [
+          'La agenda del día que se arma sola y confirma cada cita por WhatsApp o por llamada sin que nadie corra',
+          'El odontograma de cada paciente, con todo lo que se le ha hecho, a un clic desde cualquier computadora',
+          'El expediente listo para imprimir, con el diagnóstico, las citas firmadas y el sello de cada doctor',
+          'Las cuentas del día, con lo cobrado a cada paciente al centavo y el cierre en segundos sin calculadora',
+          'Las fotos del tratamiento guardadas junto a la ficha del paciente, ordenadas y con su historial completo',
+          'El inventario y el pedido de odontología, ortodoncia e instrumentos, armado sin perder la lista',
+          'Los permisos de cada quien, para que recepción, doctores y administración vean solo lo que les toca',
+        ],
+        nota: 'Y todo se actualiza solo cuando sale una versión nueva, en la computadora que ya tienes en tu clínica.',
+        masLineas: true,
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: 'solo título, intro y 2 líneas',
+      datos: {
+        titulo: 'Con InciSoft, *en orden*',
+        intro: 'Con InciSoft puedes:',
+        lineas: ['Llevar la agenda del día', 'Cerrar las cuentas al centavo'],
+      },
+    },
+  ],
+  Mosaico: [
+    {
+      nombre: 'Nueve módulos',
+      detalle: 'el logo al centro de 3 filas de 3',
+      datos: {
+        etiqueta: 'Todo en un solo sistema',
+        titulo: 'Todo tu consultorio, *un solo sistema*',
+        modulos: [
+          'Agenda',
+          'Agente de WhatsApp',
+          'Odontograma',
+          'Expediente para imprimir',
+          'Firma y sello',
+          'Roles y permisos',
+          'En Cola',
+          'Cuentas del día',
+          'Respaldos cifrados',
+        ],
+        frase: 'Y lo adaptamos a tu clínica',
+      },
+    },
+    {
+      nombre: 'Seis módulos',
+      detalle: 'dos filas de 3, tarjetas grandes',
+      datos: {
+        titulo: 'Lo que *ya trae* InciSoft',
+        modulos: ['Agenda', 'Agente de WhatsApp', 'Odontograma', 'Expediente para imprimir', 'Cuentas del día', 'Respaldos cifrados'],
+      },
+    },
+    {
+      nombre: 'Quince módulos',
+      detalle: 'el máximo, con el logo en la fila del medio',
+      datos: {
+        titulo: 'Todo tu consultorio, *un solo sistema*',
+        modulos: [
+          'Agenda',
+          'Agente de WhatsApp',
+          'Odontograma',
+          'Expediente para imprimir',
+          'Firma y sello',
+          'Roles y permisos',
+          'En Cola',
+          'Cuentas del día',
+          'Confirmación por llamada o SMS',
+          'Fotos del tratamiento',
+          'Respaldos cifrados',
+          'En la nube',
+          'Windows, Mac y Linux',
+          'Inventario de materiales',
+          'Tema claro u oscuro',
+        ],
+      },
+    },
+    {
+      nombre: 'Noche',
+      detalle: 'fondo oscuro, tarjetas blancas',
+      datos: {
+        etiqueta: 'Todo en un solo sistema',
+        titulo: 'Deja el papel y [crece]',
+        modulos: ['Agenda', 'Agente de WhatsApp', 'Odontograma', 'Expediente para imprimir', 'Firma y sello', 'Cuentas del día'],
+        frase: 'Y lo adaptamos a tu clínica',
+        fondo: 'noche',
+      },
+    },
+    {
+      nombre: 'Nombres largos',
+      detalle: 'módulos de ~50 letras: la letra baja',
+      datos: {
+        titulo: 'Lo que *ya trae* InciSoft',
+        modulos: [
+          'Expediente clínico para imprimir con firma y sello',
+          'Confirmación de citas por llamada o por SMS',
+          'Respaldos cifrados que solo un administrador restaura',
+        ],
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: '6 módulos con título corto',
+      datos: {
+        titulo: 'Todo en *un sistema*',
+        modulos: ['Agenda', 'Odontograma', 'Expediente', 'Cuentas del día', 'Respaldos', 'En la nube'],
+      },
+    },
+  ],
+  Demo: [
+    {
+      nombre: 'Una fecha por Zoom',
+      detalle: 'fondo noche, una fecha y lugar',
+      datos: {
+        titulo: 'Conoce InciSoft *en vivo*',
+        fechas: ['Martes 18 de noviembre · 7:00 p. m.'],
+        lugar: 'Por Zoom',
+        pantalla: 'agenda',
+      },
+    },
+    {
+      nombre: 'Tres fechas con cupos',
+      detalle: 'las 3 píldoras, lugar y cupos',
+      datos: {
+        titulo: 'Solicita tu *demo en vivo*',
+        fechas: ['Martes 18 de noviembre · 7:00 p. m.', 'Jueves 20 de noviembre · 10:00 a. m.', 'Sábado 22 de noviembre · 9:00 a. m.'],
+        lugar: 'Por Google Meet',
+        cupos: 'Cupos limitados',
+        pantalla: 'cuentas',
+      },
+    },
+    {
+      nombre: 'Sin fechas',
+      detalle: 'la demo personal',
+      datos: {titulo: 'Agenda tu *demo personal*', lugar: 'En tu clínica'},
+    },
+    {
+      nombre: 'Claro con foto',
+      detalle: 'fondo claro y foto en círculo',
+      datos: {
+        titulo: 'Conoce InciSoft *en vivo*',
+        fechas: ['Martes 18 de noviembre · 7:00 p. m.'],
+        lugar: 'Por Zoom',
+        fondo: 'claro',
+        foto: FOTO,
+        fotoPosicionX: 30,
+      },
+    },
+    {
+      nombre: 'Textos muy largos',
+      detalle: 'título, texto y fechas largas',
+      datos: {
+        etiqueta: 'Para clínicas que quieren crecer',
+        titulo: 'Mira cómo InciSoft ordena tu agenda, tus pacientes y tus cuentas *en una sola pantalla*',
+        texto: 'En la demo te enseñamos, con tu forma de trabajar, cómo dejar los cuadernos y las hojas de Excel y tener todo tu consultorio en orden.',
+        fechas: ['Lunes 24 de noviembre · 3:00 p. m. (hora de El Salvador)', 'Miércoles 26 de noviembre · 11:00 a. m. (hora de El Salvador)'],
+        lugar: 'Por Google Meet',
+        cupos: 'Cupos limitados a pocas clínicas por sesión',
+        pantalla: 'pacientes',
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: 'solo el título',
+      datos: {titulo: 'Solicita tu *demo*'},
+    },
+    {
+      nombre: 'Tablet',
+      detalle: 'la tablet inclinada en el hueco del centro',
+      datos: {
+        titulo: 'Conoce InciSoft *en vivo*',
+        fechas: ['Martes 18 de noviembre · 7:00 p. m.'],
+        lugar: 'Por Zoom',
+        pantalla: 'expediente',
+        dispositivo: 'tablet',
+      },
+    },
+  ],
+  Consejo: [
+    {
+      nombre: 'Con foto y número',
+      detalle: 'fondo noche, negritas y resaltes',
+      datos: {
+        numero: '4',
+        etiqueta: 'Consejo',
+        titulo: 'Planifica para el futuro',
+        texto:
+          'Emplea el tiempo disponible para **planificar con tranquilidad**. Enfócate en la oportunidad que tienes para ==mejorar tu consultorio==.',
+        foto: 'biblioteca/fotos/calendar-planner-agenda-schedule-concept.jpg',
+        fotoPosicionX: 40,
+      },
+    },
+    {
+      nombre: 'Sin foto, con ícono',
+      detalle: 'el reloj en un círculo suave',
+      datos: {
+        titulo: 'Confirma las citas un día antes',
+        texto: 'Una llamada o un mensaje el día anterior **reduce los que no llegan** y te deja la agenda en orden.',
+        icono: 'reloj',
+      },
+    },
+    {
+      nombre: 'Claro',
+      detalle: 'fondo claro, negritas en oscuro',
+      datos: {
+        numero: '2',
+        titulo: 'Revisa las cuentas al cerrar',
+        texto: 'Cierra el día sabiendo **cuánto cobraste** y qué quedó pendiente. Un ==buen hábito== para el dueño.',
+        fondo: 'claro',
+        icono: 'brillo',
+      },
+    },
+    {
+      nombre: 'Textos muy largos',
+      detalle: '5 frases largas con negritas y resaltes',
+      datos: {
+        etiqueta: 'Consejo de gestión',
+        titulo: 'Organiza la semana antes de que empiece y tu clínica trabajará sola',
+        texto:
+          'Reserva unos minutos cada viernes para **planificar la semana que viene**. Mira la agenda y adelanta lo que puedas. Confirma las citas más importantes **con un día de anticipación**. Revisa las cuentas al cerrar para ==saber siempre dónde estás==. Y pide a tus pacientes que vuelvan a su ==control de cada seis meses==.',
+        fondo: 'noche',
+        icono: 'calendario',
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: 'solo título y una frase',
+      datos: {titulo: 'Planifica para el futuro', texto: 'Unos minutos de orden cada día cambian tu clínica.'},
+    },
+  ],
+  Novedades: [
+    {
+      nombre: 'Tres novedades',
+      detalle: 'lo normal, sin pantalla',
+      datos: {
+        etiqueta: 'Nuevo en InciSoft',
+        version: 'Versión 6.0',
+        titulo: 'La versión 6.0 ya está *en tu clínica*',
+        novedades: [
+          {icono: 'whatsapp', titulo: 'Tu asistente de WhatsApp, *más listo*', texto: 'Confirma las citas de hoy, ofrece horarios por tramos y deja un reporte de lo que hizo.'},
+          {icono: 'chat', titulo: 'Mensajes *como en WhatsApp*', texto: 'Mueve citas, marca los retrasos y fija los chats importantes.'},
+          {icono: 'documento', titulo: 'Un expediente *más completo*', texto: 'Alergias, motivo de consulta y tu inventario en una ficha.'},
+        ],
+      },
+    },
+    {
+      nombre: 'Dos novedades',
+      detalle: 'tarjetas más grandes',
+      datos: {
+        titulo: 'Lo nuevo de *InciSoft*',
+        novedades: [
+          {icono: 'whatsapp', titulo: 'Tu asistente de WhatsApp, *más listo*', texto: 'Confirma las citas de hoy y deja un reporte.'},
+          {icono: 'documento', titulo: 'Un expediente *más completo*', texto: 'Alergias y motivo de consulta en la ficha.'},
+        ],
+      },
+    },
+    {
+      nombre: 'Cuatro con laptop',
+      detalle: 'las 4 novedades y la agenda dibujada',
+      datos: {
+        etiqueta: 'Nuevo en InciSoft',
+        version: 'Versión 6.0',
+        titulo: 'La versión 6.0 ya está *en tu clínica*',
+        novedades: [
+          {icono: 'whatsapp', titulo: 'Tu asistente de WhatsApp, *más listo*', texto: 'Confirma las citas y deja un reporte de lo que hizo.'},
+          {icono: 'chat', titulo: 'Mensajes *como en WhatsApp*', texto: 'Mueve citas y marca los retrasos.'},
+          {icono: 'documento', titulo: 'Un expediente *más completo*', texto: 'Alergias y motivo de consulta.'},
+          {icono: 'firma', titulo: 'Firma y sello *en el expediente*', texto: 'Imprime el expediente listo con la firma y el sello.'},
+        ],
+        pantalla: 'agenda',
+      },
+    },
+    {
+      nombre: 'Noche con tablet',
+      detalle: 'fondo oscuro y el expediente en una tablet',
+      datos: {
+        etiqueta: 'Nuevo en InciSoft',
+        version: 'Versión 6.0',
+        titulo: 'Lo nuevo ya está *en tu clínica*',
+        novedades: [
+          {icono: 'whatsapp', titulo: 'Tu asistente de WhatsApp, *más listo*', texto: 'Confirma las citas de hoy.'},
+          {icono: 'documento', titulo: 'Un expediente *más completo*', texto: 'Alergias y motivo de consulta.'},
+        ],
+        fondo: 'noche',
+        pantalla: 'expediente',
+        dispositivo: 'tablet',
+      },
+    },
+    {
+      nombre: 'Textos largos',
+      detalle: 'título y novedades muy largos, con la laptop',
+      datos: {
+        etiqueta: 'Nuevo en InciSoft',
+        version: 'Versión 6.0',
+        titulo: 'Todo lo que pediste ya está *en la versión nueva de tu InciSoft*',
+        novedades: [
+          {
+            icono: 'whatsapp',
+            titulo: 'Tu asistente de WhatsApp, *mucho más listo*',
+            texto: 'Confirma las citas de hoy, ofrece horarios por tramos y deja un reporte con todo lo que hizo la IA.',
+          },
+          {
+            icono: 'chat',
+            titulo: 'Mensajes *como en WhatsApp, de verdad*',
+            texto: 'Avisa al paciente si su cita pasa a otro día, marca los retrasos y fija o archiva los chats.',
+          },
+          {
+            icono: 'documento',
+            titulo: 'Un expediente *más completo para imprimir*',
+            texto: 'Alergias, motivo de consulta destacado y una ficha nueva con la sección de impresiones.',
+          },
+        ],
+        pantalla: 'pacientes',
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: 'solo título y dos novedades',
+      datos: {
+        titulo: 'Lo nuevo de *InciSoft*',
+        novedades: [
+          {icono: 'whatsapp', titulo: 'Tu asistente de WhatsApp, *más listo*'},
+          {icono: 'documento', titulo: 'Un expediente *más completo*'},
+        ],
+      },
+    },
+  ],
+  Pregunta: [
+    {
+      nombre: 'Normal',
+      detalle: 'Sí / No, con nota',
+      datos: {
+        pregunta: '¿Tu clínica todavía usa *cuaderno* para la agenda?',
+        nota: 'Responde en la encuesta 👇',
+      },
+    },
+    {
+      nombre: 'Con íconos',
+      detalle: 'dos tarjetas con ícono',
+      datos: {
+        pregunta: '¿Cómo confirmas *tus citas*?',
+        opcionA: 'Por llamada',
+        iconoA: 'telefono',
+        opcionB: 'Por WhatsApp',
+        iconoB: 'whatsapp',
+      },
+    },
+    {
+      nombre: 'Pregunta larga',
+      detalle: 'hasta 4 líneas y opciones largas',
+      datos: {
+        pregunta: '¿Cuánto tiempo pierde tu recepcionista cada día llamando para confirmar citas que podrían confirmarse *solas*?',
+        opcionA: 'Menos de 10 minutos',
+        opcionB: 'Más de media hora',
+        nota: 'Cuéntanos en la encuesta 👇',
+      },
+    },
+    {
+      nombre: 'Claro',
+      detalle: 'fondo claro, con íconos',
+      datos: {
+        pregunta: '¿El expediente de tus pacientes es…?',
+        opcionA: 'De papel',
+        iconoA: 'documento',
+        opcionB: 'Digital',
+        iconoB: 'computadora',
+        fondo: 'claro',
+      },
+    },
+    {
+      nombre: 'Mínimo',
+      detalle: 'solo la pregunta, opciones por defecto',
+      datos: {pregunta: '¿Ya usas *InciSoft*?'},
+    },
+  ],
+  VideoClips: [
+    {
+      nombre: 'Un clip largo',
+      detalle: 'un solo clip que alcanza para todo el video (textos en gancho y paso 1)',
+      datos: {
+        guia: 'normal',
+        videoClips: [{clip: CLIP_VIDEO, seg: 40}],
+        clips: {
+          gancho: {texto: '¿Tu clínica sigue *en papel*?', posicion: 'abajo'},
+          paso1: {texto: 'Recepción que atiende *sin correr*', posicion: 'arriba'},
+        },
+      },
+    },
+    {
+      nombre: 'Dos clips con cortes',
+      detalle: 'dos clips del mismo video, seg 12 y desde distintos: reparto proporcional y cortes',
+      datos: {
+        guia: 'normal',
+        videoClips: [
+          {clip: CLIP_VIDEO, seg: 12, desde: 0},
+          {clip: CLIP_VIDEO, seg: 12, desde: 3},
+        ],
+        clips: {
+          gancho: {texto: '¿Tu clínica sigue *en papel*?', posicion: 'abajo'},
+          paso1: {texto: 'Recepción que atiende *sin correr*', posicion: 'arriba'},
+          paso2: {texto: 'El doctor, *con todo en orden*', posicion: 'abajo'},
+        },
+      },
+    },
+    {
+      nombre: 'Clips que no alcanzan',
+      detalle: 'dos clips cortos: el resto (y el cierre) se rellenan con el fondo de la marca',
+      datos: {
+        guia: 'normal',
+        videoClips: [
+          {clip: CLIP_VIDEO, seg: 5},
+          {clip: CLIP_VIDEO, seg: 5},
+        ],
+        clips: {gancho: {texto: 'Así trabaja una clínica *con InciSoft*'}},
+      },
+    },
+    {
+      nombre: 'Textos largos',
+      detalle: 'textos de 7 palabras en la guía larga, posiciones arriba y abajo',
+      datos: {
+        guia: 'larga',
+        videoClips: [
+          {clip: CLIP_VIDEO, seg: 12},
+          {clip: CLIP_VIDEO, seg: 12},
+          {clip: CLIP_VIDEO, seg: 12},
+        ],
+        clips: {
+          gancho: {texto: 'Todavía *pierdes* tiempo con papeles y llamadas', posicion: 'abajo'},
+          paso1: {texto: 'Así se atiende con *calma* tu recepción', posicion: 'arriba'},
+          paso2: {texto: 'Tu doctor, con el expediente *en orden*', posicion: 'abajo'},
+          paso3: {texto: 'Tu equipo trabaja *sin papeles* ni llamadas', posicion: 'arriba'},
+          paso4: {texto: 'Todo tu equipo, *contento y en orden*', posicion: 'abajo'},
+        },
+      },
+    },
+    {
+      nombre: 'Fondo claro',
+      detalle: 'el cierre y los huecos sobre el fondo claro',
+      datos: {
+        guia: 'normal',
+        fondo: 'claro',
+        videoClips: [{clip: CLIP_VIDEO, seg: 8}, {clip: CLIP_VIDEO, seg: 8}],
+        clips: {
+          gancho: {texto: 'Así trabaja una clínica *con InciSoft*'},
+          paso1: {texto: 'Recepción *sin papeles*', posicion: 'arriba'},
+        },
+        cierreTitulo: 'Así trabaja una clínica con *InciSoft*',
+        cta: 'Solicita tu demo gratis',
+      },
+    },
+    {
+      nombre: 'Formato viejo',
+      detalle: 'clips[clave].clip sin videoClips: compatibilidad (listaDeClips lo arma en el orden de la guía)',
+      datos: {
+        guia: 'corta',
+        clips: {
+          gancho: {clip: CLIP_VIDEO, desde: 0, texto: '¿Tu clínica sigue *en papel*?', posicion: 'abajo'},
+          paso1: {clip: CLIP_VIDEO, desde: 2, texto: 'Recepción que atiende *sin correr*', posicion: 'arriba'},
+        },
+      },
+    },
+    {
+      nombre: 'Corta sin clips',
+      detalle: 'ningún clip: el fondo de la marca en todo el video',
+      datos: {guia: 'corta'},
+    },
+  ],
+};
