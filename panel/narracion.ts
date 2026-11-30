@@ -88,7 +88,7 @@ const SERVIDOR_CB = path.join(CHATTERBOX, 'servidor.py');
 // ¿Está instalado Chatterbox en esta PC? ok si existen el Python del venv y servidor.py (en la carpeta decidida arriba).
 export function chatterboxDisponible(): {ok: true} | {ok: false; motivo: string} {
   if (fs.existsSync(PYTHON) && fs.existsSync(SERVIDOR_CB)) return {ok: true};
-  return {ok: false, motivo: `El narrador no está instalado en esta PC (no se encontró ${CHATTERBOX}). Ver herramientas/chatterbox/INSTALAR.md.`};
+  return {ok: false, motivo: `El narrador no está instalado en esta PC (no se encontró ${CHATTERBOX}). Para activarlo, copia la carpeta de Chatterbox a esta PC y pon su ruta en chatterbox.local.json ({"carpeta": "…"}).`};
 }
 
 // Tras este tiempo sin usarse, se apaga para liberar la memoria de la tarjeta de video (la próxima voz lo arranca de nuevo).
