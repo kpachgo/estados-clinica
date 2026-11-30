@@ -12,3 +12,5 @@ empresas/*/musica
 chatterbox.local.json
 empresas/activa.json
 empresas/*/portadas
+empresas/*/meta.local.json
+datos/meta.local.json

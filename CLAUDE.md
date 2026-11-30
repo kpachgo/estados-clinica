@@ -85,7 +85,9 @@ la respuesta (`panel/llenar.test.ts`) y el panel la muestra con casillas (lo que
 de la empresa en todo lo que no trae uno propio (`clinicaDelMes`, src/lib/calendario.ts: todo lo que dibuja o escribe un
 mes pasa por ahí); marca las piezas que mencionan lo que se evita y cambia los botones propios de un clic. Reglas fijas de
 la empresa: `clinica.json` → `reglas` (Marca). **Hoy** (`panel/hoy.js`, `#/hoy`): lo del día con imagen, video, texto y
-"Ya la publiqué" (`meses/AAAA-MM/publicadas.json`). **Portadas** (`panel/portadas.js`, `src/portadas/`): portadas de
+"Ya la publiqué" (`meses/AAAA-MM/publicadas.json`). **Conexión con Meta** (`panel/meta.js` + `meta.ts`, `#/meta`): por
+empresa, Facebook, Instagram y WhatsApp Business en `<empresa>/meta.local.json` (fuera de git; los secretos nunca vuelven
+al panel; solo desde esta PC) y "Probar conexión". Todavía no publica: queda lista para cuando haya app de Meta. **Portadas** (`panel/portadas.js`, `src/portadas/`): portadas de
 redes y foto de perfil por empresa (`clinica.json` → `portada`), en `<empresa>/portadas/`. **Nada se guarda solo:** Guardar / Descartar y "¿Desea guardar los cambios?" al salir. Detalle de cada paso y del
 formato de `calendario.json`: HISTORIA.md.
 

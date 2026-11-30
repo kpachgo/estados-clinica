@@ -36,6 +36,7 @@ import {ICONOS} from '../src/componentes/Iconos';
 import {configurarRubro} from '../src/lib/rubros';
 import {NOMBRES_REDES, REDES} from '../src/portadas/Portada';
 import {armarPrompt, preguntarAClaude, validarPropuesta} from './llenar';
+import {guardarMeta, leerMeta, paraElPanel, probarMeta, unirMeta} from './meta';
 
 const CLINICA = path.join(DATOS, 'clinica', 'clinica.json');
 // Tips, testimonios, casos, recordatorios y fechas especiales que se reutilizan cada mes (paso 3 del panel)
@@ -214,6 +215,23 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       if (typeof d?.nombre !== 'string' || typeof d?.colores !== 'object') return responder(res, 400, {error: 'Faltan el nombre o los colores'});
       escribirJson(CLINICA, d);
       return responder(res, 200, {ok: true});
+    }
+  }
+
+  // Conexión con Meta de la empresa activa (panel/meta.ts). Solo desde esta PC: lleva claves, ni siquiera se lee desde el wifi
+  if (r === '/api/meta' || r === '/api/meta/probar') {
+    if (!deEstaPC(req)) return responder(res, 403, {error: 'La conexión con Meta solo se ve y se cambia desde la computadora'});
+    if (r === '/api/meta/probar' && m === 'POST') return responder(res, 200, {resultados: await probarMeta(leerMeta(DATOS))});
+    if (r === '/api/meta' && m === 'GET') return responder(res, 200, paraElPanel(leerMeta(DATOS)));
+    if (r === '/api/meta' && m === 'PUT') {
+      let nueva;
+      try {
+        nueva = unirMeta(leerMeta(DATOS), await leerCuerpo(req));
+      } catch (e: any) {
+        return responder(res, 400, {error: e.message});
+      }
+      guardarMeta(DATOS, nueva);
+      return responder(res, 200, paraElPanel(nueva));
     }
   }
 
@@ -608,6 +626,7 @@ const servidor = http.createServer(async (req, res) => {
     if (url.pathname === '/clips.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'clips.js'); // clips
     if (url.pathname === '/hoy.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'hoy.js');
     if (url.pathname === '/portadas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'portadas.js');
+    if (url.pathname === '/meta.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'meta.js');
     if (url.pathname === '/empresas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'empresas.js');
     responder(res, 404, {error: 'No existe'});
   } catch (e: any) {

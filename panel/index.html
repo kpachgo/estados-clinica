@@ -59,7 +59,7 @@
   details.seccion:not([open]) > summary::after { content: '▸'; }
   details.seccion > div { padding-bottom: 18px; }
   label { display: block; font-size: 13px; font-weight: 700; color: var(--suave); margin: 12px 0 5px; }
-  input[type=text], input[type=month], select, textarea { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; color: inherit; }
+  input[type=text], input[type=password], input[type=month], select, textarea { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; color: inherit; }
   textarea { resize: vertical; }
   input:focus, select:focus, textarea:focus { outline: 2px solid var(--p); outline-offset: -1px; }
   input[type=range] { width: 100%; accent-color: var(--p); }
@@ -3429,6 +3429,7 @@ window.addEventListener('beforeunload', (e) => { if (pendiente && pendiente.hayC
 </script>
 <script src="clips.js"></script><!-- clips -->
 <script src="portadas.js"></script>
+<script src="meta.js"></script>
 <script src="hoy.js"></script>
 <script src="empresas.js"></script>
 </body>
