@@ -108,6 +108,8 @@ formato de `calendario.json`: HISTORIA.md.
 - ¿Publicación 3:4? ¿Precios en amarillo? ¿Qué diseños quitar?
 - Descartados: publicar en Instagram/Facebook por API (por ahora), achicar fotos al subir (quiere la resolución
   completa), editar a mano la posición de los elementos (doory: no; ajustes sobre la vista previa: no por ahora).
+  **Editor "estilo Canva" probado y descartado (29-11-2026):** "muy básico", no todo se edita ni se agregan elementos, y
+  llegar a nivel Photoshop no vale la pena. La prueba quedó en la rama `prueba-ajustar-diseno`. No volver a proponerlo.
 
 ## Detalles conocidos
 - Dos dibujos de la misma pieza con una foto grande difieren hasta ~8/255 (Chrome reduce distinto): al comparar, mirar
