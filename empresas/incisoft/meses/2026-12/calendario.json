@@ -1,0 +1,223 @@
+{
+  "mes": "2026-12",
+  "temaBase": "marca",
+  "global": {
+    "dia": 2,
+    "plantilla": "Beneficio",
+    "aprobada": false,
+    "datos": {
+      "etiqueta": "Solo en diciembre",
+      "titulo": "Del primer contacto al alta, todo queda en el [expediente]",
+      "oferta": "Paga el año y te regalamos 2 meses",
+      "hasta": "Desde $35 al mes",
+      "cta": "Escríbenos por WhatsApp",
+      "pantalla": "odontograma",
+      "fondo": "noche",
+      "tarjetas": []
+    }
+  },
+  "entradas": [
+    {
+      "plantilla": "Beneficio",
+      "slug": "beneficio-semana-1",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "beneficio-semana-1",
+      "base": "7vlh70",
+      "datos": {
+        "etiqueta": "Solo en diciembre",
+        "titulo": "Tu [agenda] del día, en orden y sin cruces",
+        "oferta": "Paga el año y te regalamos 2 meses",
+        "hasta": "Desde $35 al mes",
+        "cta": "Escríbenos por WhatsApp",
+        "pantalla": "agenda",
+        "fondo": "noche",
+        "tarjetas": []
+      },
+      "dia": 7
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "beneficio-semana-2",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "beneficio-semana-2",
+      "base": "7vlh70",
+      "datos": {
+        "etiqueta": "Solo en diciembre",
+        "titulo": "Cada paciente, su [historia] completa",
+        "oferta": "Paga el año y te regalamos 2 meses",
+        "hasta": "Desde $35 al mes",
+        "cta": "Escríbenos por WhatsApp",
+        "pantalla": "expediente",
+        "fondo": "noche",
+        "tarjetas": []
+      },
+      "dia": 14
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "beneficio-semana-3",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "beneficio-semana-3",
+      "base": "7vlh70",
+      "datos": {
+        "etiqueta": "Solo en diciembre",
+        "titulo": "Cierra el día sin [calculadora]",
+        "oferta": "Paga el año y te regalamos 2 meses",
+        "hasta": "Desde $35 al mes",
+        "cta": "Escríbenos por WhatsApp",
+        "pantalla": "cuentas",
+        "fondo": "noche",
+        "tarjetas": []
+      },
+      "dia": 21
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "aun-a-tiempo",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "aun-a-tiempo",
+      "base": "7vlh70",
+      "datos": {
+        "etiqueta": "Solo en diciembre",
+        "titulo": "Del primer contacto al alta, todo queda en el [expediente]",
+        "oferta": "Paga el año y te regalamos 2 meses",
+        "hasta": "Desde $35 al mes",
+        "cta": "Escríbenos por WhatsApp",
+        "pantalla": "odontograma",
+        "fondo": "noche",
+        "tarjetas": [],
+        "encabezado": "¡Aún estás a tiempo!"
+      },
+      "dia": 16
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "ultimos-dias",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "ultimos-dias",
+      "base": "7vlh70",
+      "datos": {
+        "etiqueta": "Solo en diciembre",
+        "titulo": "Del primer contacto al alta, todo queda en el [expediente]",
+        "oferta": "Paga el año y te regalamos 2 meses",
+        "hasta": "Desde $35 al mes",
+        "cta": "Escríbenos por WhatsApp",
+        "pantalla": "odontograma",
+        "fondo": "noche",
+        "tarjetas": [],
+        "encabezado": "Últimos días"
+      },
+      "dia": 25
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "quedan-3",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "quedan-3",
+      "base": "7vlh70",
+      "datos": {
+        "etiqueta": "Solo en diciembre",
+        "titulo": "Del primer contacto al alta, todo queda en el [expediente]",
+        "oferta": "Paga el año y te regalamos 2 meses",
+        "hasta": "Desde $35 al mes",
+        "cta": "Escríbenos por WhatsApp",
+        "pantalla": "odontograma",
+        "fondo": "noche",
+        "tarjetas": [],
+        "encabezado": "Quedan 3 días"
+      },
+      "dia": 29
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "quedan-2",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "quedan-2",
+      "base": "7vlh70",
+      "datos": {
+        "etiqueta": "Solo en diciembre",
+        "titulo": "Del primer contacto al alta, todo queda en el [expediente]",
+        "oferta": "Paga el año y te regalamos 2 meses",
+        "hasta": "Desde $35 al mes",
+        "cta": "Escríbenos por WhatsApp",
+        "pantalla": "odontograma",
+        "fondo": "noche",
+        "tarjetas": [],
+        "encabezado": "Quedan 2 días"
+      },
+      "dia": 30
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "quedan-1",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "quedan-1",
+      "base": "7vlh70",
+      "datos": {
+        "etiqueta": "Solo en diciembre",
+        "titulo": "Del primer contacto al alta, todo queda en el [expediente]",
+        "oferta": "Paga el año y te regalamos 2 meses",
+        "hasta": "Desde $35 al mes",
+        "cta": "Escríbenos por WhatsApp",
+        "pantalla": "odontograma",
+        "fondo": "noche",
+        "tarjetas": [],
+        "encabezado": "¡Último día!"
+      },
+      "dia": 31
+    },
+    {
+      "plantilla": "Beneficio",
+      "slug": "recepcionista-whatsapp",
+      "canales": [
+        "publicacion"
+      ],
+      "dia": 18,
+      "datos": {
+        "etiqueta": "InciSoft Premium",
+        "titulo": "Tu recepcionista 24/7 en [WhatsApp] y Messenger",
+        "texto": "Hecho a la medida de tu clínica.",
+        "cta": "Escríbenos por WhatsApp",
+        "pantalla": "agenda",
+        "fondo": "noche",
+        "tarjetas": [
+          {
+            "icono": "whatsapp",
+            "titulo": "Cita agendada",
+            "texto": "por WhatsApp"
+          },
+          {
+            "icono": "reloj",
+            "titulo": "Responde 24/7",
+            "texto": "aunque esté cerrado"
+          }
+        ]
+      }
+    }
+  ],
+  "enfoque": {
+    "texto": "Expediente clínico y agenda",
+    "cta": "Escríbenos por WhatsApp"
+  }
+}

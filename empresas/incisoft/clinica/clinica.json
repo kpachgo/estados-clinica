@@ -9,7 +9,7 @@
   },
   "telefono": "7268 2797",
   "whatsapp": "7268 2797",
-  "correo": "incisfotdental@asistencia.com",
+  "correo": "contacto@incisoftdental.com",
   "direccion": "www.incisoftdental.com",
   "redes": {
     "facebook": "InciSoft",
@@ -17,7 +17,7 @@
   },
   "pagos": "Pago mensual o anual · Tarjeta y transferencia",
   "restricciones": "Aplican términos y condiciones",
-  "cta": "Pide tu demo",
+  "cta": "Escríbenos por WhatsApp",
   "hashtags": "#InciSoft #SoftwareDental",
   "valores": [
     {
@@ -82,6 +82,6 @@
       }
     ],
     "extra": "Además: agente IA en WhatsApp",
-    "cta": "Solicita tu cotización por WhatsApp"
+    "cta": "Escríbenos por WhatsApp"
   }
 }
