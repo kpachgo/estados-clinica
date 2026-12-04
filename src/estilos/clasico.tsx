@@ -4,11 +4,24 @@ import {Lienzo} from '../componentes/Lienzo';
 import {Boton, Etiqueta} from '../componentes/Etiqueta';
 import {FUENTE_SCRIPT} from '../marca/fuentes';
 import {useClinica} from '../lib/clinica';
+import {Icono} from '../componentes/Iconos';
 
 // Estilo del Clásico (Promos): el Lienzo de siempre, con fondo oscuro, logo grande y el pie con la banda de pagos.
 // También es el de los diseños que todavía no tienen estilo propio.
 export const clasico: Estilo = {
   detalle: (t) => t.acento,
+  fondo: (t) => ({background: t.fondo, color: t.texto}),
+  Whatsapp: ({cta}) => {
+    const c = useClinica();
+    return (
+      <Boton tema={usePieza().tema}>
+        <span style={{display: 'flex', alignItems: 'center', gap: 16}}>
+          <Icono nombre="whatsapp" tam={52} color="#1a1a1a" />
+          {cta || c.cta} · {c.whatsapp}
+        </span>
+      </Boton>
+    );
+  },
 
   Marco: ({datos, cta, centrado, lleno, children}) => {
     const {tema, compacto} = usePieza();

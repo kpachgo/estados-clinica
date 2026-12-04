@@ -244,8 +244,17 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       if (!motor) return responder(res, 503, {error: `El motor no arrancó: ${errorMotor}`});
       fs.mkdirSync(dir, {recursive: true});
       const clinica = leerJson(CLINICA);
+      // El diseño de la promo aprobada más reciente de la empresa: la portada sigue su patrón
+      const mes = fs
+        .readdirSync(path.join(DATOS, 'meses'))
+        .filter((n) => MES.test(n) && fs.existsSync(rutaMes(n)))
+        .sort()
+        .reverse()
+        .map((n) => (leerJson(rutaMes(n)) as Calendario).global)
+        .find((g) => g?.aprobada);
+      const diseno = mes ? mes.plantilla ?? 'Promos' : undefined;
       for (const red of NOMBRES_REDES) {
-        const png = await motor.portada({red, clinica});
+        const png = await motor.portada({red, clinica, diseno});
         fs.writeFileSync(path.join(dir, `${red}.tmp`), png);
         fs.renameSync(path.join(dir, `${red}.tmp`), path.join(dir, `${red}.png`));
       }

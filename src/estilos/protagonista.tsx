@@ -14,13 +14,18 @@ const SIN_FOTO = {publicacion: 300, estado: 520};
 // curva, todo centrado en letras blancas gruesas, píldoras azul claro, la cinta curva como resalte y el WhatsApp abajo.
 export const protagonista: Estilo = {
   detalle: (t) => claroP(t),
+  fondo: (t) => ({background: `linear-gradient(to bottom, ${t.intenso}, ${noche(t)})`, color: '#ffffff'}),
+  Whatsapp: ({cta}) => {
+    const {tema, compacto} = usePieza();
+    return <BotonWhatsapp tema={tema} compacto={compacto} cta={cta} />;
+  },
 
   Marco: ({datos, cta, children}) => {
     const {tema, compacto, formato} = usePieza();
     const c = useClinica();
     const arco = (datos.foto ? ARCO : SIN_FOTO)[formato];
     return (
-      <AbsoluteFill style={{background: `linear-gradient(to bottom, ${tema.intenso}, ${noche(tema)})`, color: '#ffffff'}}>
+      <AbsoluteFill style={protagonista.fondo(tema, c)}>
         {datos.foto ? null : <div style={{...circulo(600, 'rgba(255,255,255,0.08)'), top: -260, left: -220}} />}
         <FotoEncuadrada caja={cajaFoto('PromosProtagonista', formato)} {...datos} />
         <FondoCurvo tema={tema} arriba={arco} />
@@ -43,7 +48,7 @@ export const protagonista: Estilo = {
             {children}
           </Encajar>
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, marginTop: compacto ? 16 : 24}}>
-            <BotonWhatsapp tema={tema} compacto={compacto} cta={cta} />
+            <protagonista.Whatsapp cta={cta} />
             <div style={{fontSize: compacto ? 19 : 22, opacity: 0.85, lineHeight: 1.35, textAlign: 'right'}}>
               {c.direccion}
               {c.redes.instagram ? (

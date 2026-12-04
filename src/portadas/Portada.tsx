@@ -5,6 +5,9 @@ import {cargarFuenteMarca, FUENTE_GRUESA} from '../marca/fuentes';
 import {Icono} from '../componentes/Iconos';
 import {Encajar} from '../componentes/Encajar';
 import {Fondo, Foto, Laptop, Titulo, useColores} from '../software/piezas';
+import {estiloDe} from '../estilos';
+import {Estilo, PiezaContexto} from '../estilos/estilo';
+import {temas} from '../marca/temas';
 
 // Las portadas y la foto de perfil de las redes de la empresa: todo sale de clinica.json (logo, colores, lema, valores,
 // contacto). Opcional en clinica.json: "portada": {titulo (*x* en color), texto, valores (hasta 8; si no, los de la
@@ -23,12 +26,15 @@ export const REDES: Record<Red, {nombre: string; width: number; height: number; 
 };
 export const NOMBRES_REDES = Object.keys(REDES) as Red[];
 
-export type PortadaProps = {red: Red; clinica: Clinica};
+// diseno: el de la promo aprobada de la empresa (panel/servidor.ts). Las clínicas siguen su patrón (fondo, títulos,
+// botón del WhatsApp); el software se queda con su fondo noche y la laptop.
+export type PortadaProps = {red: Red; clinica: Clinica; diseno?: string};
 
-export const Portada: React.FC<PortadaProps> = ({red, clinica}) => {
+export const Portada: React.FC<PortadaProps> = ({red, clinica, diseno}) => {
   cargarFuenteMarca(clinica.fuente);
   const r = REDES[red];
   if (!r) throw new Error(`La red "${red}" no existe. Redes: ${NOMBRES_REDES.join(', ')}.`);
+  if (clinica.rubro !== 'software') return <PortadaDiseno red={red} clinica={clinica} estilo={estiloDe(diseno)} />;
   return (
     <ProveedorClinica clinica={clinica}>
       <AbsoluteFill style={{fontFamily: clinica.fuente}}>
@@ -140,5 +146,82 @@ const Banda: React.FC<{zona: Zona}> = ({zona}) => {
         </div>
       ) : null}
     </>
+  );
+};
+
+// Las portadas de las clínicas, con el patrón del diseño aprobado. Las piezas del diseño están medidas para una
+// publicación (1080 de ancho): se arma todo a esa medida, con 600 px de alto, y se escala a la zona segura.
+const ALTO = 600;
+const PortadaDiseno: React.FC<{red: Red; clinica: Clinica; estilo: Estilo}> = ({red, clinica, estilo}) => {
+  const r = REDES[red];
+  const tema = temas(clinica).marca;
+  const fondo = estilo.fondo(tema, clinica);
+  const logo = staticFile(`clinica/${fondo.claro ? 'logo-color' : 'logo-blanco'}.png`);
+  const s = r.segura.h / ALTO;
+  const ancho = r.segura.w / s;
+  const foto = clinica.portada?.foto as string | undefined;
+  const lado = foto ? Math.min(ancho * 0.4, ALTO * 1.25) : 0;
+  const cta: string | undefined = clinica.portada?.cta;
+  const extra: string | undefined = clinica.portada?.extra;
+  const web = String(clinica.direccion || '').match(/^(https?:\/\/)?(www\.)?[\w-]+\.[a-z.]{2,}(\/\S*)?$/i);
+  // Las portadas anchas (LinkedIn, YouTube, X) sin foto: el WhatsApp va a la derecha, más grande, en vez de dejarla vacía
+  const derecha = !foto && ancho > 1500 && clinica.whatsapp;
+  return (
+    <ProveedorClinica clinica={clinica}>
+      <PiezaContexto.Provider value={{tema, compacto: true, formato: 'publicacion', estilo}}>
+        <AbsoluteFill style={{fontFamily: clinica.fuente, background: fondo.background, color: fondo.color}}>
+          <div
+            style={{
+              position: 'absolute',
+              left: r.segura.x,
+              top: r.segura.y,
+              width: ancho,
+              height: ALTO,
+              transform: `scale(${s})`,
+              transformOrigin: '0 0',
+              display: 'flex',
+              gap: lado ? 40 : 0,
+            }}
+          >
+            {red === 'perfil' ? (
+              <Img src={logo} style={{width: '100%', height: '100%', objectFit: 'contain'}} />
+            ) : (
+              <>
+                {/* Encajar: con un logo alto o textos largos, la columna se achica en vez de salirse */}
+                <Encajar style={{flex: 1, minWidth: 0}} interior={{justifyContent: 'center', alignItems: 'flex-start', gap: 24}} minimo={0.5}>
+                  <Img src={logo} style={{maxWidth: 380, maxHeight: 120, display: 'block'}} />
+                  <estilo.Titulo tam={110}>{String(clinica.portada?.titulo || clinica.lema || clinica.nombre).replace(/\*/g, '')}</estilo.Titulo>
+                  {clinica.portada?.texto ? <estilo.Texto tam={30}>{clinica.portada.texto}</estilo.Texto> : null}
+                  <div style={{display: 'flex', flexWrap: 'wrap', gap: 12}}>
+                    {(clinica.portada?.valores || clinica.valores || []).slice(0, 8).map((v: {icono: string; texto: string}) => (
+                      <span key={v.texto} style={{display: 'flex', alignItems: 'center', gap: 8, fontSize: 26, fontWeight: 700}}>
+                        <Icono nombre={v.icono} tam={32} color={estilo.detalle(tema)} />
+                        {v.texto}
+                      </span>
+                    ))}
+                  </div>
+                  {extra ? <div style={{fontSize: 22, fontWeight: 600, opacity: 0.6}}>{extra}</div> : null}
+                  <div style={{display: 'flex', alignItems: 'center', gap: 28}}>
+                    {clinica.whatsapp && !derecha ? <estilo.Whatsapp cta={cta} /> : null}
+                    {web ? (
+                      <span style={{display: 'flex', alignItems: 'center', gap: 8, fontSize: 26, fontWeight: 700}}>
+                        <Icono nombre="computadora" tam={30} color={estilo.detalle(tema)} />
+                        {clinica.direccion}
+                      </span>
+                    ) : null}
+                  </div>
+                </Encajar>
+                {derecha ? (
+                  <div style={{display: 'flex', alignItems: 'center', paddingLeft: 60, zoom: 1.5}}>
+                    <estilo.Whatsapp cta={cta} />
+                  </div>
+                ) : null}
+                {foto ? <Foto foto={foto} style={{width: lado, height: ALTO, borderRadius: 32, flexShrink: 0}} /> : null}
+              </>
+            )}
+          </div>
+        </AbsoluteFill>
+      </PiezaContexto.Provider>
+    </ProveedorClinica>
   );
 };

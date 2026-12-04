@@ -14,6 +14,33 @@ import {Icono} from '../componentes/Iconos';
 // logo pequeño arriba, etiqueta amarilla, títulos en Montserrat ExtraBold y el botón blanco del WhatsApp abajo.
 export const minimal: Estilo = {
   detalle: (t) => t.acento,
+  fondo: (t) => ({background: `linear-gradient(to bottom, ${t.intenso}, color-mix(in srgb, ${t.intenso} 55%, #000))`, color: '#ffffff'}),
+
+  Whatsapp: ({cta}) => {
+    const {tema, compacto} = usePieza();
+    const c = useClinica();
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 14,
+          flexShrink: 0,
+          background: '#ffffff',
+          color: tema.intenso,
+          borderRadius: 999,
+          padding: compacto ? '12px 34px 12px 22px' : '14px 40px 14px 26px',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.25)',
+        }}
+      >
+        <Icono nombre="whatsapp" tam={compacto ? 46 : 54} color={tema.intenso} />
+        <div style={{fontFamily: FUENTE_GRUESA, lineHeight: 1.1}}>
+          <div style={{fontWeight: 700, fontSize: compacto ? 22 : 26}}>{cta || c.cta}</div>
+          <div style={{fontWeight: 800, fontSize: compacto ? 34 : 40}}>{c.whatsapp}</div>
+        </div>
+      </div>
+    );
+  },
 
   Marco: ({datos, cta, centrado, children}) => {
     const {tema, compacto, formato} = usePieza();
@@ -21,10 +48,7 @@ export const minimal: Estilo = {
     const letra = compacto ? 21 : 25;
     return (
       <AbsoluteFill
-        style={{
-          background: `linear-gradient(to bottom, ${tema.intenso}, color-mix(in srgb, ${tema.intenso} 55%, #000))`,
-          color: '#ffffff',
-        }}
+        style={minimal.fondo(tema, c)}
       >
         {datos.foto ? null : (
           <>
@@ -62,25 +86,7 @@ export const minimal: Estilo = {
               <div style={{fontWeight: 700}}>{c.direccion}</div>
               {c.redes.instagram ? <div style={{opacity: 0.85}}>{c.redes.instagram}</div> : null}
             </div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 14,
-                flexShrink: 0,
-                background: '#ffffff',
-                color: tema.intenso,
-                borderRadius: 999,
-                padding: compacto ? '12px 34px 12px 22px' : '14px 40px 14px 26px',
-                boxShadow: '0 10px 30px rgba(0,0,0,0.25)',
-              }}
-            >
-              <Icono nombre="whatsapp" tam={compacto ? 46 : 54} color={tema.intenso} />
-              <div style={{fontFamily: FUENTE_GRUESA, lineHeight: 1.1}}>
-                <div style={{fontWeight: 700, fontSize: compacto ? 22 : 26}}>{cta || c.cta}</div>
-                <div style={{fontWeight: 800, fontSize: compacto ? 34 : 40}}>{c.whatsapp}</div>
-              </div>
-            </div>
+            <minimal.Whatsapp cta={cta} />
           </div>
         </AbsoluteFill>
       </AbsoluteFill>

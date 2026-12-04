@@ -1,5 +1,6 @@
 import React, {createContext, useContext} from 'react';
 import {Tema} from '../marca/temas';
+import type {Clinica} from '../lib/clinica';
 import type {Formato} from '../lib/calendario';
 
 // El estilo de un diseño de promo: las piezas con que se arma el contenido del mes (tip, testimonio, resultados,
@@ -18,6 +19,10 @@ export type Estilo = {
   Resalte: React.FC<{children: React.ReactNode}>;
   // Color de los detalles chicos (los puntos del recordatorio, la comilla del testimonio): sobre fondo claro, el intenso
   detalle: (t: Tema) => string;
+  // El fondo y el color de la letra del Marco (sin foto). claro: fondo claro, va el logo a color. También lo usan las portadas.
+  fondo: (t: Tema, c: Clinica) => {background: string; color: string; claro?: boolean};
+  // El botón del WhatsApp del diseño (cta: su texto; sin él, el de la clínica)
+  Whatsapp: React.FC<{cta?: string}>;
 };
 
 export type Pieza = {tema: Tema; compacto: boolean; formato: Formato; estilo: Estilo};

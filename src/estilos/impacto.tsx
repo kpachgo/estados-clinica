@@ -24,6 +24,38 @@ const gruesa = (peso: number, tam: number, cursiva = false): React.CSSProperties
 // abajo, la tarjeta blanca con el botón inclinado del WhatsApp y el logo a color. Con foto, va arriba y se funde.
 export const impacto: Estilo = {
   detalle: (t) => t.intenso,
+  fondo: (t, c) => ({
+    background: `linear-gradient(165deg, #ffffff 0%, ${claro(t, 10)} 45%, ${claro(t, 30)} 100%)`,
+    color: c.colores.oscuro,
+    claro: true,
+  }),
+
+  Whatsapp: ({cta}) => {
+    const {tema, compacto} = usePieza();
+    const c = useClinica();
+    return (
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 16,
+          background: tema.intenso,
+          color: '#ffffff',
+          padding: '12px 30px 12px 22px',
+          borderRadius: 16,
+          transform: 'skewX(-10deg)',
+          boxShadow: '0 12px 30px rgba(0,0,0,0.2)',
+        }}
+      >
+        <Icono nombre="whatsapp" tam={compacto ? 50 : 58} color="#ffffff" />
+        <div style={{width: 2, alignSelf: 'stretch', background: 'rgba(255,255,255,0.6)'}} />
+        <div>
+          <div style={gruesa(700, compacto ? 26 : 30, true)}>{cta || c.cta}</div>
+          <div style={gruesa(900, compacto ? 38 : 44, true)}>{c.whatsapp}</div>
+        </div>
+      </div>
+    );
+  },
 
   Marco: ({datos, cta, centrado, children}) => {
     const {tema, compacto, formato} = usePieza();
@@ -33,10 +65,7 @@ export const impacto: Estilo = {
     );
     return (
       <AbsoluteFill
-        style={{
-          background: `linear-gradient(165deg, #ffffff 0%, ${claro(tema, 10)} 45%, ${claro(tema, 30)} 100%)`,
-          color: c.colores.oscuro,
-        }}
+        style={{background: impacto.fondo(tema, c).background, color: impacto.fondo(tema, c).color}}
       >
         {burbuja(260, 40, 10, {top: compacto ? 120 : 330, right: -70})}
         {burbuja(150, 55, 2, {top: compacto ? 560 : 900, left: -50})}
@@ -72,26 +101,7 @@ export const impacto: Estilo = {
             }}
           >
             <div style={{flex: 1, minWidth: 0}}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 16,
-                  background: tema.intenso,
-                  color: '#ffffff',
-                  padding: '12px 30px 12px 22px',
-                  borderRadius: 16,
-                  transform: 'skewX(-10deg)',
-                  boxShadow: '0 12px 30px rgba(0,0,0,0.2)',
-                }}
-              >
-                <Icono nombre="whatsapp" tam={compacto ? 50 : 58} color="#ffffff" />
-                <div style={{width: 2, alignSelf: 'stretch', background: 'rgba(255,255,255,0.6)'}} />
-                <div>
-                  <div style={gruesa(700, compacto ? 26 : 30, true)}>{cta || c.cta}</div>
-                  <div style={gruesa(900, compacto ? 38 : 44, true)}>{c.whatsapp}</div>
-                </div>
-              </div>
+              <impacto.Whatsapp cta={cta} />
               <div style={{display: 'flex', alignItems: 'center', gap: 10, marginTop: 14, fontSize: compacto ? 20 : 24, fontWeight: 600}}>
                 <Icono nombre="pin" tam={compacto ? 30 : 34} color={tema.intenso} />
                 {c.direccion}
