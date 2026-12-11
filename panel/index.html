@@ -1861,7 +1861,10 @@ function proponerVariaciones(cal, beneficios = []) {
         ['estado', 'publicacion']);
     }
     proponer('apertura-reserva', 'Reserva tu espacio', 'A mitad de mes: que aparten su cita.', cercano(15), ['estado', 'publicacion']);
-    proponer('apertura-ya-casi', 'Ya casi abrimos', 'Cuando el mes se acaba.', ultimos, ['estado', 'publicacion']);
+    // No el día de una fecha especial que ya está en el calendario (Navidad): ese día va su saludo
+    const especiales = new Set(cal.entradas.filter((e) => e.plantilla === 'Anuncio' && !e.variacion).map((e) => e.dia));
+    const yaCasi = dias.filter((d) => feed(d) && d <= antesDeCuenta && !especiales.has(d)).pop() ?? ultimos;
+    proponer('apertura-ya-casi', 'Ya casi abrimos', 'Cuando el mes se acaba.', yaCasi, ['estado', 'publicacion']);
     [3, 2, 1].forEach((q, i) => {
       const dia = cuenta[cuenta.length - 3 + i];
       if (dia) proponer(`apertura-${q}`, `Cuenta regresiva: ${FINALES_APERTURA[`apertura-${q}`]}`, 'Solo en historia.', dia, ['estado']);

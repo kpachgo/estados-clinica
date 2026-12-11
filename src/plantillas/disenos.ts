@@ -36,7 +36,7 @@ export const DISENOS_PROMO: Diseno[] = [
     // La caja se sale por la derecha y por abajo: la persona queda grande y se corta en la ola
     foto: {
       publicacion: {izq: 260, arriba: 300, ancho: 1100, alto: 1150, mascara: 'none'},
-      estado: {izq: 180, arriba: 1000, ancho: 1240, alto: 1250, mascara: 'none'},
+      estado: {izq: 180, arriba: 760, ancho: 1240, alto: 1250, mascara: 'none'},
     },
   },
   {
