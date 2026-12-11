@@ -8,8 +8,10 @@ import {configurarRubro} from '../lib/rubros';
 import {Decoraciones, FotoEncuadrada} from '../componentes/Lienzo';
 import {Encajar} from '../componentes/Encajar';
 import {Icono} from '../componentes/Iconos';
+import {AdornosNavidad} from '../componentes/AdornosNavidad';
 
-// El ancho de la columna del Marco: con foto es más angosta (la persona va a la derecha) y el título se ajusta a ella
+// El ancho de la columna del Marco: con foto es más angosta (la persona va a la derecha; en la historia es más grande)
+// y el título y el texto se ajustan a ella
 const AnchoColumna = createContext(940);
 
 // Estilo de PromosApertura: fondo claro, logo a color, etiqueta en pastilla, títulos en Quicksand del color del tema,
@@ -82,14 +84,18 @@ export const apertura: Estilo = {
     BajoTitulo: () => <Brackets ancho={220} color={usePieza().tema.intenso} style={{marginTop: -8}} />,
   },
 
-  Marco: ({datos, cta, centrado, children}) => {
+  // datos.adorno = 'navidad': esferas, copos y luces en la ola. Con foto, nada va al centro (la persona va a la derecha).
+  Marco: ({datos, cta, centrado: alCentro, children}) => {
     const {tema, compacto, formato} = usePieza();
     const c = useClinica();
+    const centrado = alCentro && !datos.foto;
+    const navidad = datos.adorno === 'navidad';
     return (
       <AbsoluteFill style={apertura.fondo(tema, c)}>
+        {navidad ? <AdornosNavidad compacto={compacto} color={tema.intenso} /> : null}
         <FotoEncuadrada caja={cajaFoto('PromosApertura', formato)} {...datos} />
         <Decoraciones lista={datos.decoraciones} />
-        <Ola tema={tema} compacto={compacto} />
+        <Ola tema={tema} compacto={compacto} luces={navidad} />
         <AbsoluteFill
           style={{display: 'flex', flexDirection: 'column', padding: compacto ? '56px 64px 140px' : '250px 64px 250px'}}
         >
@@ -108,10 +114,10 @@ export const apertura: Estilo = {
               alignItems: centrado ? 'center' : 'flex-start',
               textAlign: centrado ? 'center' : 'left',
               gap: compacto ? 22 : 30,
-              ...(datos.foto ? {maxWidth: compacto ? 560 : 700} : {}),
+              ...(datos.foto ? {maxWidth: compacto ? 560 : 500} : {}),
             }}
           >
-            <AnchoColumna.Provider value={datos.foto ? (compacto ? 560 : 700) : compacto ? 900 : 940}>{children}</AnchoColumna.Provider>
+            <AnchoColumna.Provider value={datos.foto ? (compacto ? 560 : 500) : compacto ? 900 : 940}>{children}</AnchoColumna.Provider>
           </Encajar>
           <div style={{display: 'flex', alignItems: 'flex-end', gap: 24, marginTop: compacto ? 22 : 32}}>
             <apertura.Whatsapp cta={cta} />
@@ -151,7 +157,7 @@ export const apertura: Estilo = {
     const {compacto} = usePieza();
     const c = useClinica();
     return (
-      <div style={{fontSize: tam ?? (compacto ? 40 : 50), fontWeight: 600, lineHeight: 1.35, maxWidth: 900, color: oscuro(c)}}>
+      <div style={{fontSize: tam ?? (compacto ? 40 : 50), fontWeight: 600, lineHeight: 1.35, maxWidth: Math.min(900, useContext(AnchoColumna)), color: oscuro(c)}}>
         {children}
       </div>
     );

@@ -12,6 +12,7 @@ import {Icono} from '../componentes/Iconos';
 import {Encajar} from '../componentes/Encajar';
 import {Parte} from '../video/animacion';
 import type {Formato} from '../lib/calendario';
+import {DORADO, ROJO} from '../componentes/AdornosNavidad';
 
 // Piezas de la marca que comparte el estilo de Apertura (src/estilos/apertura.tsx)
 export const oscuro = (c: Clinica) => c.colores.oscuro;
@@ -23,7 +24,8 @@ export const EM = 0.5;
 
 // La ola de abajo, con su línea blanca. Va encima de la foto: tapa el corte de un recorte.
 // ancho y alto: los de las portadas (por defecto, los de la pieza)
-export const Ola: React.FC<{tema: Tema; compacto: boolean; ancho?: number; alto?: number}> = ({tema, compacto, ancho, alto}) => (
+// luces: una tira de luces de Navidad sobre la línea blanca (src/componentes/AdornosNavidad.tsx)
+export const Ola: React.FC<{tema: Tema; compacto: boolean; ancho?: number; alto?: number; luces?: boolean}> = ({tema, compacto, ancho, alto, luces}) => (
   <svg
     width={ancho ?? 1080}
     height={alto ?? (compacto ? 200 : 300)}
@@ -34,6 +36,21 @@ export const Ola: React.FC<{tema: Tema; compacto: boolean; ancho?: number; alto?
     <path d="M0 110 C 220 40, 420 40, 600 95 S 930 150, 1080 70 L1080 330 L0 330Z" fill={claroDe(tema, 40)} opacity={0.9} />
     <path d="M0 175 C 240 105, 470 120, 640 165 S 940 215, 1080 150 L1080 330 L0 330Z" fill={tema.intenso} />
     <path d="M0 175 C 240 105, 470 120, 640 165 S 940 215, 1080 150" fill="none" stroke="#ffffff" strokeWidth={9} />
+    {/* Puntos redondos a lo largo de la línea: una pasada por color, corridas */}
+    {luces
+      ? [ROJO, DORADO, '#ffffff'].map((c, i) => (
+          <path
+            key={c}
+            d="M0 175 C 240 105, 470 120, 640 165 S 940 215, 1080 150"
+            fill="none"
+            stroke={c}
+            strokeWidth={20}
+            strokeLinecap="round"
+            strokeDasharray="0 105"
+            strokeDashoffset={-35 * i - 15}
+          />
+        ))
+      : null}
   </svg>
 );
 
