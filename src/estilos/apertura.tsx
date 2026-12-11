@@ -51,7 +51,7 @@ export const apertura: Estilo = {
               }}
             />
           )}
-          <Ola tema={tema} compacto ancho={ancho} alto={alto * 0.16} />
+          <Ola compacto ancho={ancho} alto={alto * 0.16} />
         </>
       );
     },
@@ -95,7 +95,7 @@ export const apertura: Estilo = {
         {navidad ? <AdornosNavidad compacto={compacto} color={tema.intenso} /> : null}
         <FotoEncuadrada caja={cajaFoto('PromosApertura', formato)} {...datos} />
         <Decoraciones lista={datos.decoraciones} />
-        <Ola tema={tema} compacto={compacto} luces={navidad} />
+        <Ola compacto={compacto} luces={navidad} />
         <AbsoluteFill
           style={{display: 'flex', flexDirection: 'column', padding: compacto ? '56px 64px 140px' : '250px 64px 250px'}}
         >

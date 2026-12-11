@@ -3,7 +3,7 @@ import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {PlantillaProps} from './tipos';
 import {leerPromos} from './Promos';
 import {cajaFoto} from './disenos';
-import {Tema} from '../marca/temas';
+import {Tema, temas} from '../marca/temas';
 import {Clinica, useClinica} from '../lib/clinica';
 import {configurarRubro} from '../lib/rubros';
 import {tamTexto} from '../estilos/estilo';
@@ -24,8 +24,11 @@ export const EM = 0.5;
 
 // La ola de abajo, con su línea blanca. Va encima de la foto: tapa el corte de un recorte.
 // ancho y alto: los de las portadas (por defecto, los de la pieza)
+// Siempre en el azul de la marca (tema "marca"), con cualquier tema: es parte de la identidad (lo pidió el usuario).
 // luces: una tira de luces de Navidad sobre la línea blanca (src/componentes/AdornosNavidad.tsx)
-export const Ola: React.FC<{tema: Tema; compacto: boolean; ancho?: number; alto?: number; luces?: boolean}> = ({tema, compacto, ancho, alto, luces}) => (
+export const Ola: React.FC<{compacto: boolean; ancho?: number; alto?: number; luces?: boolean}> = ({compacto, ancho, alto, luces}) => {
+  const tema = temas(useClinica()).marca;
+  return (
   <svg
     width={ancho ?? 1080}
     height={alto ?? (compacto ? 200 : 300)}
@@ -52,7 +55,8 @@ export const Ola: React.FC<{tema: Tema; compacto: boolean; ancho?: number; alto?
         ))
       : null}
   </svg>
-);
+  );
+};
 
 
 // El bracket del logo: dos cuadritos redondeados sobre el alambre. Pasa style y data-parte al svg (video).
@@ -153,7 +157,7 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
       )}
       <FotoEncuadrada caja={cajaFoto('PromosApertura', formato)} {...datos} />
       <Decoraciones lista={datos.decoraciones} />
-      <Ola tema={tema} compacto={compacto} />
+      <Ola compacto={compacto} />
 
       <AbsoluteFill
         style={{display: 'flex', flexDirection: 'column', padding: compacto ? '56px 64px 140px' : '250px 64px 250px'}}
