@@ -81,6 +81,7 @@
     const propuestas = new Map(proponerVariaciones(nuevo).map((x) => [x.clave, x.entrada]));
     const variaciones = origen.entradas.filter((x) => x.variacion && !x.repetida);
     for (const anterior of variaciones) {
+      if (/^apertura-/.test(anterior.variacion)) continue; // la apertura no se copia: el mes nuevo ya es de promos
       const propuesta = propuestas.get(anterior.variacion);
       const entrada = {...anterior};
       delete entrada.dia;

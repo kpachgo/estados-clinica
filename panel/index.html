@@ -1603,6 +1603,14 @@ async function verPromos(mes) {
     h('div', {class: 'editor'},
       h('div', {},
         seccion('Diseño', true, $disenos),
+        seccion('Tipo de mes', true,
+          h('label', {class: 'casilla'},
+            h('input', {type: 'checkbox', checked: g.apertura === true, onchange: (e) => {
+              if (e.target.checked) g.apertura = true; else delete g.apertura;
+              cambio();
+            }}),
+            h('span', {}, 'Anuncio de apertura: las variaciones dicen "Muy pronto", "Reserva tu espacio", "Ya casi abrimos"… en vez de las de promoción')),
+          h('p', {class: 'nota'}, 'Sin marcar, las variaciones de siempre (promo de la semana, "¡Aún estás a tiempo!", últimos días, cuenta regresiva).')),
         seccion('Título', true,
           h('div', {class: 'rejilla2'},
             h('div', {}, texto('Encabezado', d, 'encabezado', 'Promociones')),
@@ -1759,7 +1767,8 @@ const nombreCanal = (c) => (c === 'estado' ? 'Historia' : 'Publicación');
 // Firma corta de la promo del mes (diseño y datos): si cambia, las variaciones hechas antes quedan desactualizadas
 function firma(g) {
   let n = 5381;
-  for (const ch of JSON.stringify([g.plantilla || 'Promos', g.datos])) n = (n * 33 + ch.charCodeAt(0)) | 0;
+  // apertura solo entra si está marcada: así no cambia la firma de los meses de siempre
+  for (const ch of JSON.stringify([g.plantilla || 'Promos', g.datos, ...(g.apertura ? ['apertura'] : [])])) n = (n * 33 + ch.charCodeAt(0)) | 0;
   return (n >>> 0).toString(36);
 }
 
@@ -1769,8 +1778,11 @@ function rehacerDatosVariacion(cal, clave, beneficios = []) {
   const g = cal.global;
   const campana = g.plantilla === 'Beneficio';
   const numeroSemana = Number(/^(?:promo|beneficio)-semana-(\d+)$/.exec(clave)?.[1]);
+  const semanaApertura = Number(/^apertura-semana-(\d+)$/.exec(clave)?.[1]);
   let cambios = {};
-  if (numeroSemana) {
+  if (semanaApertura) cambios = {encabezado: MENSAJES_APERTURA[(semanaApertura - 1) % MENSAJES_APERTURA.length]};
+  else if (FINALES_APERTURA[clave]) cambios = {encabezado: FINALES_APERTURA[clave]};
+  else if (numeroSemana) {
     if (campana) {
       const lista = beneficios.length ? beneficios : [null];
       const beneficio = lista[(numeroSemana - 1) % lista.length];
@@ -1789,6 +1801,17 @@ function rehacerDatosVariacion(cal, clave, beneficios = []) {
   else if (clave === 'quedan-1') cambios = {encabezado: '¡Último día!'};
   return structuredClone({...g.datos, ...cambios});
 }
+
+// Mes de apertura (global.apertura, casilla en ①): el negocio todavía no abre, así que no se habla de promos que se
+// acaban sino de que falta poco. Mismos días que las de siempre; los meses sin la casilla no cambian.
+const MENSAJES_APERTURA = ['Muy pronto', 'Te esperamos', 'Próxima apertura'];
+const FINALES_APERTURA = {
+  'apertura-reserva': 'Reserva tu espacio',
+  'apertura-ya-casi': 'Ya casi abrimos',
+  'apertura-3': 'Falta poco',
+  'apertura-2': '¡Casi listos!',
+  'apertura-1': '¡Nos vemos pronto!',
+};
 
 // Lo que el panel propone a partir de la promo del mes, en los días en que la clínica publica (sePublica):
 // - Promo de la semana: el primer día de feed de cada semana (menos la de la promo del mes), antes de los últimos días.
@@ -1828,6 +1851,23 @@ function proponerVariaciones(cal, beneficios = []) {
   const semana = (d) => Math.floor((d - 1 + ((new Date(anio, m - 1, 1).getDay() + 6) % 7)) / 7); // de lunes a domingo
   const usadas = new Set([semana(g.dia)]);
   let n = 0;
+  if (g.apertura) {
+    // Una por semana aunque no haya promos (en una apertura casi nunca hay)
+    for (const dia of dias) {
+      if (dia >= ultimos || !feed(dia) || usadas.has(semana(dia))) continue;
+      usadas.add(semana(dia));
+      n++;
+      proponer(`apertura-semana-${n}`, `Semana ${n}: ${MENSAJES_APERTURA[(n - 1) % MENSAJES_APERTURA.length]}`, 'Recuerda que viene la apertura.', dia,
+        ['estado', 'publicacion']);
+    }
+    proponer('apertura-reserva', 'Reserva tu espacio', 'A mitad de mes: que aparten su cita.', cercano(15), ['estado', 'publicacion']);
+    proponer('apertura-ya-casi', 'Ya casi abrimos', 'Cuando el mes se acaba.', ultimos, ['estado', 'publicacion']);
+    [3, 2, 1].forEach((q, i) => {
+      const dia = cuenta[cuenta.length - 3 + i];
+      if (dia) proponer(`apertura-${q}`, `Cuenta regresiva: ${FINALES_APERTURA[`apertura-${q}`]}`, 'Solo en historia.', dia, ['estado']);
+    });
+    return lista;
+  }
   for (const dia of dias) {
     if (!promos.length || dia >= ultimos || !feed(dia) || usadas.has(semana(dia))) continue;
     usadas.add(semana(dia));

@@ -328,6 +328,7 @@ Solo se abre con la promo aprobada; si no, pide aprobarla. `proponerVariaciones(
 - **¡Aún estás a tiempo!:** el día 15. **Últimos días:** 4 días antes del fin. Las dos llevan todas las promos.
 - **Todas usan el diseño elegido para el mes** (`global.plantilla`), y cada una se puede cambiar. Hubo una regla que ponía Impacto en la promo de la semana y al usuario no le gustó: "las variaciones no utilizan la plantilla seleccionada".
 - **Cuenta regresiva:** "Quedan 3 días", "Quedan 2 días" y "¡Último día!" los 3 últimos días, solo en estado.
+- **Mes de apertura** (11-12-2026; casilla "Anuncio de apertura" en ①, `global.apertura`): el negocio todavía no abre y las de promoción ("¡Aún estás a tiempo!", "Últimos días") no tenían sentido. En los mismos días van `apertura-semana-N` ("Muy pronto", "Te esperamos", "Próxima apertura"; una por semana aunque no haya promos), `apertura-reserva` ("Reserva tu espacio"), `apertura-ya-casi` ("Ya casi abrimos") y la cuenta `apertura-3/2/1` ("Falta poco", "¡Casi listos!", "¡Nos vemos pronto!"; no dependen del día). La firma solo cambia si está marcada; "Copiar de" no copia ni la casilla ni estas variaciones. Las de siempre siguen intactas: el usuario las quiere para enero (ya abierta la clínica).
 - Con los días de la clínica (ver "Paso ④ Calendario"). Noviembre 2026 con lunes a sábado: semanas el 9, 16 y 23; el 13; el 25; y el 27, 28 y 30.
 
 Cada variación es una entrada normal de `entradas` (el render y el estudio no necesitan nada más), con dos campos extra:
