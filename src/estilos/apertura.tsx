@@ -93,7 +93,8 @@ export const apertura: Estilo = {
     return (
       <AbsoluteFill style={apertura.fondo(tema, c)}>
         {navidad ? <AdornosNavidad compacto={compacto} color={tema.intenso} /> : null}
-        <FotoEncuadrada caja={cajaFoto('PromosApertura', formato)} {...datos} />
+        {/* Encuadre desde arriba por defecto: una foto vertical (de cuerpo entero) no pierde la cabeza en la orilla de la caja */}
+        <FotoEncuadrada caja={cajaFoto('PromosApertura', formato)} {...datos} fotoPosicion={datos.fotoPosicion ?? 0} />
         <Decoraciones lista={datos.decoraciones} />
         <Ola compacto={compacto} luces={navidad} />
         <AbsoluteFill

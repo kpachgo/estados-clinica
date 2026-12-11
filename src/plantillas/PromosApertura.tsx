@@ -155,7 +155,8 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
           }}
         />
       )}
-      <FotoEncuadrada caja={cajaFoto('PromosApertura', formato)} {...datos} />
+      {/* Encuadre desde arriba por defecto: una foto vertical (de cuerpo entero) no pierde la cabeza en la orilla de la caja */}
+      <FotoEncuadrada caja={cajaFoto('PromosApertura', formato)} {...datos} fotoPosicion={datos.fotoPosicion ?? 0} />
       <Decoraciones lista={datos.decoraciones} />
       <Ola compacto={compacto} />
 
