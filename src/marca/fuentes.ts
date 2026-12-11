@@ -5,7 +5,7 @@ import {loadFont as cargarGruesa} from '@remotion/google-fonts/Montserrat';
 // Manuscrita de los títulos ("Promociones", "Agenda"). Es parte del diseño, no de la clínica.
 export const FUENTE_SCRIPT = cargarScript('normal', {weights: ['400'], subsets: ['latin']}).fontFamily;
 
-// Letra gruesa de los títulos y precios de los diseños Lateral, Impacto y Tarjetas. También es del diseño.
+// Letra gruesa de los títulos y precios de los diseños Lateral y Minimal. También es del diseño.
 export const FUENTE_GRUESA = cargarGruesa('normal', {weights: ['700', '800', '900'], subsets: ['latin']}).fontFamily;
 cargarGruesa('italic', {weights: ['700', '800', '900'], subsets: ['latin']});
 
@@ -18,11 +18,12 @@ export const cargarFuenteMarca = (nombre: string) => {
   cargadas.add(nombre);
   const espera = delayRender(`Cargando la fuente ${nombre}`);
   Promise.all(
-    Object.entries(PESOS).map(([peso, archivo]) =>
-      new FontFace(nombre, `url('${staticFile(`clinica/fuentes/${nombre}-${archivo}.ttf`)}')`, {weight: peso})
-        .load()
-        .then((f) => document.fonts.add(f)),
-    ),
+    Object.entries(PESOS).map(([peso, archivo]) => {
+      // Se agrega antes de cargarla: así document.fonts.ready la espera (Encajar mide después de eso)
+      const f = new FontFace(nombre, `url('${staticFile(`clinica/fuentes/${nombre}-${archivo}.ttf`)}')`, {weight: peso});
+      document.fonts.add(f);
+      return f.load();
+    }),
   )
     .then(() => continueRender(espera))
     .catch((e) => cancelRender(new Error(`No se pudo cargar la fuente ${nombre} de datos/clinica/fuentes: ${e}`)));

@@ -108,7 +108,7 @@ function casosSoftware(plantilla: string): (Caso & {cuenta?: number; guion?: Rec
 }
 
 async function main() {
-  const [cual = 'PromosImpacto', mesPedido] = process.argv.slice(2);
+  const [cual = 'PromosApertura', mesPedido] = process.argv.slice(2);
   const esSoftware = (p: string) => PLANTILLAS_SOFTWARE.includes(p);
   const esClips = (p: string) => p === 'VideoClips'; // clips
   // software = las 8 plantillas; una de ellas, o las promos (todos / una promo)

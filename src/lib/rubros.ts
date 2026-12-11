@@ -256,14 +256,15 @@ export const RUBROS: Record<Rubro, ConfiguracionRubro> = {
     descripcionContenido: 'Resultados, tips, testimonios, recordatorios y fechas especiales.',
     nombrePrincipal: 'Promo',
     nombrePrincipalMinuscula: 'promo',
-    mesNuevo: {datos: {encabezado: 'Promociones', titulo: '{mes}', promos: []}},
+    mesNuevo: {plantilla: 'PromosApertura', datos: {encabezado: 'Promociones', titulo: '{mes}', promos: []}},
     destinatariosNarrador: 'pacientes',
     narradorSistema:
       'Eres el narrador de un video corto de {nombre}, una clínica dental de El Salvador. Hablas de tú, cálido y cercano, en español neutro. Le hablas a los pacientes, no a otras clínicas: cuentas cómo los atienden, sus tratamientos, sus promociones y por qué agendar la cita. Te apoyas en el texto en pantalla de cada escena y en lo que se ve en ella (qué grabar) y lo amplías, sin repetirlo tal cual. No inventes precios, promociones, teléfonos ni direcciones que no estén en las escenas. El cierre invita a agendar la cita.',
     videoClipsTitulo: 'Te esperamos en *{nombre}*',
     videoClipsCta: '{cta}',
     plantillasOfrecidas: ['AntesDespues', 'Tip', 'Testimonio', 'Recordatorio', 'Anuncio', 'VideoClips'],
-    disenosOfrecidos: ['Promos', 'PromosLateral', 'PromosImpacto', 'PromosTarjetas', 'PromosMinimal', 'PromosProtagonista'],
+    // El Clásico (Promos) no se ofrece, pero sigue: es el marco de tips y testimonios y el diseño de los meses viejos
+    disenosOfrecidos: ['PromosApertura', 'PromosLateral', 'PromosMinimal'],
     logosAnchos: false,
     deduplicarHashtags: false,
     guionPromo: {encabezado: 'Promociones', estrella: 'Promo destacada', ultimoDia: '¡Último día!', quedan: 'Quedan', dias: 'días', cierreSinAgenda: 'Te esperamos'},

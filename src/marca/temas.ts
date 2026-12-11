@@ -9,7 +9,7 @@ export type Tema = {
   suave: string; // círculos decorativos cuando no hay foto
   banda: string; // franja inferior
   textoBanda: string;
-  intenso: string; // color fuerte del tema, para los diseños de fondo claro (Impacto)
+  intenso: string; // color fuerte del tema, para los diseños de fondo claro (Apertura)
 };
 
 // "marca" sale de los colores de la clínica; los demás son de temporada.

@@ -12,10 +12,18 @@ export type Diseno = {
 };
 
 const ABAJO = 'linear-gradient(to bottom, #000 0%, #000 45%, transparent 95%)';
+// El arco de Apertura ("la puerta" del nuevo lugar): lo dibuja la plantilla y con él se recorta la foto
+export const ARCO: Record<Formato, {izq: number; arriba: number; ancho: number}> = {
+  publicacion: {izq: 620, arriba: 330, ancho: 520},
+  estado: {izq: 380, arriba: 1000, ancho: 640},
+};
+// Máscara con la forma del arco dentro de la caja (la foto normal se ve solo dentro; un recorte se sale por arriba)
+const mascaraArco = (c: Omit<CajaFoto, 'mascara'>, a: {izq: number; arriba: number; ancho: number}): CajaFoto => {
+  const [x, y, r] = [a.izq - c.izq, a.arriba - c.arriba, a.ancho / 2];
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${c.ancho}' height='${c.alto}'><path d='M${x} ${y + r} A${r} ${r} 0 0 1 ${x + 2 * r} ${y + r} V${c.alto} H${x}Z'/></svg>`;
+  return {...c, mascara: `url("data:image/svg+xml;utf8,${svg}")`};
+};
 const DERECHA = 'radial-gradient(ellipse 70% 65% at 70% 35%, #000 55%, transparent 100%)';
-const CENTRO = 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)';
-// La foto de fondo queda a media luz: el color del tema se ve a través
-const FONDO = 'linear-gradient(to bottom, rgba(0,0,0,.6) 0%, rgba(0,0,0,.4) 45%, transparent 85%)';
 // La foto llena la pieza y abajo se funde con el color del tema, sin desaparecer del todo
 const COMPLETA = 'linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.12) 85%)';
 
@@ -32,6 +40,16 @@ export const DISENOS_PROMO: Diseno[] = [
     },
   },
   {
+    plantilla: 'PromosApertura',
+    nombre: 'Apertura',
+    descripcion: 'Fondo claro, la foto en un arco, la lista en tarjetas blancas y la ola de la marca.',
+    nota: 'La primera promo se destaca en color. Sin promos, salen los valores de la clínica. Va mejor con una foto sin fondo (recorte). La frase va arriba del título, en oscuro.',
+    foto: {
+      publicacion: mascaraArco({izq: 440, arriba: 180, ancho: 760, alto: 1170}, ARCO.publicacion),
+      estado: mascaraArco({izq: 260, arriba: 760, ancho: 900, alto: 1160}, ARCO.estado),
+    },
+  },
+  {
     plantilla: 'PromosLateral',
     nombre: 'Lateral',
     descripcion: 'Foto a la derecha, letras gruesas y un ícono por promo.',
@@ -40,25 +58,8 @@ export const DISENOS_PROMO: Diseno[] = [
       estado: {izq: 300, arriba: 0, ancho: 780, alto: 1250, mascara: DERECHA},
     },
   },
-  {
-    plantilla: 'PromosImpacto',
-    nombre: 'Impacto',
-    descripcion: 'Fondo claro, título 3D y la primera promo en grande.',
-    nota: 'La primera promo de la lista sale en grande. Usa ↑ ↓ en Promociones para elegir cuál.',
-    foto: {
-      publicacion: {izq: -60, arriba: 250, ancho: 720, alto: 720, mascara: CENTRO},
-      estado: {izq: -80, arriba: 470, ancho: 800, alto: 800, mascara: CENTRO},
-    },
-  },
-  {
-    plantilla: 'PromosTarjetas',
-    nombre: 'Tarjetas',
-    descripcion: 'Foto de fondo a media luz y cada promo en su tarjeta.',
-    foto: {
-      publicacion: {izq: 0, arriba: 0, ancho: 1080, alto: 1350, mascara: FONDO},
-      estado: {izq: 0, arriba: 0, ancho: 1080, alto: 1920, mascara: FONDO},
-    },
-  },
+
+
   {
     plantilla: 'PromosMinimal',
     nombre: 'Minimal',
@@ -69,17 +70,7 @@ export const DISENOS_PROMO: Diseno[] = [
       estado: {izq: 0, arriba: 0, ancho: 1080, alto: 1920, mascara: COMPLETA},
     },
   },
-  {
-    plantilla: 'PromosProtagonista',
-    nombre: 'Protagonista',
-    descripcion: 'Foto grande, cinta curva y una promo protagonista con su precio enorme.',
-    nota: 'La primera promo de la lista es la protagonista. Usa ↑ ↓ en Promociones para elegir cuál. La píldora lleva el mes y la frase.',
-    // La parte de abajo (con su curva) tapa la foto desde ~760 px (publicación) y ~1000 px (estado)
-    foto: {
-      publicacion: {izq: 0, arriba: 0, ancho: 1080, alto: 860, mascara: 'none'},
-      estado: {izq: 0, arriba: 0, ancho: 1080, alto: 1100, mascara: 'none'},
-    },
-  },
+
 ];
 
 export const cajaFoto = (plantilla: string, formato: Formato): CajaFoto =>

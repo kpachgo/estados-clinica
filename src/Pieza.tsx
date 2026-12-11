@@ -9,10 +9,8 @@ import {Formato} from './lib/calendario';
 import {PlantillaProps} from './plantillas/tipos';
 import {Promos} from './plantillas/Promos';
 import {PromosLateral} from './plantillas/PromosLateral';
-import {PromosImpacto} from './plantillas/PromosImpacto';
-import {PromosTarjetas} from './plantillas/PromosTarjetas';
+import {PromosApertura} from './plantillas/PromosApertura';
 import {PromosMinimal} from './plantillas/PromosMinimal';
-import {PromosProtagonista} from './plantillas/PromosProtagonista';
 import {Tip} from './plantillas/Tip';
 import {AntesDespues} from './plantillas/AntesDespues';
 import {Testimonio} from './plantillas/Testimonio';
@@ -36,10 +34,8 @@ import {estiloDe} from './estilos';
 export const plantillas: Record<string, React.FC<PlantillaProps>> = {
   Promos,
   PromosLateral,
-  PromosImpacto,
-  PromosTarjetas,
+  PromosApertura,
   PromosMinimal,
-  PromosProtagonista,
   Tip,
   AntesDespues,
   Testimonio,
@@ -59,7 +55,7 @@ export const plantillas: Record<string, React.FC<PlantillaProps>> = {
 };
 
 // Dibujan su propio fondo, foto, logo y pie: no van dentro del Lienzo
-const MARCO_PROPIO = new Set(['PromosLateral', 'PromosImpacto', 'PromosTarjetas', 'PromosMinimal', 'PromosProtagonista', 'Beneficio', 'Comparativo', 'Opciones', 'Funcion', 'Lista', 'Mosaico', 'Demo', 'Consejo', 'Novedades', 'Pregunta', 'VideoClips']); // clips
+const MARCO_PROPIO = new Set(['PromosLateral', 'PromosApertura', 'PromosMinimal', 'Beneficio', 'Comparativo', 'Opciones', 'Funcion', 'Lista', 'Mosaico', 'Demo', 'Consejo', 'Novedades', 'Pregunta', 'VideoClips']); // clips
 // El contenido del mes: su marco lo pone el estilo (src/estilos)
 const CONTENIDO = new Set(['Tip', 'AntesDespues', 'Testimonio', 'Recordatorio', 'Anuncio']);
 

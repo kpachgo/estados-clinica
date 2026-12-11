@@ -1423,6 +1423,8 @@ async function verPromos(mes) {
   d.encabezado = d.encabezado ?? 'Promociones';
   d.titulo = d.titulo ?? opciones.meses[Number(mes.slice(5)) - 1];
   d.promos = d.promos || [];
+  // Un mes con un diseño que ya no se ofrece (el Clásico, uno borrado) pasa al primero de la lista
+  if (opciones.disenos.length && !opciones.disenos.some((x) => x.plantilla === (g.plantilla || 'Promos'))) g.plantilla = opciones.disenos[0].plantilla;
   // El diseño es la plantilla de la pieza; todos leen los mismos datos (src/plantillas/disenos.ts)
   const diseno = () => opciones.disenos.find((x) => x.plantilla === (g.plantilla || 'Promos')) || opciones.disenos[0];
 
