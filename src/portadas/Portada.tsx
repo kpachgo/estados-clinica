@@ -27,14 +27,15 @@ export const REDES: Record<Red, {nombre: string; width: number; height: number; 
 export const NOMBRES_REDES = Object.keys(REDES) as Red[];
 
 // diseno: el de la promo aprobada de la empresa (panel/servidor.ts). Las clínicas siguen su patrón (fondo, títulos,
-// botón del WhatsApp); el software se queda con su fondo noche y la laptop.
-export type PortadaProps = {red: Red; clinica: Clinica; diseno?: string};
+// botón del WhatsApp); el software se queda con su fondo noche y la laptop. foto: la de esa promo (la usan los diseños
+// con portada propia, como Apertura, si clinica.json no trae una).
+export type PortadaProps = {red: Red; clinica: Clinica; diseno?: string; foto?: string};
 
-export const Portada: React.FC<PortadaProps> = ({red, clinica, diseno}) => {
+export const Portada: React.FC<PortadaProps> = ({red, clinica, diseno, foto}) => {
   cargarFuenteMarca(clinica.fuente);
   const r = REDES[red];
   if (!r) throw new Error(`La red "${red}" no existe. Redes: ${NOMBRES_REDES.join(', ')}.`);
-  if (clinica.rubro !== 'software') return <PortadaDiseno red={red} clinica={clinica} estilo={estiloDe(diseno)} />;
+  if (clinica.rubro !== 'software') return <PortadaDiseno red={red} clinica={clinica} estilo={estiloDe(diseno)} fotoPromo={foto} />;
   return (
     <ProveedorClinica clinica={clinica}>
       <AbsoluteFill style={{fontFamily: clinica.fuente}}>
@@ -152,24 +153,29 @@ const Banda: React.FC<{zona: Zona}> = ({zona}) => {
 // Las portadas de las clínicas, con el patrón del diseño aprobado. Las piezas del diseño están medidas para una
 // publicación (1080 de ancho): se arma todo a esa medida, con 600 px de alto, y se escala a la zona segura.
 const ALTO = 600;
-const PortadaDiseno: React.FC<{red: Red; clinica: Clinica; estilo: Estilo}> = ({red, clinica, estilo}) => {
+const PortadaDiseno: React.FC<{red: Red; clinica: Clinica; estilo: Estilo; fotoPromo?: string}> = ({red, clinica, estilo, fotoPromo}) => {
   const r = REDES[red];
   const tema = temas(clinica).marca;
   const fondo = estilo.fondo(tema, clinica);
   const logo = staticFile(`clinica/${fondo.claro ? 'logo-color' : 'logo-blanco'}.png`);
   const s = r.segura.h / ALTO;
   const ancho = r.segura.w / s;
-  const foto = clinica.portada?.foto as string | undefined;
+  const propia = estilo.portada;
+  const foto = (clinica.portada?.foto as string | undefined) ?? (propia ? fotoPromo : undefined);
   const lado = foto ? Math.min(ancho * 0.4, ALTO * 1.25) : 0;
   const cta: string | undefined = clinica.portada?.cta;
   const extra: string | undefined = clinica.portada?.extra;
   const web = String(clinica.direccion || '').match(/^(https?:\/\/)?(www\.)?[\w-]+\.[a-z.]{2,}(\/\S*)?$/i);
+  // Con portada propia, la persona va detrás (en el Fondo del diseño): desde su lado hasta abajo, un poco más ancha
+  const px = r.segura.x + (ancho - (lado || ALTO)) * s;
+  const persona = {x: px, y: r.segura.y, w: Math.min((lado || ALTO) * s * 1.2, r.width - px), h: r.height - r.segura.y};
   // Las portadas anchas (LinkedIn, YouTube, X) sin foto: el WhatsApp va a la derecha, más grande, en vez de dejarla vacía
   const derecha = !foto && ancho > 1500 && clinica.whatsapp;
   return (
     <ProveedorClinica clinica={clinica}>
       <PiezaContexto.Provider value={{tema, compacto: true, formato: 'publicacion', estilo}}>
         <AbsoluteFill style={{fontFamily: clinica.fuente, background: fondo.background, color: fondo.color}}>
+          {propia && red !== 'perfil' ? <propia.Fondo ancho={r.width} alto={r.height} foto={foto} persona={persona} /> : null}
           <div
             style={{
               position: 'absolute',
@@ -191,9 +197,11 @@ const PortadaDiseno: React.FC<{red: Red; clinica: Clinica; estilo: Estilo}> = ({
                 <Encajar style={{flex: 1, minWidth: 0}} interior={{justifyContent: 'center', alignItems: 'flex-start', gap: 24}} minimo={0.5}>
                   <Img src={logo} style={{maxWidth: 380, maxHeight: 120, display: 'block'}} />
                   <estilo.Titulo tam={110}>{String(clinica.portada?.titulo || clinica.lema || clinica.nombre).replace(/\*/g, '')}</estilo.Titulo>
+                  {propia?.BajoTitulo ? <propia.BajoTitulo /> : null}
                   {clinica.portada?.texto ? <estilo.Texto tam={30}>{clinica.portada.texto}</estilo.Texto> : null}
                   <div style={{display: 'flex', flexWrap: 'wrap', gap: 12}}>
-                    {(clinica.portada?.valores || clinica.valores || []).slice(0, 8).map((v: {icono: string; texto: string}) => (
+                    {(clinica.portada?.valores || clinica.valores || []).slice(0, 8).map((v: {icono: string; texto: string}) =>
+                      propia ? <propia.Valor key={v.texto} {...v} /> : (
                       <span key={v.texto} style={{display: 'flex', alignItems: 'center', gap: 8, fontSize: 26, fontWeight: 700}}>
                         <Icono nombre={v.icono} tam={32} color={estilo.detalle(tema)} />
                         {v.texto}
@@ -216,7 +224,8 @@ const PortadaDiseno: React.FC<{red: Red; clinica: Clinica; estilo: Estilo}> = ({
                     <estilo.Whatsapp cta={cta} />
                   </div>
                 ) : null}
-                {foto ? <Foto foto={foto} style={{width: lado, height: ALTO, borderRadius: 32, flexShrink: 0}} /> : null}
+                {foto && propia ? <div style={{width: lado, flexShrink: 0}} /> : null}
+                {foto && !propia ? <Foto foto={foto} style={{width: lado, height: ALTO, borderRadius: 32, flexShrink: 0}} /> : null}
               </>
             )}
           </div>

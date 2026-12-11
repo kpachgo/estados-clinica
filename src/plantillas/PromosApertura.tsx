@@ -22,10 +22,11 @@ export const fondoApertura = (t: Tema) =>
 export const EM = 0.5;
 
 // La ola de abajo, con su línea blanca. Va encima de la foto: tapa el corte de un recorte.
-export const Ola: React.FC<{tema: Tema; compacto: boolean}> = ({tema, compacto}) => (
+// ancho y alto: los de las portadas (por defecto, los de la pieza)
+export const Ola: React.FC<{tema: Tema; compacto: boolean; ancho?: number; alto?: number}> = ({tema, compacto, ancho, alto}) => (
   <svg
-    width={1080}
-    height={compacto ? 200 : 300}
+    width={ancho ?? 1080}
+    height={alto ?? (compacto ? 200 : 300)}
     viewBox="0 0 1080 330"
     preserveAspectRatio="none"
     style={{position: 'absolute', left: 0, bottom: 0}}

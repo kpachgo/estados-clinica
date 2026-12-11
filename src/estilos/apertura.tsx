@@ -1,12 +1,13 @@
 import React, {createContext, useContext} from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {Estilo, tamTexto, usePieza} from './estilo';
-import {BotonApertura, EM, Ola, claroDe, etiquetaApertura, fondoApertura, oscuro} from '../plantillas/PromosApertura';
+import {BotonApertura, Brackets, EM, Ola, claroDe, etiquetaApertura, fondoApertura, oscuro} from '../plantillas/PromosApertura';
 import {cajaFoto} from '../plantillas/disenos';
 import {useClinica} from '../lib/clinica';
 import {configurarRubro} from '../lib/rubros';
 import {Decoraciones, FotoEncuadrada} from '../componentes/Lienzo';
 import {Encajar} from '../componentes/Encajar';
+import {Icono} from '../componentes/Iconos';
 
 // El ancho de la columna del Marco: con foto es más angosta (la persona va a la derecha) y el título se ajusta a ella
 const AnchoColumna = createContext(940);
@@ -21,6 +22,64 @@ export const apertura: Estilo = {
     const {tema, compacto} = usePieza();
     const c = useClinica();
     return <BotonApertura tema={tema} compacto={compacto} cta={cta || c.cta} whatsapp={c.whatsapp} />;
+  },
+
+  // Las portadas: la ola abajo a todo lo ancho, la persona grande a la derecha cortada por la ola (sin foto, el
+  // círculo claro), los valores en tarjetas blancas y el bracket debajo del título, como la promo
+  portada: {
+    Fondo: ({ancho, alto, foto, persona}) => {
+      const {tema} = usePieza();
+      return (
+        <>
+          {foto ? (
+            // Centrada en su caja y a su ancho natural: no se corta en línea recta a los lados (es un recorte)
+            <div style={{position: 'absolute', left: persona.x, top: persona.y, width: persona.w, height: persona.h, display: 'flex', justifyContent: 'center'}}>
+              <Img src={staticFile(foto)} style={{height: '115%', flexShrink: 0}} />
+            </div>
+          ) : (
+            <div
+              style={{
+                position: 'absolute',
+                borderRadius: '50%',
+                background: claroDe(tema, 16),
+                width: alto * 1.3,
+                height: alto * 1.3,
+                left: persona.x,
+                top: alto * 0.15,
+              }}
+            />
+          )}
+          <Ola tema={tema} compacto ancho={ancho} alto={alto * 0.16} />
+        </>
+      );
+    },
+    Valor: ({icono, texto}) => {
+      const {tema} = usePieza();
+      const c = useClinica();
+      return (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            background: '#ffffff',
+            color: oscuro(c),
+            borderRadius: 20,
+            padding: '10px 22px 10px 10px',
+            boxShadow: '0 12px 28px rgba(15,27,38,0.12)',
+            fontWeight: 700,
+            fontSize: 26,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <div style={{width: 50, height: 50, borderRadius: 14, background: claroDe(tema, 12), display: 'grid', placeItems: 'center'}}>
+            <Icono nombre={icono} tam={30} color={tema.intenso} />
+          </div>
+          {texto}
+        </div>
+      );
+    },
+    BajoTitulo: () => <Brackets ancho={220} color={usePieza().tema.intenso} style={{marginTop: -8}} />,
   },
 
   Marco: ({datos, cta, centrado, children}) => {

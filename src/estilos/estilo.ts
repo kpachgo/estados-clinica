@@ -23,6 +23,14 @@ export type Estilo = {
   fondo: (t: Tema, c: Clinica) => {background: string; color: string; claro?: boolean};
   // El botón del WhatsApp del diseño (cta: su texto; sin él, el de la clínica)
   Whatsapp: React.FC<{cta?: string}>;
+  // Opcional, lo propio del diseño en las portadas de las redes (src/portadas): Fondo va detrás de todo, a la medida
+  // de la portada (decoraciones y la persona en la caja `persona`, si hay foto); Valor, cada valor de la clínica;
+  // BajoTitulo, lo que va debajo del título. foto: también entra la de la promo aprobada.
+  portada?: {
+    Fondo: React.FC<{ancho: number; alto: number; foto?: string; persona: {x: number; y: number; w: number; h: number}}>;
+    Valor: React.FC<{icono: string; texto: string}>;
+    BajoTitulo?: React.FC;
+  };
 };
 
 export type Pieza = {tema: Tema; compacto: boolean; formato: Formato; estilo: Estilo};

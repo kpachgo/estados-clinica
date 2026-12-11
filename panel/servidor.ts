@@ -254,7 +254,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
         .find((g) => g?.aprobada);
       const diseno = mes ? mes.plantilla ?? 'Promos' : undefined;
       for (const red of NOMBRES_REDES) {
-        const png = await motor.portada({red, clinica, diseno});
+        const png = await motor.portada({red, clinica, diseno, foto: mes?.datos?.foto});
         fs.writeFileSync(path.join(dir, `${red}.tmp`), png);
         fs.renameSync(path.join(dir, `${red}.tmp`), path.join(dir, `${red}.png`));
       }
