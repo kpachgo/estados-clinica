@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {PlantillaProps} from './tipos';
 import {leerPromos} from './Promos';
-import {ARCO, cajaFoto} from './disenos';
+import {cajaFoto} from './disenos';
 import {Tema} from '../marca/temas';
 import {Clinica, useClinica} from '../lib/clinica';
 import {configurarRubro} from '../lib/rubros';
@@ -36,52 +36,6 @@ export const Ola: React.FC<{tema: Tema; compacto: boolean}> = ({tema, compacto})
   </svg>
 );
 
-// El arco ("la puerta" del nuevo lugar) con su aro claro. Sin foto, en la publicación lleva el logo blanco adentro
-// (en la historia no: las tarjetas pasan por encima del arco).
-export const Arco: React.FC<{tema: Tema; formato: Formato; conLogo: boolean}> = ({tema, formato, conLogo}) => {
-  const a = ARCO[formato];
-  const aro = 36;
-  return (
-    <>
-      <div
-        style={{
-          position: 'absolute',
-          left: a.izq - aro,
-          top: a.arriba - aro,
-          width: a.ancho + 2 * aro,
-          height: 3000,
-          borderRadius: '9999px 9999px 0 0',
-          border: `6px solid ${claroDe(tema, 38)}`,
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          left: a.izq,
-          top: a.arriba,
-          width: a.ancho,
-          height: 3000,
-          borderRadius: '9999px 9999px 0 0',
-          background: `linear-gradient(180deg, ${claroDe(tema, 82)} 0%, ${tema.intenso} 40%)`,
-        }}
-      />
-      {conLogo ? (
-        <Parte nombre="Logo del arco" en={0.5} como="aparece">
-          <Img
-            src={staticFile('clinica/logo-blanco.png')}
-            style={{
-              position: 'absolute',
-              left: a.izq + a.ancho * 0.18,
-              top: a.arriba + a.ancho * 0.32,
-              width: a.ancho * 0.64,
-              opacity: 0.95,
-            }}
-          />
-        </Parte>
-      ) : null}
-    </>
-  );
-};
 
 // El bracket del logo: dos cuadritos redondeados sobre el alambre. Pasa style y data-parte al svg (video).
 export const Brackets: React.FC<React.SVGProps<SVGSVGElement> & {ancho: number; color: string}> = ({ancho, color, style, ...resto}) => (
@@ -135,12 +89,14 @@ export const etiquetaApertura = (tema: Tema, texto: string, max: number, ancho: 
   borderRadius: 999,
 });
 
+
 type Fila = {texto: string; detalle?: string; precio?: string; icono: string};
 
-// Diseño "Apertura": la identidad de la marca. Fondo claro, logo a color, la etiqueta en pastilla, el título en dos
-// tonos (frase oscura y título del color del tema), el bracket del logo, la lista en tarjetas blancas (la primera se
-// destaca en color) y la foto en un arco sobre la ola. Sin promos, las tarjetas son los valores de la clínica.
-// Mismos datos que Promos. Dibuja su propio marco.
+// Diseño "Apertura" (pedido por el usuario sobre su propia maqueta): fondo claro; arriba a la izquierda la frase
+// pequeña en oscuro, el título del color del tema y el bracket del logo; el logo a color arriba a la derecha; el
+// encabezado enorme en oscuro y mayúsculas (en las variaciones es el mensaje); la lista en tarjetas blancas (la primera
+// se destaca en color; sin promos, los valores de la clínica); la persona grande a la derecha, sin marco, que se
+// corta en la ola. Mismos datos que Promos. Dibuja su propio marco.
 export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}) => {
   const c = useClinica();
   const formato: Formato = compacto ? 'publicacion' : 'estado';
@@ -149,17 +105,36 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
     ? promos.map((p) => ({texto: p.texto, detalle: p.detalle, precio: p.precio, icono: 'diente'}))
     : (c.valores ?? []).map((v) => ({texto: v.texto, icono: v.icono}));
   const hayPrecio = promos.some((p) => p.precio);
-  const ancho = compacto ? 600 : 940; // la columna del título (en la publicación, a la izquierda del arco)
+  const izquierda = compacto ? 600 : 640; // lo de arriba a la izquierda (a la derecha va el logo)
   const titulo = String(datos.titulo ?? '');
   const frase = String(datos.frase ?? '');
-  const encabezado = String(datos.encabezado ?? 'Promociones');
-  // Con pocas filas, tarjetas grandes; con muchas, más chicas (y Encajar achica lo que aún no quepa)
-  const s = (filas.length <= 3 ? 1 : filas.length <= 5 ? 0.86 : 0.74) * (compacto ? 0.82 : 1);
+  const encabezado = String(datos.encabezado ?? 'Promociones').toUpperCase();
+  // El encabezado no pasa de la cara (publicación); en la historia la persona está más abajo y usa todo el ancho
+  const anchoEnc = compacto ? 660 : 940;
+  // En una línea si cabe a buen tamaño ("GRAN APERTURA"); si no, en dos (las variaciones largas)
+  const maxEnc = compacto ? 96 : 124;
+  const unaLinea = tamTexto(encabezado, maxEnc, anchoEnc, 0.68, 1);
+  const tamEnc = unaLinea >= maxEnc * 0.6 ? unaLinea : tamTexto(encabezado, maxEnc, anchoEnc, 0.68, 2);
+  const s = (filas.length <= 3 ? 1 : filas.length <= 5 ? 0.86 : 0.74) * (compacto ? 0.8 : 1);
   const pie = [c.direccion, hayPrecio ? `* ${c.restricciones}` : ''].filter(Boolean).join(' · ');
+  const anchos = configurarRubro(c).logosAnchos;
 
   return (
     <AbsoluteFill style={{background: fondoApertura(tema), color: oscuro(c)}}>
-      <Arco tema={tema} formato={formato} conLogo={!datos.foto && compacto} />
+      {/* Sin foto, un círculo claro ocupa su lugar */}
+      {datos.foto ? null : (
+        <div
+          style={{
+            position: 'absolute',
+            borderRadius: '50%',
+            background: claroDe(tema, 16),
+            width: compacto ? 760 : 980,
+            height: compacto ? 760 : 980,
+            right: compacto ? -260 : -360,
+            bottom: compacto ? -120 : -40,
+          }}
+        />
+      )}
       <FotoEncuadrada caja={cajaFoto('PromosApertura', formato)} {...datos} />
       <Decoraciones lista={datos.decoraciones} />
       <Ola tema={tema} compacto={compacto} />
@@ -167,61 +142,61 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
       <AbsoluteFill
         style={{display: 'flex', flexDirection: 'column', padding: compacto ? '56px 64px 140px' : '250px 64px 250px'}}
       >
-        <Parte papel="logo">
-          <Img
-            src={staticFile('clinica/logo-color.png')}
-            style={{
-              ...(configurarRubro(c).logosAnchos ? {width: compacto ? 300 : 380} : {height: compacto ? 120 : 160}),
-              alignSelf: 'flex-start',
-            }}
-          />
-        </Parte>
-        {/* El encabezado es el mensaje de las variaciones ("Quedan 2 días"): va en la pastilla, a la vista */}
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 30}}>
+          <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', maxWidth: izquierda, paddingTop: compacto ? 20 : 24}}>
+            {frase ? (
+              <Parte nombre="Frase" en={0.7} como="sube">
+                <div style={{fontWeight: 600, fontSize: tamTexto(frase, compacto ? 42 : 50, izquierda, EM, 1), lineHeight: 1.1}}>
+                  {frase}
+                </div>
+              </Parte>
+            ) : null}
+            {titulo ? (
+              <Parte papel="mes">
+                <div
+                  style={{
+                    fontWeight: 700,
+                    fontSize: tamTexto(titulo, compacto ? 86 : 100, izquierda, EM, 1),
+                    lineHeight: 1.05,
+                    letterSpacing: '-0.015em',
+                    color: tema.intenso,
+                  }}
+                >
+                  {titulo}
+                </div>
+              </Parte>
+            ) : null}
+            <Parte nombre="Bracket" en={1.1} como="pinta">
+              <Brackets ancho={compacto ? 230 : 280} color={tema.intenso} style={{marginTop: compacto ? 14 : 18}} />
+            </Parte>
+          </div>
+          <Parte papel="logo">
+            <Img
+              src={staticFile('clinica/logo-color.png')}
+              style={{...(anchos ? {width: compacto ? 300 : 360} : {height: compacto ? 150 : 180}), flexShrink: 0}}
+            />
+          </Parte>
+        </div>
+
+        {/* El encabezado es el mensaje de las variaciones ("QUEDAN 2 DÍAS"): grande, oscuro, a la vista */}
         <Parte papel="encabezado">
-          <span style={{...etiquetaApertura(tema, encabezado, compacto ? 28 : 36, ancho - 40), marginTop: compacto ? 22 : 34}}>
+          <div
+            style={{
+              fontWeight: 700,
+              fontSize: tamEnc,
+              lineHeight: 1,
+              letterSpacing: '0.02em',
+              maxWidth: anchoEnc,
+              marginTop: compacto ? 60 : 90,
+            }}
+          >
             {encabezado}
-          </span>
-        </Parte>
-        {frase ? (
-          <Parte nombre="Frase" en={1} como="sube">
-            <div
-              style={{
-                fontWeight: 600,
-                fontSize: tamTexto(frase, compacto ? 62 : 86, ancho, EM, 2),
-                lineHeight: 1.05,
-                letterSpacing: '-0.01em',
-                marginTop: compacto ? 20 : 30,
-                maxWidth: ancho,
-              }}
-            >
-              {frase}
-            </div>
-          </Parte>
-        ) : null}
-        {titulo ? (
-          <Parte nombre="Título" en={1.3} como="sube">
-            <div
-              style={{
-                fontWeight: 700,
-                fontSize: tamTexto(titulo, compacto ? 90 : 124, ancho, EM, 2),
-                lineHeight: 1,
-                letterSpacing: '-0.015em',
-                color: tema.intenso,
-                marginTop: frase ? 4 : compacto ? 20 : 30,
-                maxWidth: ancho,
-              }}
-            >
-              {titulo}
-            </div>
-          </Parte>
-        ) : null}
-        <Parte nombre="Bracket" en={1.8} como="pinta">
-          <Brackets ancho={compacto ? 240 : 320} color={tema.intenso} style={{marginTop: compacto ? 24 : 36}} />
+          </div>
         </Parte>
 
-        {/* Las tarjetas van bajo el título (tapan poco la foto); si no caben, Encajar las achica en vez de sacarlas */}
+        {/* Si no caben, Encajar achica las tarjetas en vez de sacarlas de la pieza */}
         <Encajar
-          style={{flex: 1, paddingTop: compacto ? 24 : 36}}
+          style={{flex: 1, paddingTop: compacto ? 36 : 50}}
           interior={{justifyContent: 'flex-start', alignItems: 'flex-start', gap: 18 * s}}
         >
           {filas.map((f, i) => {
@@ -233,10 +208,10 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
                     display: 'flex',
                     alignItems: 'center',
                     gap: 22 * s,
-                    maxWidth: compacto ? 620 : 700,
+                    maxWidth: compacto ? 560 : 700,
                     background: destacada ? tema.intenso : '#ffffff',
                     color: destacada ? '#ffffff' : oscuro(c),
-                    borderRadius: 28 * s,
+                    borderRadius: 26 * s,
                     padding: `${16 * s}px ${30 * s}px ${16 * s}px ${16 * s}px`,
                     boxShadow: '0 16px 36px rgba(15,27,38,0.13)',
                   }}
@@ -246,7 +221,7 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
                       width: 78 * s,
                       height: 78 * s,
                       flexShrink: 0,
-                      borderRadius: 24 * s,
+                      borderRadius: 22 * s,
                       background: destacada ? '#ffffff' : claroDe(tema, 12),
                       display: 'grid',
                       placeItems: 'center',

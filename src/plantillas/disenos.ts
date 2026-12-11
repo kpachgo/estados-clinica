@@ -12,17 +12,8 @@ export type Diseno = {
 };
 
 const ABAJO = 'linear-gradient(to bottom, #000 0%, #000 45%, transparent 95%)';
-// El arco de Apertura ("la puerta" del nuevo lugar): lo dibuja la plantilla y con él se recorta la foto
-export const ARCO: Record<Formato, {izq: number; arriba: number; ancho: number}> = {
-  publicacion: {izq: 620, arriba: 330, ancho: 520},
-  estado: {izq: 380, arriba: 1000, ancho: 640},
-};
-// Máscara con la forma del arco dentro de la caja (la foto normal se ve solo dentro; un recorte se sale por arriba)
-const mascaraArco = (c: Omit<CajaFoto, 'mascara'>, a: {izq: number; arriba: number; ancho: number}): CajaFoto => {
-  const [x, y, r] = [a.izq - c.izq, a.arriba - c.arriba, a.ancho / 2];
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${c.ancho}' height='${c.alto}'><path d='M${x} ${y + r} A${r} ${r} 0 0 1 ${x + 2 * r} ${y + r} V${c.alto} H${x}Z'/></svg>`;
-  return {...c, mascara: `url("data:image/svg+xml;utf8,${svg}")`};
-};
+// Apertura: la foto normal se funde por la izquierda; un recorte (PNG sin fondo) se ve entero, apoyado abajo
+const IZQUIERDA = 'linear-gradient(to right, transparent 0%, #000 30%)';
 const DERECHA = 'radial-gradient(ellipse 70% 65% at 70% 35%, #000 55%, transparent 100%)';
 // La foto llena la pieza y abajo se funde con el color del tema, sin desaparecer del todo
 const COMPLETA = 'linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.12) 85%)';
@@ -42,11 +33,12 @@ export const DISENOS_PROMO: Diseno[] = [
   {
     plantilla: 'PromosApertura',
     nombre: 'Apertura',
-    descripcion: 'Fondo claro, la foto en un arco, la lista en tarjetas blancas y la ola de la marca.',
-    nota: 'La primera promo se destaca en color. Sin promos, salen los valores de la clínica. Va mejor con una foto sin fondo (recorte). La frase va arriba del título, en oscuro.',
+    descripcion: 'Fondo claro, logo a la derecha, el encabezado enorme, la lista en tarjetas y la persona grande a la derecha.',
+    nota: 'Va mejor con una foto sin fondo (recorte). La frase va pequeña arriba del título; el encabezado es el texto grande. La primera promo se destaca; sin promos, salen los valores de la clínica.',
+    // La caja se sale por la derecha y por abajo: la persona queda grande y se corta en la ola
     foto: {
-      publicacion: mascaraArco({izq: 440, arriba: 180, ancho: 760, alto: 1170}, ARCO.publicacion),
-      estado: mascaraArco({izq: 260, arriba: 760, ancho: 900, alto: 1160}, ARCO.estado),
+      publicacion: {izq: 260, arriba: 300, ancho: 1100, alto: 1150, mascara: IZQUIERDA},
+      estado: {izq: 180, arriba: 1000, ancho: 1240, alto: 1250, mascara: IZQUIERDA},
     },
   },
   {
