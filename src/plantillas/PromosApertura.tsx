@@ -104,7 +104,6 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
   const filas: Fila[] = promos.length
     ? promos.map((p) => ({texto: p.texto, detalle: p.detalle, precio: p.precio, icono: 'diente'}))
     : (c.valores ?? []).map((v) => ({texto: v.texto, icono: v.icono}));
-  const hayPrecio = promos.some((p) => p.precio);
   const izquierda = compacto ? 600 : 640; // lo de arriba a la izquierda (a la derecha va el logo)
   const titulo = String(datos.titulo ?? '');
   const frase = String(datos.frase ?? '');
@@ -116,7 +115,6 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
   const unaLinea = tamTexto(encabezado, maxEnc, anchoEnc, 0.68, 1);
   const tamEnc = unaLinea >= maxEnc * 0.6 ? unaLinea : tamTexto(encabezado, maxEnc, anchoEnc, 0.68, 2);
   const s = (filas.length <= 3 ? 1 : filas.length <= 5 ? 0.86 : 0.74) * (compacto ? 0.8 : 1);
-  const pie = [c.direccion, hayPrecio ? `* ${c.restricciones}` : ''].filter(Boolean).join(' · ');
   const anchos = configurarRubro(c).logosAnchos;
 
   return (
@@ -248,7 +246,7 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {f.precio}*
+                      {f.precio}
                     </div>
                   ) : null}
                 </div>
@@ -260,26 +258,6 @@ export const PromosApertura: React.FC<PlantillaProps> = ({datos, tema, compacto}
         {datos.agenda !== false ? (
           <Parte papel="boton">
             <BotonApertura tema={tema} compacto={compacto} cta={c.cta} whatsapp={c.whatsapp} style={{marginTop: compacto ? 22 : 30}} />
-          </Parte>
-        ) : null}
-        {pie ? (
-          <Parte papel="pie">
-            {/* En una pastilla blanca: puede caer sobre la foto */}
-            <div
-              style={{
-                alignSelf: 'flex-start',
-                maxWidth: compacto ? 560 : 760,
-                marginTop: compacto ? 12 : 16,
-                padding: '6px 16px',
-                borderRadius: 14,
-                background: 'rgba(255,255,255,0.88)',
-                fontSize: compacto ? 19 : 23,
-                fontWeight: 600,
-                lineHeight: 1.3,
-              }}
-            >
-              {pie}
-            </div>
           </Parte>
         ) : null}
       </AbsoluteFill>

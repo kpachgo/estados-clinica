@@ -12,8 +12,6 @@ export type Diseno = {
 };
 
 const ABAJO = 'linear-gradient(to bottom, #000 0%, #000 45%, transparent 95%)';
-// Apertura: la foto normal se funde por la izquierda; un recorte (PNG sin fondo) se ve entero, apoyado abajo
-const IZQUIERDA = 'linear-gradient(to right, transparent 0%, #000 30%)';
 const DERECHA = 'radial-gradient(ellipse 70% 65% at 70% 35%, #000 55%, transparent 100%)';
 // La foto llena la pieza y abajo se funde con el color del tema, sin desaparecer del todo
 const COMPLETA = 'linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.12) 85%)';
@@ -37,8 +35,8 @@ export const DISENOS_PROMO: Diseno[] = [
     nota: 'Va mejor con una foto sin fondo (recorte). La frase va pequeña arriba del título; el encabezado es el texto grande. La primera promo se destaca; sin promos, salen los valores de la clínica.',
     // La caja se sale por la derecha y por abajo: la persona queda grande y se corta en la ola
     foto: {
-      publicacion: {izq: 260, arriba: 300, ancho: 1100, alto: 1150, mascara: IZQUIERDA},
-      estado: {izq: 180, arriba: 1000, ancho: 1240, alto: 1250, mascara: IZQUIERDA},
+      publicacion: {izq: 260, arriba: 300, ancho: 1100, alto: 1150, mascara: 'none'},
+      estado: {izq: 180, arriba: 1000, ancho: 1240, alto: 1250, mascara: 'none'},
     },
   },
   {

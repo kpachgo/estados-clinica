@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {createContext, useContext} from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {Estilo, tamTexto, usePieza} from './estilo';
 import {BotonApertura, EM, Ola, claroDe, etiquetaApertura, fondoApertura, oscuro} from '../plantillas/PromosApertura';
@@ -7,6 +7,9 @@ import {useClinica} from '../lib/clinica';
 import {configurarRubro} from '../lib/rubros';
 import {Decoraciones, FotoEncuadrada} from '../componentes/Lienzo';
 import {Encajar} from '../componentes/Encajar';
+
+// El ancho de la columna del Marco: con foto es más angosta (la persona va a la derecha) y el título se ajusta a ella
+const AnchoColumna = createContext(940);
 
 // Estilo de PromosApertura: fondo claro, logo a color, etiqueta en pastilla, títulos en Quicksand del color del tema,
 // la persona a la derecha (si hay foto), el logo a la derecha y la ola de la marca abajo con el botón del WhatsApp.
@@ -49,23 +52,10 @@ export const apertura: Estilo = {
               ...(datos.foto ? {maxWidth: compacto ? 560 : 700} : {}),
             }}
           >
-            {children}
+            <AnchoColumna.Provider value={datos.foto ? (compacto ? 560 : 700) : compacto ? 900 : 940}>{children}</AnchoColumna.Provider>
           </Encajar>
           <div style={{display: 'flex', alignItems: 'flex-end', gap: 24, marginTop: compacto ? 22 : 32}}>
             <apertura.Whatsapp cta={cta} />
-            <div
-              style={{
-                padding: '6px 16px',
-                borderRadius: 14,
-                background: 'rgba(255,255,255,0.88)',
-                fontSize: compacto ? 19 : 23,
-                fontWeight: 600,
-                lineHeight: 1.3,
-              }}
-            >
-              <div>{c.direccion}</div>
-              {c.redes.instagram ? <div style={{color: tema.intenso}}>{c.redes.instagram}</div> : null}
-            </div>
           </div>
         </AbsoluteFill>
       </AbsoluteFill>
@@ -80,11 +70,14 @@ export const apertura: Estilo = {
 
   Titulo: ({children, tam}) => {
     const {tema, compacto} = usePieza();
+    const ancho = useContext(AnchoColumna);
     return (
       <div
         style={{
           fontWeight: 700,
-          fontSize: tamTexto(children, tam * (compacto ? 0.8 : 0.95), compacto ? 900 : 940, EM, 4),
+          // 0.62: Quicksand Bold con mayúsculas y palabras largas (EM, 0.5, sirve para el título corto de la promo)
+          fontSize: tamTexto(children, tam * (compacto ? 0.8 : 0.95), ancho, 0.62, 4),
+          maxWidth: ancho,
           lineHeight: 1.05,
           letterSpacing: '-0.015em',
           color: tema.intenso,
