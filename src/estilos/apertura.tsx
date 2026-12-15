@@ -1,5 +1,6 @@
+import {useCapa} from '../video/capas';
 import React, {createContext, useContext} from 'react';
-import {AbsoluteFill, Img, staticFile} from 'remotion';
+import {AbsoluteFill, Img, Sequence, staticFile} from 'remotion';
 import {Estilo, tamTexto, usePieza} from './estilo';
 import {BotonApertura, Brackets, EM, Ola, claroDe, etiquetaApertura, fondoApertura, oscuro} from '../plantillas/PromosApertura';
 import {cajaFoto} from '../plantillas/disenos';
@@ -88,22 +89,27 @@ export const apertura: Estilo = {
   Marco: ({datos, cta, centrado: alCentro, children}) => {
     const {tema, compacto, formato} = usePieza();
     const c = useClinica();
+    const logo = useCapa('Logo');
+    const contacto = useCapa('Contacto');
     const centrado = alCentro && !datos.foto;
     const navidad = datos.adorno === 'navidad';
     return (
-      <AbsoluteFill style={apertura.fondo(tema, c)}>
+      <AbsoluteFill showInTimeline={false} style={apertura.fondo(tema, c)}>
         {navidad ? <AdornosNavidad compacto={compacto} color={tema.intenso} /> : null}
         {/* Encuadre desde arriba por defecto: una foto vertical (de cuerpo entero) no pierde la cabeza en la orilla de la caja */}
         <FotoEncuadrada caja={cajaFoto('PromosApertura', formato)} {...datos} fotoPosicion={datos.fotoPosicion ?? 0} />
         <Decoraciones lista={datos.decoraciones} />
         <Ola compacto={compacto} luces={navidad} />
-        <AbsoluteFill
+        <AbsoluteFill showInTimeline={false}
           style={{display: 'flex', flexDirection: 'column', padding: compacto ? '56px 64px 140px' : '250px 64px 250px'}}
         >
           <Img
+            name="Marco · Logo"
+            {...logo.atributos}
             src={staticFile('clinica/logo-color.png')}
             style={{
               ...(configurarRubro(c).logosAnchos ? {width: compacto ? 300 : 380} : {height: compacto ? 120 : 160}),
+              ...logo.style,
               alignSelf: centrado ? 'center' : 'flex-end',
             }}
           />
@@ -120,7 +126,8 @@ export const apertura: Estilo = {
           >
             <AnchoColumna.Provider value={datos.foto ? (compacto ? 560 : 500) : compacto ? 900 : 940}>{children}</AnchoColumna.Provider>
           </Encajar>
-          <div style={{display: 'flex', alignItems: 'flex-end', gap: 24, marginTop: compacto ? 22 : 32}}>
+          {contacto.atributos['data-capa'] && <Sequence name="Marco · Contacto" layout="none" />}
+          <div {...contacto.atributos} style={{...contacto.style, display: 'flex', alignItems: 'flex-end', gap: 24, marginTop: compacto ? 22 : 32}}>
             <apertura.Whatsapp cta={cta} />
           </div>
         </AbsoluteFill>

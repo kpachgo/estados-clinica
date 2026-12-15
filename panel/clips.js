@@ -73,18 +73,19 @@
     d.clips = clips;
   };
 
-  // ---- Las voces del narrador (de /api/voces: {voces, disponible, motivo}) ----
-  let VOCES = null; // lo que da /api/voces, una vez cargada; null mientras se pide
-  // Sin Chatterbox en esta PC (lo dice /api/voces). Mientras la lista no llegó, se asume que sí está.
-  const sinNarrador = () => Boolean(VOCES && VOCES.disponible === false);
-  // Compatibilidad (espejo de vozDe(datos) de panel/narracion.ts): un d.voz viejo ('cb:…', 'es_MX-…', 'es_AR-…') se
-  // limpia al id real (se quita el prefijo 'cb:') y, si no está en la carpeta, se usa 'neutra'.
-  const vozDe = (d) => {
-    const id = String((d && d.voz) || '').replace(/^cb:/, '');
-    if (!id || id === 'neutra') return 'neutra';
-    if (!VOCES) return id; // la lista aún no llegó: se manda el id tal cual y el servidor lo resuelve
-    return VOCES.voces.some((v) => v.id === id) ? id : 'neutra';
-  };
+  // Compartir la consulta entre repintados del editor. Al volver de configurar la cuenta, pedirla de nuevo.
+  let consultaVoces;
+  let sinVoz = false;
+  window.addEventListener('hashchange', () => { consultaVoces = null; sinVoz = false; });
+  function cargarVoces() {
+    if (!consultaVoces) {
+      consultaVoces = Promise.all([
+        api('/api/voces').catch((e) => ({voces: [], disponible: false, motivo: e.message})),
+        api('/api/elevenlabs').catch(() => ({})),
+      ]);
+    }
+    return consultaVoces;
+  }
 
   // ---- El tipo de contenido: la pestaña "🎬 Video con clips" ----
   TIPOS_CONTENIDO.push({
@@ -278,7 +279,7 @@
     const nCta = palabras(d.cta);
     if (nCta > LIMITE_CTA) lista.push({nivel: 'error', texto: `Cierre: el botón tiene ${nCta} palabras (máximo ${LIMITE_CTA}). Acórtalo para que se lea.`});
     const {sobraC} = programarNarracion(d);
-    if (sobraC > 0 && !sinNarrador()) { // clips: sin narrador no hay voz que no quepa (el video se hace sin voz)
+    if (sobraC > 0 && !sinVoz) { // clips: sin narrador no hay voz que no quepa (el video se hace sin voz)
       const sobra = sobraC / FPS;
       const s = Math.max(1, Math.round(sobra));
       lista.push(sobra <= 3 // el servidor alarga el cierre hasta 3 s (MAX_EXTRA_CIERRE); más, detiene con un mensaje
@@ -448,9 +449,10 @@
     const leyenda = (color, texto) => h('span', {style: 'display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#6b7280'},
       h('span', {style: `display:inline-block;width:10px;height:10px;border-radius:3px;background:${color};flex:none`}), texto);
 
-    // ---- El narrador: la voz (Chatterbox, de la carpeta de voces) y la frase que amplía el texto ----
+    // ---- El narrador: la voz (ElevenLabs) y la frase que amplía el texto ----
     const maxPalabrasDe = (s) => Math.floor(s * 2.3);
-    const voz = () => vozDe(d);
+    const botonesVoz = [];
+    const voz = () => d.voz; // el servidor resuelve también los videos antiguos
     // Reproduce un WAV ya generado (de /api/narracion). Con Web Audio para no perder el inicio: el navegador
     // tarda en abrir el dispositivo de sonido (sobre todo audífonos Bluetooth) y se comía los primeros ~0.4 s.
     // El AudioContext se reutiliza y la fuente arranca a los 0.5 s, cuando el dispositivo ya despertó.
@@ -479,7 +481,7 @@
         } catch (e) { caer(); }
       })();
     });
-    // Pide la frase de un espacio (o de todos) a DeepSeek; devuelve {frases} o {error}
+    // Pide la frase de un espacio (o de todos) a Claude; devuelve {frases} o {error}
     const sugerir = async (clave) => {
       try {
         const r = await api('/api/sugerir-narracion', json('POST', {datos: d, clave}));
@@ -499,7 +501,7 @@
     const narracionDe = (clave) => (clave === 'cierre' ? d.cierreNarracion : ((d.clips || {})[clave] || {}).narracion);
 
     // El campo "Narrador" de un espacio (o del cierre): la frase que amplía el texto en pantalla, con su contador de
-    // palabras (en gris "se alarga sobre el siguiente espacio" si se pasa), ✨ para pedirla a DeepSeek y ▶ para
+    // palabras (en gris "se alarga sobre el siguiente espacio" si se pasa), ✨ para pedirla a Claude y ▶ para
     // escucharla con la voz del narrador. `realSeg` guarda los segundos reales de la voz y `pintarTotal` el total.
     const campoNarrador = (clave, segundos, realSeg, pintarTotal) => {
       const max = maxPalabrasDe(segundos); // M = lo que cabe en su espacio
@@ -520,7 +522,7 @@
         $cont.style.color = pasa ? '#6b7280' : '';
       };
       const av = avisoMarca($txt, (txt) => { ponerNarracion(clave, txt); delete realSeg[clave]; pintarContador(); pintarTotal(); cambio(); });
-      const $sug = h('button', {class: 'mini', title: 'Sugerir la frase con DeepSeek', onclick: async () => {
+      const $sug = h('button', {class: 'mini', title: 'Sugerir la frase con Claude', onclick: async () => {
         $sug.disabled = true; $sug.textContent = '…';
         const r = await sugerir(clave);
         $sug.disabled = false; $sug.textContent = '✨';
@@ -532,7 +534,7 @@
         pintarTotal();
         cambio();
       }}, '✨');
-      const $esc = h('button', {class: 'mini', title: sinNarrador() ? 'El narrador no está instalado en esta PC' : 'Escuchar con la voz del narrador', disabled: sinNarrador(), onclick: async () => {
+      const $esc = h('button', {class: 'mini', title: 'Cargando voces…', disabled: true, onclick: async () => {
         const texto = narracionDe(clave);
         if (!texto || !texto.trim()) { avisar('Escribe la frase del narrador primero'); return; }
         $esc.disabled = true; $esc.textContent = '…';
@@ -545,6 +547,7 @@
         } catch (e) { avisar(e.message); }
         $esc.disabled = false; $esc.textContent = '▶ Escuchar';
       }}, '▶ Escuchar');
+      botonesVoz.push($esc);
       pintarContador();
       return [h('label', {}, 'Narrador', $cont), $txt, av.$a, h('div', {style: 'display:flex;gap:8px;align-items:center'}, $sug, $esc)];
     };
@@ -755,7 +758,7 @@
         if (!cabe) $total.textContent += ' — La narración no cabe en el video: acorta alguna frase o usa una guía más larga';
         $total.style.color = cabe ? '' : '#b45309';
       };
-      const $probar = h('button', {class: 'mini', title: sinNarrador() ? 'El narrador no está instalado en esta PC' : '', disabled: sinNarrador(), onclick: async () => {
+      const $probar = h('button', {class: 'mini', title: 'Cargando voces…', disabled: true, onclick: async () => {
         $probar.disabled = true; $probar.textContent = '…';
         try {
           const r = await api('/api/narracion', json('POST', {texto: textoRubro(rubro().videoClipsPruebaVoz), voz: voz()}));
@@ -763,8 +766,9 @@
         } catch (e) { avisar(e.message); }
         $probar.disabled = false; $probar.textContent = '▶ Probar voz';
       }}, '▶ Probar voz');
+      botonesVoz.push($probar);
       const $sugerir = h('button', {class: 'mini', onclick: async () => {
-        if (guia().espacios.some((e) => narracionDe(e.clave)) && !confirm('Algunas frases ya están escritas. ¿Reemplazarlas todas por las que sugiera DeepSeek?')) return;
+        if (guia().espacios.some((e) => narracionDe(e.clave)) && !confirm('Algunas frases ya están escritas. ¿Reemplazarlas todas por las que sugiera Claude?')) return;
         $sugerir.disabled = true; $sugerir.textContent = '…';
         const r = await sugerir();
         $sugerir.disabled = false; $sugerir.textContent = rubro().sugerirNarracion;
@@ -772,31 +776,38 @@
         for (const k of Object.keys(r)) ponerNarracion(k, r[k]);
         repintar();
       }}, rubro().sugerirNarracion);
-      // El selector de la voz se llena con /api/voces (la carpeta de Chatterbox); mientras tanto queda vacío. Si no hay
-      // narrador, se repinta una vez con la disponibilidad sabida para mostrar el recuadro y desactivar los botones.
-      const $voz = h('div');
-      (async () => {
-        if (!VOCES) {
-          try { VOCES = await api('/api/voces'); } catch { VOCES = {voces: [{id: 'neutra', nombre: 'Neutra'}], disponible: true}; }
-          if (!VOCES.disponible) { repintar(); return; }
+      const $voz = h('div', {}, 'Cargando voces…');
+      const $saldo = h('span', {class: 'nota'});
+      cargarVoces().then(([lista, cuenta]) => {
+        if (!$voz.isConnected) return;
+        sinVoz = !lista.disponible;
+        for (const boton of botonesVoz) {
+          boton.disabled = sinVoz;
+          boton.title = sinVoz ? lista.motivo : 'Escuchar con la voz del narrador';
         }
-        const $sel = segmentado(VOCES.voces.map((v) => [v.id, v.nombre]), vozDe(d), (val) => {
-          if (sinNarrador()) return;
-          if (val === 'neutra') delete d.voz; else d.voz = val;
+        pintarProblemas();
+        if (sinVoz) {
+          poner($voz, h('div', {style: 'color:#b45309;margin:6px 0'}, lista.motivo,
+            cuenta.puesta === false && ' El video se generará sin voz.'),
+            h('a', {href: '#/elevenlabs'}, 'Conectar ElevenLabs →'));
+          return;
+        }
+        const voces = lista.voces;
+        const elegida = voces.find((v) => v.id === d.voz) || voces.find((v) => v.id === cuenta.vozDefecto) || voces[0];
+        const $sel = h('select', {onchange: () => {
+          d.voz = $sel.value;
+          cambio();
           repintar();
-        });
-        if (sinNarrador()) { $sel.style.opacity = '0.55'; $sel.style.pointerEvents = 'none'; $sel.title = 'El narrador no está instalado en esta PC'; }
+        }}, voces.map((v) => h('option', {value: v.id, selected: v === elegida}, v.nombre)));
         poner($voz, $sel);
-      })();
+        if (cuenta.quedan != null) $saldo.textContent = 'ElevenLabs · ' + saldoElevenLabs(cuenta.quedan);
+      });
       pintarTotal();
       return [
-        sinNarrador() && h('div', {style: 'background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;margin:0 0 12px'},
-          h('div', {style: 'font-weight:600;color:#b45309'}, '🎙 El narrador no está instalado en esta PC: los videos se hacen sin voz (con su música).'),
-          VOCES && VOCES.motivo && h('div', {style: 'font-size:12px;color:#b45309;margin-top:4px'}, VOCES.motivo)),
         $total,
         h('label', {}, 'Voz del narrador'),
         $voz,
-        h('div', {style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px'}, $probar),
+        h('div', {style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px'}, $probar, $saldo),
         h('div', {class: 'nota', style: 'margin:4px 0 0'}, 'La voz natural tarda unos segundos por frase la primera vez; después queda guardada.'),
         h('label', {}, 'Sonido del clip mientras habla'),
         segmentado([['normal', 'Normal'], ['bajo', 'Bajo'], ['mudo', 'Sin sonido']], d.sonidoClip || 'bajo', (val) => {

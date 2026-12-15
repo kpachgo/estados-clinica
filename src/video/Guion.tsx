@@ -1,3 +1,4 @@
+import {EscenaVideo, filaEscena} from './capas';
 import React from 'react';
 import {AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {PiezaProps} from '../Pieza';
@@ -35,7 +36,7 @@ const Escena: React.FC<{dur: number; abajo: boolean; centrado?: boolean; childre
   const f = useCurrentFrame();
   const {compacto} = usePieza();
   return (
-    <AbsoluteFill style={{opacity: interpolate(f, [0, 8, dur - 9, dur - 1], [0, 1, 1, 0], clamp)}}>
+    <AbsoluteFill showInTimeline={false} style={{opacity: interpolate(f, [0, 8, dur - 9, dur - 1], [0, 1, 1, 0], clamp)}}>
       <Encajar
         style={{position: 'absolute', inset: 0}}
         interior={{
@@ -128,7 +129,7 @@ const Lista: React.FC<{promos: Promo[]; dur: number}> = ({promos, dur}) => {
 };
 
 const Contenido: React.FC<{datos: Record<string, any>; cuenta?: number; guion?: Record<string, string>}> = ({datos, cuenta, guion}) => {
-  const {fps} = useVideoConfig();
+  const {fps, durationInFrames: duracion} = useVideoConfig();
   const c = useClinica();
   const {tema, compacto, estilo: E} = usePieza();
   const promos = leerPromos(datos);
@@ -301,8 +302,8 @@ const Contenido: React.FC<{datos: Record<string, any>; cuenta?: number; guion?: 
   return (
     <>
       {cuadrosDe(escenasDe(datos, cuenta), fps).map((x, i) => (
-        <Sequence key={x.clave} name={`${i + 1} · ${x.nombre}`} from={x.desde} durationInFrames={x.dur} layout="none">
-          {escena(x.clave, x.dur)}
+        <Sequence key={x.clave} name={`${i + 1} · ${x.nombre}`} from={x.desde} durationInFrames={x.dur} {...filaEscena(x.nombre, x.desde, x.dur, duracion)}>
+          <EscenaVideo.Provider value={x.nombre}>{escena(x.clave, x.dur)}</EscenaVideo.Provider>
         </Sequence>
       ))}
     </>
@@ -320,7 +321,7 @@ export const Guion: React.FC<PiezaProps> = ({plantilla, tema, formato, datos, cl
   return (
     <ProveedorClinica clinica={clinica}>
       <PiezaContexto.Provider value={{tema: t, compacto: formato === 'publicacion', formato, estilo: E}}>
-        <AbsoluteFill style={{color: t.texto, fontFamily: clinica.fuente}}>
+        <AbsoluteFill showInTimeline={false} style={{color: t.texto, fontFamily: clinica.fuente}}>
           {/* El marco queda fijo (sus partes de "Resaltar" no se animan; la foto sí se aleja) */}
           <SinPartes.Provider value={true}>
             <E.Marco datos={datos} lleno>

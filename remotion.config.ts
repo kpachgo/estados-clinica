@@ -2,6 +2,17 @@
 import {Config} from '@remotion/cli/config';
 import {conAliasDatos, datosDe, empresaActiva} from './panel/empresa';
 
-const datos = datosDe(empresaActiva());
+const empresa = empresaActiva();
+const datos = datosDe(empresa);
 Config.setPublicDir(datos);
-Config.overrideWebpackConfig(conAliasDatos(datos));
+Config.overrideWebpackConfig((config) => ({
+  ...conAliasDatos(datos)(config),
+  plugins: [...(config.plugins ?? []), {
+    apply(compiler) {
+      new compiler.webpack.DefinePlugin({
+        __EMPRESA_ESTUDIO__: JSON.stringify(empresa),
+        __PUERTO_PANEL__: JSON.stringify(process.env.REMOTION_PUERTO_PANEL || '3000'),
+      }).apply(compiler);
+    },
+  }],
+}));

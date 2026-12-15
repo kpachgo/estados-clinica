@@ -18,7 +18,8 @@ const TIPOS: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.mov': 'video/quicktime',
   '.webm': 'video/webm',
-  '.wav': 'audio/wav', // clips: las voces del narrador (Chatterbox)
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav', // clips: las voces del narrador (ElevenLabs)
 };
 
 // Ruta absoluta de `rel` solo si queda dentro de `base` (bloquea "../")

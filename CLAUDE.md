@@ -6,11 +6,11 @@ con un panel web para llenarlas. Cada plantilla es un componente React; cada mes
 **Este archivo es lo esencial.** El detalle de cada paso, decisiones pasadas y por qué se hizo así está en
 [docs/HISTORIA.md](docs/HISTORIA.md) (buscar la sección por nombre). Codex lee este mismo archivo (vía `AGENTS.md`).
 
-## ⚠ No borrar
-- `C:/Users/gkpac/Desktop/Proyectos/Estados-Software-Clips`: ahí vive el **Chatterbox** del narrador
-  (`herramientas/chatterbox`, ~5.5 GB, con las voces). Se usa por `chatterbox.local.json` y **no está en el respaldo**.
-  Para moverlo: la carpeta completa, cambiar `chatterbox.local.json`, probar "▶ Probar voz".
-- `Estados-Software` (vieja) sí se puede borrar: está en `empresas/incisoft` y en `../_respaldo-2026-11-26/`.
+## Otra computadora (GitHub)
+- Se trabaja también en una laptop: GitHub es el puente (`git pull` al empezar, `git push` al terminar). Guía:
+  [docs/LAPTOP.md](docs/LAPTOP.md). Se sube código, `clinica/`, `biblioteca/` (sin `.mp4`), calendarios, `narraciones/` y
+  `musica/el-*.mp3` (ElevenLabs); lo generado, la música local, portadas, papelera y llaves no (`.gitignore`). Los MP4 de `biblioteca/clips` se copian a mano.
+- El narrador es ElevenLabs (`elevenlabs.local.json`, fuera de git). Chatterbox ya no se usa.
 
 ## Cómo trabajar aquí
 - Con el usuario: en español y simple. **Cambios grandes: proponer el plan y esperar la aprobación**; ajustes pequeños
@@ -45,7 +45,7 @@ con un panel web para llenarlas. Cada plantilla es un componente React; cada mes
 
 ## Multiempresa
 - Cada empresa es `empresas/<id>/`: `clinica/` (clinica.json, logos, fuentes), `biblioteca/`, `meses/AAAA-MM/`,
-  `narraciones/`, `musica/`. Hoy: `orthoplace` (clínica dental; **es un enlace a `datos/`** hasta renombrar) e
+  `narraciones/`, `musica/`. Hoy: `orthoplace` (clínica dental) e
   `incisoft` (software para clínicas).
 - La activa: `empresas/activa.json` (`panel/empresa.ts`). `DATOS` (`panel/motor.ts`) es su carpeta; en `src/` se lee
   con el alias `@datos/` (webpack; `remotion.config.ts` para el estudio).
@@ -91,6 +91,39 @@ al panel; solo desde esta PC) y "Probar conexión". Todavía no publica: queda l
 redes y foto de perfil por empresa (`clinica.json` → `portada`), en `<empresa>/portadas/`. **Nada se guarda solo:** Guardar / Descartar y "¿Desea guardar los cambios?" al salir. Detalle de cada paso y del
 formato de `calendario.json`: HISTORIA.md.
 
+## Voz comercial en Variaciones
+- Solo **Guion completo** admite voz comercial opcional de ElevenLabs (`panel/voz-guion.js`). **Resaltar** conserva
+  la música y efectos opcionales, sin voz. **Video con clips** mantiene su propio narrador.
+- `entrada.vozGuion` guarda activación, voz y frases por escena para ambos formatos. `src/video/voz-guion.ts` valida
+  que cada WAV quepa. Prueba con `npx tsx src/video/voz-guion.test.ts`.
+- Escuchar o generar una frase nueva consume créditos. Los WAV se reutilizan por texto, voz y modelo.
+
+## Música y efectos de Variaciones
+- En Resaltar y Guion completo, Local conserva la síntesis de `panel/musica.ts`. Si hay solo gancho y cierre,
+  el ritmo empieza antes del cambio de escena. ElevenLabs es opcional y requiere permisos de música y efectos.
+- `POST /api/audio-video` comprueba la caché. Solo tras confirmar el consumo se envía `autorizar: true`.
+  `panel/mezcla.ts` reutiliza los MP3 en `musica/` por empresa, duración, transiciones, estilo y versión.
+  Se reutiliza un único efecto en los cambios. Cambiar la versión pide otra instrumental.
+- La vista previa y el MP4 usan el mismo WAV con niveles ajustados y bajada suave al hablar. No sumar la voz
+  otra vez. `videos.json` y la firma incluyen `banda` cuando se usa ElevenLabs. La exportación con esa opción
+  solo usa pistas guardadas. Studio sigue leyendo el audio del último MP4. Prueba sin créditos con
+  `npx tsx panel/mezcla.test.ts` (requiere ffmpeg en PATH para simular las respuestas).
+
+## Editar capas en Studio
+- **Abrir en el estudio → Editar capas** en Guion completo y Resaltar. Mantener `--disable-interactivity` para
+  proteger las plantillas compartidas. `src/video/EditorCapas.tsx` solo muestra controles en Studio.
+- `useCapa` (`src/video/capas.ts`) combina posición, escala y giro con la animación. La clave incluye la escena.
+  `Parte`, la foto encuadrada y el logo y contacto del marco Apertura ya están conectados.
+- Seleccionar con un clic en el lienzo o la fila de Studio (`useSeleccionStudio`). En el guion, `filaEscena` mantiene
+  las otras escenas montadas y ocultas solo en Studio. Las filas de `Parte` se identifican por escena y nombre.
+- El inspector lateral admite selección múltiple y deshacer por gesto (`edicion-capas.ts`). Con la interactividad
+  desactivada, `controles-studio.ts` habilita la regla vacía de Remotion. Al actualizar Remotion, verificar en Edge
+  que el inspector se acople y que arrastrar la regla cambie el cuadro. Prueba con `npx tsx src/video/edicion-capas.test.ts`.
+- Guardar por `PUT /api/capas-video` desde el Studio local al panel de la empresa activa. Ajustes en
+  `meses/AAAA-MM/ajustes-video/<slug>_<modo>_<formato>.json`, separados del calendario y de los PNG.
+  Studio reproduce el audio del último MP4. Generar de nuevo desde el panel mezcla los audios y aplica las capas.
+- Remotion empaqueta su configuración fuera de la carpeta del panel. Ejecutar los comandos desde la raíz del proyecto.
+
 ## Reglas para un diseño nuevo de promos (resumen; completas en HISTORIA.md)
 1. Mismos datos que Promos (`leerPromos()`); el encabezado grande (es el mensaje de las variaciones); una sola promo se destaca.
 2. Textos de largo variable se ajustan solos; de 1 a 8 promos caben (`Encajar`); columnas `minmax(0, 1fr)`.
@@ -105,7 +138,6 @@ formato de `calendario.json`: HISTORIA.md.
 - Días de publicación por empresa (`clinica.json` → `calendario`); OrthoPlace: historias lunes a sábado, publicaciones lun/mié/vie.
 
 ## Pendiente del usuario
-- Renombrar `datos/` → `empresas/orthoplace` (con su panel cerrado).
 - Contacto real y fotos reales (hoy son de ejemplo / Unsplash).
 - ¿Publicación 3:4? ¿Precios en amarillo? ¿Qué diseños quitar?
 - Descartados: publicar en Instagram/Facebook por API (por ahora), achicar fotos al subir (quiere la resolución

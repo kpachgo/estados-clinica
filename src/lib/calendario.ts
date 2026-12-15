@@ -1,3 +1,5 @@
+import type {AudioGuion, VozGuion} from '../video/voz-guion';
+
 export type Formato = 'estado' | 'publicacion';
 
 export type Entrada = {
@@ -22,6 +24,7 @@ export type Entrada = {
   textoFeed?: string;
   // Los textos del "Guion completo" que cambió el usuario (clave "escena.texto", src/video/escenas.ts; "" = no sale)
   guion?: Record<string, string>;
+  vozGuion?: VozGuion;
 };
 
 // indice: su lugar en cal.entradas (-1: la promo del mes)
@@ -132,7 +135,9 @@ export function piezasDelMes(cal: Calendario): PiezaMes[] {
 
 // ---------- Videos (paso 2 del panel) ----------
 // Cada video creado en el panel queda en salida/videos/videos.json con la firma de los datos con que se hizo
-export type VideoGuardado = {slug: string; modo: string; formato: Formato; firma: string; fecha: string; musica?: boolean}; // música: si se hizo con "🎵 Con música y efectos"
+export type Mezcla = {origen: 'local' | 'eleven'; pista: string; efecto: string; musica: number; efectos: number; voz: number};
+export type BandaEleven = Mezcla | {estilo: 'calida' | 'expectativa' | 'dinamica'; variante: number};
+export type VideoGuardado = {slug: string; modo: string; formato: Formato; firma: string; fecha: string; musica?: boolean; banda?: BandaEleven}; // música: si se hizo con "🎵 Con música y efectos"
 
 // La pieza de la que sale un video: la del mes con ese slug y formato que no es una repetición
 export const piezaDeVideo = (cal: Calendario, slug: string, formato: Formato) =>
@@ -140,7 +145,7 @@ export const piezaDeVideo = (cal: Calendario, slug: string, formato: Formato) =>
 
 // Las props de un video: las de su pieza, el tipo, en la cuenta regresiva (variación quedan-N) los días que quedan
 // y, en el guion, los textos que cambió el usuario. `musicaAudio` la pone el servidor al grabar (música).
-export const propsDeVideo = (cal: Calendario, p: PiezaMes, modo: string): PiezaMes['props'] & {modo: 'resaltar' | 'guion'; cuenta?: number; guion?: Record<string, string>; musicaAudio?: string} => {
+export const propsDeVideo = (cal: Calendario, p: PiezaMes, modo: string): PiezaMes['props'] & {modo: 'resaltar' | 'guion'; cuenta?: number; guion?: Record<string, string>; musicaAudio?: string; audioGuion?: AudioGuion[]} => {
   const dias = /^quedan-(\d+)$/.exec(cal.entradas[p.entrada]?.variacion ?? '')?.[1];
   const guion = modo === 'guion' ? cal.entradas[p.entrada]?.guion : undefined;
   return {...p.props, modo: modo as 'resaltar' | 'guion', cuenta: dias ? Number(dias) : undefined, guion};

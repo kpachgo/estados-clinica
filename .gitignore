@@ -1,33 +1,24 @@
 node_modules
-datos/meses/*/salida
 out
-*.mp4
-*.wav
 *.parcial.*
-datos/narraciones
-datos/musica
-empresas/*/meses/*/salida
-empresas/*/narraciones
-empresas/*/musica
-chatterbox.local.json
-empresas/activa.json
-empresas/*/portadas
-empresas/*/meta.local.json
-datos/meta.local.json
 
-# Solo código en GitHub: sin imágenes, fuentes, audio ni video (quedan en la PC)
-*.png
-*.jpg
-*.jpeg
-*.webp
-*.gif
-*.ttf
-*.otf
-*.woff
-*.woff2
-*.mp3
-*.m4a
-*.ogg
+# Lo que se genera (se vuelve a sacar con el panel): no se sube
+empresas/*/meses/*/salida
+empresas/*/musica/*
+!empresas/*/musica/el-*.mp3
+empresas/*/portadas
+empresas/*/papelera
+*.mp4
 *.mov
 *.webm
 *.zip
+
+# Llaves y ajustes de esta PC
+empresas/activa.json
+empresas/*/meta.local.json
+elevenlabs.local.json
+elevenlabs.local.json.tmp
+
+# Sí se suben: clinica/ (logos, fuentes), biblioteca/ (fotos), meses/*/calendario.json, meses/*/imagenes
+# musica/el-*.mp3 (pistas y efectos de ElevenLabs) y narraciones/ (los WAV de ElevenLabs: así la laptop no vuelve a pagar esas frases).
+# Los MP4 de biblioteca/clips no: se copian a mano (docs/LAPTOP.md).

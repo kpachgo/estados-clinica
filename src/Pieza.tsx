@@ -72,6 +72,9 @@ export type PiezaProps = {
   modo?: 'resaltar' | 'guion';
   cuenta?: number;
   guion?: Record<string, string>; // los textos del guion que cambió el usuario (src/video/escenas.ts)
+  capas?: import('./video/capas').Capas;
+  edicion?: {mes: string; slug: string; modo: string; formato: string; archivo: string; fecha: string};
+  audioGuion?: import('./video/voz-guion').AudioGuion[];
   musicaAudio?: string; // música: ruta del WAV sintetizado (musica/<hash>.wav); la pone el servidor al grabar el video
 };
 

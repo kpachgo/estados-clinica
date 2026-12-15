@@ -1,0 +1,194 @@
+{
+  "mes": "2026-12",
+  "temaBase": "marca",
+  "global": {
+    "dia": 11,
+    "aprobada": true,
+    "datos": {
+      "encabezado": "Gran apertura",
+      "titulo": "Enero 2027",
+      "promos": [],
+      "foto": "biblioteca/fotos/mujer.png"
+    },
+    "plantilla": "PromosApertura",
+    "apertura": true,
+    "textoFeed": "🦷✨ **¡Una nueva forma de sonreír está por llegar!**\n\nEn **OrthoPlace** estamos preparando un espacio especial para ti, donde tu sonrisa será nuestra prioridad. 💙\n\n🎉 **¡GRAN APERTURA EN ENERO 2027!**\n\n📲 ¡Síguenos y sé de los primeros en conocer nuestras promociones de inauguración!\n\n📅 **Reserva tu espacio:** 6261 8455\n\n**OrthoPlace — Tu lugar para una mejor sonrisa.**\n\n#OrthoPlaceSV #GranApertura #OrtodonciaSonsonate #BracketsSonsonate"
+  },
+  "entradas": [
+    {
+      "plantilla": "Anuncio",
+      "slug": "fecha-navidad",
+      "tema": "navidad",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "contenido": "fecha-navidad",
+      "datos": {
+        "etiqueta": "25 de diciembre",
+        "titulo": "Feliz Navidad",
+        "subtitulo": "Que sonrías mucho",
+        "texto": "En enero abrimos para cuidar tu sonrisa. ¡Te esperamos!",
+        "foto": "biblioteca/fotos/sonrisa-navidena-con-brackets-y-scrubs-azules.png",
+        "adorno": "navidad"
+      },
+      "dia": 23,
+      "textoFeed": "Feliz Navidad — Que sonrías mucho\n\nEn enero abrimos para cuidar tu sonrisa. ¡Te esperamos!\n\n📲 Reserva tu espacio: 6261 8455\n\n#OrthoPlacesv #Promociones  #OrtodonciaSonsonate #BracketsSonsonate"
+    },
+    {
+      "dia": 12,
+      "plantilla": "PromosApertura",
+      "slug": "apertura-semana-1",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "apertura-semana-1",
+      "base": "1ikl4v",
+      "datos": {
+        "encabezado": "Sonsonate",
+        "titulo": "Enero 2027",
+        "promos": [],
+        "foto": "biblioteca/fotos/mujer.png",
+        "frase": "Muy pronto"
+      },
+      "textoFeed": "🦷✨ **¡Una nueva forma de sonreír está por llegar!**\n\nEn **OrthoPlace** estamos preparando un espacio especial para ti, donde tu sonrisa será nuestra prioridad. 💙\n\n🎉 **¡GRAN APERTURA EN ENERO 2027!**\n\n📲 ¡Síguenos y sé de los primeros en conocer nuestras promociones de inauguración!\n\n📅 **Reserva tu espacio:** 6261 8455\n\n**OrthoPlace — Tu lugar para una mejor sonrisa.**\n\n#OrthoPlaceSV #GranApertura #OrtodonciaSonsonate #BracketsSonsonate",
+      "guion": {
+        "gancho.titulo": "¡Sonsonate!",
+        "gancho.frase": "Algo increíble está por llegar",
+        "cierre.titulo": "Reserva tu espacio y Prepárate para sonreír"
+      },
+      "vozGuion": {
+        "activa": true,
+        "frases": {
+          "gancho": "¡Sonsonate! Algo increíble está por llegar",
+          "cierre": "Reserva tu espacio y Prepárate para sonreír"
+        }
+      }
+    },
+    {
+      "dia": 14,
+      "plantilla": "PromosApertura",
+      "slug": "apertura-semana-2",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "apertura-semana-2",
+      "base": "1ikl4v",
+      "datos": {
+        "encabezado": "Sonsonate",
+        "titulo": "Enero 2027",
+        "promos": [],
+        "foto": "biblioteca/fotos/mujer2.png"
+      },
+      "textoFeed": "🦷✨ **¡Una nueva forma de sonreír está por llegar!**\n\nEn **OrthoPlace** estamos preparando un espacio especial para ti, donde tu sonrisa será nuestra prioridad. 💙\n\n🎉 **¡GRAN APERTURA EN ENERO 2027!**\n\n📲 ¡Síguenos y sé de los primeros en conocer nuestras promociones de inauguración!\n\n📅 **Reserva tu espacio:** 6261 8455\n\n**OrthoPlace — Tu lugar para una mejor sonrisa.**\n\n#OrthoPlaceSV #GranApertura #OrtodonciaSonsonate #BracketsSonsonate"
+    },
+    {
+      "dia": 21,
+      "plantilla": "PromosApertura",
+      "slug": "apertura-semana-3",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "apertura-semana-3",
+      "base": "1ikl4v",
+      "datos": {
+        "encabezado": "Próxima apertura",
+        "titulo": "Enero 2027",
+        "promos": [],
+        "foto": "biblioteca/fotos/sonrisa3.png"
+      },
+      "textoFeed": "✨ Próxima apertura · Enero 2027\n\n* Restricciones aplican\n\n📲 Reserva tu espacio: 6261 8455\n\n#OrthoPlacesv #Promociones  #OrtodonciaSonsonate #BracketsSonsonate"
+    },
+    {
+      "dia": 17,
+      "plantilla": "PromosApertura",
+      "slug": "apertura-reserva",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "apertura-reserva",
+      "base": "1ikl4v",
+      "datos": {
+        "encabezado": "Reserva tu espacio",
+        "titulo": "Enero 2027",
+        "promos": [],
+        "foto": "biblioteca/fotos/sonrisa2.png"
+      },
+      "textoFeed": "🦷✨ **¡Una nueva forma de sonreír está por llegar!**\n\nEn **OrthoPlace** estamos preparando un espacio especial para ti, donde tu sonrisa será nuestra prioridad. 💙\n\n🎉 **¡GRAN APERTURA EN ENERO 2027!**\n\n📲 ¡Síguenos y sé de los primeros en conocer nuestras promociones de inauguración!\n\n📅 **Reserva tu espacio:** 6261 8455\n\n**OrthoPlace — Tu lugar para una mejor sonrisa.**\n\n#OrthoPlaceSV #GranApertura #OrtodonciaSonsonate #BracketsSonsonate"
+    },
+    {
+      "dia": 22,
+      "plantilla": "PromosApertura",
+      "slug": "apertura-ya-casi",
+      "canales": [
+        "estado",
+        "publicacion"
+      ],
+      "variacion": "apertura-ya-casi",
+      "base": "1ikl4v",
+      "datos": {
+        "encabezado": "Ya casi abrimos",
+        "titulo": "Enero 2027",
+        "promos": [],
+        "foto": "biblioteca/fotos/joven-sonriente-con-brackets-y-blusa-rosa.png"
+      },
+      "textoFeed": "✨ Ya casi abrimos · Enero 2027\n\n* Restricciones aplican\n\n📲 Reserva tu espacio: 6261 8455\n\n#OrthoPlacesv #Promociones  #OrtodonciaSonsonate #BracketsSonsonate"
+    },
+    {
+      "dia": 29,
+      "plantilla": "PromosApertura",
+      "slug": "apertura-3",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "apertura-3",
+      "base": "1ikl4v",
+      "datos": {
+        "encabezado": "Falta poco",
+        "titulo": "Enero 2027",
+        "promos": [],
+        "foto": "biblioteca/fotos/sonrisa-navidena-con-brackets-y-scrubs-azules.png"
+      }
+    },
+    {
+      "dia": 30,
+      "plantilla": "PromosApertura",
+      "slug": "apertura-2",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "apertura-2",
+      "base": "1ikl4v",
+      "datos": {
+        "encabezado": "¡Casi listos!",
+        "titulo": "Enero 2027",
+        "promos": [],
+        "foto": "biblioteca/fotos/mujer.png"
+      }
+    },
+    {
+      "dia": 31,
+      "plantilla": "PromosApertura",
+      "slug": "apertura-1",
+      "canales": [
+        "estado"
+      ],
+      "variacion": "apertura-1",
+      "base": "1ikl4v",
+      "datos": {
+        "encabezado": "¡Nos vemos pronto!",
+        "titulo": "Enero 2027",
+        "promos": [],
+        "foto": "biblioteca/fotos/mujer.png"
+      }
+    }
+  ],
+  "enfoque": {
+    "texto": "Apertura de clinica",
+    "cta": "Reserva tu espacio"
+  }
+}

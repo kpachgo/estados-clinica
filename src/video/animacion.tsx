@@ -1,3 +1,4 @@
+import {useCapa} from './capas';
 import React, {createContext, useContext} from 'react';
 import {Easing, Internals, interpolate, Sequence, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 
@@ -101,24 +102,28 @@ const ParteAnimada: React.FC<ParteProps> = (props) => {
   const crece = latidos.reduce((a, s) => a + latido(f - s * fps), 0);
   if (crece) t.push(`scale(${1 + crece})`);
 
+  const capa = useCapa(nombre);
   const base: React.CSSProperties = children.props.style ?? {};
   const style: React.CSSProperties = {
     ...base,
+    ...capa.style,
     opacity: (base.opacity === undefined ? 1 : Number(base.opacity)) * opacity,
     transform: [...t, base.transform].filter(Boolean).join(' ') || undefined,
     clipPath: clipPath ?? base.clipPath,
   };
   return (
     <>
+      {/* Las repeticiones en un mismo punto del JSX necesitan una identidad por capa en la línea de tiempo. */}
       <Sequence
-        name={nombre}
+        name={capa.atributos['data-capa'] || nombre}
         from={inicio}
         durationInFrames={durationInFrames - inicio}
         layout="none"
-        _remotionInternalStack={_remotionInternalStack}
+        _remotionInternalStack={_remotionInternalStack && capa.atributos['data-capa']
+          ? `${_remotionInternalStack}\n${capa.atributos['data-capa']}` : _remotionInternalStack}
       />
       {/* data-parte: así la revisión sabe que el estilo llegó al elemento */}
-      {React.cloneElement(children, {style, 'data-parte': nombre} as Record<string, unknown>)}
+      {React.cloneElement(children, {style, ...capa.atributos, 'data-parte': nombre} as Record<string, unknown>)}
     </>
   );
 };

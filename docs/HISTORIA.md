@@ -613,3 +613,15 @@ Un comercial corto por escenas, armado solo con los datos de la pieza y con las 
 - Fotos de pacientes: si la clínica tiene la foto, ya tiene la autorización del paciente. El sistema no pide consentimiento (decisión del usuario).
 - Los testimonios son comentarios reales de pacientes: Claude no los inventa.
 - Descartado: la casilla de consentimiento.
+
+## 15-12-2026 · Narrador de Video con clips con ElevenLabs y Claude
+
+- **Conexión con ElevenLabs** (`#/elevenlabs`) permite guardar y probar la clave, escuchar voces y elegir
+  la voz por defecto y el modelo para todas las empresas de la PC. Solo se configura desde la computadora.
+  `elevenlabs.local.json` queda fuera de Git. La variable `ELEVENLABS_API_KEY` tiene prioridad.
+- El servidor vuelve a leer la configuración en cada uso. Guarda la lista de voces diez minutos. Si el video
+  tiene una voz antigua, usa la predeterminada o la primera disponible. Sin clave, avisa y genera el video sin voz.
+- El modelo inicial es `eleven_multilingual_v2`, con opción de usar `eleven_v4`. Cada frase se genera en orden
+  como WAV de 24 kHz. La ruta es `<empresa>/narraciones/<sha1(el|modelo|idVoz|texto)>.wav`. Repetir una frase
+  con la misma voz y modelo reutiliza el archivo. Se conserva la duración real para programar el video.
+- **Sugerir narración** usa `preguntarAClaude` de `panel/llenar.ts` con las instrucciones del rubro y de cada escena.

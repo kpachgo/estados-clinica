@@ -14,6 +14,7 @@ const ctx = require.context('@datos/meses', true, /calendario\.json$/);
 const meses = [...new Map(ctx.keys().map((k) => [ctx(k).mes, ctx(k) as Calendario])).values()].sort((a, b) =>
   a.mes.localeCompare(b.mes),
 );
+const ctxCapas = require.context('@datos/meses', true, /ajustes-video\/[^/]+\.json$/);
 // Los videos creados en el panel (datos/meses/AAAA-MM/salida/videos/videos.json)
 const ctxVideos = require.context('@datos/meses', true, /videos\.json$/);
 const videosDe = (mes: string): VideoGuardado[] => {
@@ -40,7 +41,14 @@ export const RemotionRoot: React.FC = () => (
       const videos = videosDe(cal.mes)
         .flatMap((v) => {
           const p = piezaDeVideo(cal, v.slug, v.formato);
-          return p ? [{p: {...p, props: propsDeVideo(cal, p, v.modo)}, id: idVideo(cal.mes, p, v.slug, v.modo)}] : [];
+          if (!p) return [];
+          const {slug, modo, formato, fecha} = v;
+          const nombre = `${slug}_${modo}_${formato}`;
+          const ruta = `./${cal.mes}/ajustes-video/${nombre}.json`;
+          const capas = ctxCapas.keys().includes(ruta) ? ctxCapas(ruta) : {};
+          const archivo = `meses/${cal.mes}/salida/videos/${nombre}.mp4`;
+          const edicion = {mes: cal.mes, slug, modo, formato, archivo, fecha};
+          return [{p: {...p, props: {...propsDeVideo(cal, p, modo), capas, edicion}}, id: idVideo(cal.mes, p, slug, modo)}];
         })
         .sort((a, b) => a.id.localeCompare(b.id));
       return (

@@ -18,6 +18,7 @@ const ESCALA = [69, 71, 73, 76, 78, 81, 83, 85]; // las notas de los efectos (ig
 
 // Todo lo que determina el sonido, ya en segundos: sirve para la caché (sha1) y para la síntesis.
 type Plan = {
+  canal?: 'musica' | 'efectos';
   DUR: number;
   GANCHO: number;
   OUTRO: number;
@@ -155,13 +156,13 @@ function sintetizar(p: Plan): Buffer {
     if (step % 2 === 1) add(musica, t, 0.06, hat(), 0.016, 0.25, 0.05);
     if (step === 0 || step === 3 || step === 6) add(musica, t, 0.42, (tt) => env(tt, 0.01, 0.25) * (Math.sin(2 * Math.PI * midi(BASS[c]) * tt) + 0.2 * Math.sin(4 * Math.PI * midi(BASS[c]) * tt)), 0.12, 0, 0);
   }
-  add(musica, p.GANCHO - 1.3, 1.3, whoosh(1.3, true), 0.05, 0, 0.3); // sube hacia el final del gancho
+  add(p.canal ? efectos : musica, p.GANCHO - 1.3, 1.3, whoosh(1.3, true), 0.05, 0, 0.3); // sube hacia el final del gancho
   // Cierre: el acorde de A add9 que resuena, el bombo, el pad y el whoosh. Si el cierre dura poco, se acorta el acorde.
   const acordeLen = Math.min(3, p.DUR - p.OUTRO);
   [45, 52, 57, 61, 64, 71].forEach((m, k) => add(musica, p.OUTRO, acordeLen, (t) => env(t, 0.01, 1.6) * Math.sin(2 * Math.PI * midi(m) * t) * (t > acordeLen - 0.4 ? 1 - (t - (acordeLen - 0.4)) / 0.4 : 1), 0.06, (k - 2.5) * 0.25, 0.7));
   add(musica, p.OUTRO, 0.6, kick, 0.3);
   pad(musica, p.OUTRO, 2.6, [45, 57, 64, 69], 0.05);
-  add(musica, p.OUTRO - 0.5, 0.6, whoosh(0.6, true), 0.045, 0, 0.3);
+  add(p.canal ? efectos : musica, p.OUTRO - 0.5, 0.6, whoosh(0.6, true), 0.045, 0, 0.3);
 
   // ---- efectos (no bajan con el narrador) ----
   for (const ini of p.clipsInicios) add(efectos, ini - 0.5, 0.5, whoosh(0.5, true), 0.03, 0, 0.3); // whoosh al cambiar de clip
@@ -178,6 +179,12 @@ function sintetizar(p: Plan): Buffer {
     for (let n = a, m = Math.min(N, a + rampaBaja); n < m; n++) curva[n] = 1 - (1 - BAJA_NARRADOR) * ((n - a) / rampaBaja);
     for (let n = a + rampaBaja; n < b; n++) curva[n] = BAJA_NARRADOR;
     for (let n = b, m = Math.min(N, b + rampaSube); n < m; n++) curva[n] = BAJA_NARRADOR + (1 - BAJA_NARRADOR) * ((n - b) / rampaSube);
+  }
+
+  // Para regular cada pista de Variaciones por separado, aislarla antes de la reverberación.
+  if (p.canal) {
+    const silenciar = p.canal === 'musica' ? efectos : musica;
+    for (const canal of [silenciar.l, silenciar.r, silenciar.wet]) canal.fill(0);
   }
 
   // ---- reverb: la música (ya con su curva) y los efectos comparten el mismo espacio ----
@@ -235,9 +242,15 @@ function asegurar(p: Plan): {ruta: string} {
 // ---- música de "Resaltar" y "Guion completo" (no VideoClips, que tiene la suya) ----
 // La casilla "🎵 Con música y efectos" de la ventana del video: arma el plan con los tiempos de la pieza y llama a la
 // misma síntesis. Resaltar usa las partes de siempre (PAPELES); el guion, sus escenas (src/video/escenas.ts).
-export function asegurarMusicaVideo(props: Pick<PiezaProps, 'modo' | 'datos' | 'cuenta'> & Partial<Pick<PiezaProps, 'plantilla'>>): {ruta: string} | null {
+export function asegurarMusicaVideo(props: Pick<PiezaProps, 'modo' | 'datos' | 'cuenta'> & Partial<Pick<PiezaProps, 'plantilla'>>, canal?: Plan['canal']): {ruta: string} {
   const p = props.modo === 'guion' ? planGuion(props.datos, props.cuenta, props.plantilla) : planResaltar();
-  return asegurar(p);
+  // En comerciales de dos escenas el cierre empieza justo donde terminaría el gancho.
+  // Dar entrada al ritmo antes de la transición y reservar el remate para el último tramo.
+  if (props.modo === 'guion' && p.GANCHO === p.OUTRO) {
+    p.GANCHO = 1.95;
+    p.OUTRO = p.DUR - 2;
+  }
+  return asegurar({...p, canal});
 }
 
 const RESALTAR_DUR = 12; // DURACION_RESALTAR / FPS (src/video/Video.tsx)

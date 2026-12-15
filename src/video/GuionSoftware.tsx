@@ -1,3 +1,4 @@
+import {EscenaVideo, filaEscena} from './capas';
 import React from 'react';
 import {AbsoluteFill, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {PiezaProps} from '../Pieza';
@@ -107,7 +108,7 @@ export const GuionSoftware: React.FC<PiezaProps> = ({plantilla, formato, datos, 
   const logoSeVa = interpolate(f, [cierreDesde, cierreDesde + Math.round(0.7 * fps)], [1, 0], clamp);
 
   const Contenido: React.FC<{datos: Record<string, any>; guion?: Record<string, string>}> = ({datos, guion}) => {
-    const {fps} = useVideoConfig();
+    const {fps, durationInFrames: duracion} = useVideoConfig();
     const T = textosGuion(datos, clinica, undefined, guion, plantilla);
     // Un texto vacío no sale (ni su espacio)
     const si = (clave: string, el: (texto: string) => React.ReactNode) => (T[clave] ? el(T[clave]) : null);
@@ -363,8 +364,8 @@ export const GuionSoftware: React.FC<PiezaProps> = ({plantilla, formato, datos, 
     return (
       <>
         {cuadrosDe(escenasDe(datos, undefined, plantilla), fps).map((x, i) => (
-          <Sequence key={x.clave} name={`${i + 1} · ${x.nombre}`} from={x.desde} durationInFrames={x.dur} layout="none">
-            {escena(x.clave, x.dur)}
+          <Sequence key={x.clave} name={`${i + 1} · ${x.nombre}`} from={x.desde} durationInFrames={x.dur} {...filaEscena(x.nombre, x.desde, x.dur, duracion)}>
+            <EscenaVideo.Provider value={x.nombre}>{escena(x.clave, x.dur)}</EscenaVideo.Provider>
           </Sequence>
         ))}
       </>

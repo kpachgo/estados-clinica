@@ -3,17 +3,17 @@
   "lema": "Tu lugar para una mejor sonrisa",
   "fuente": "Quicksand",
   "colores": {
-    "principal": "#2593D3",
+    "principal": "#2593d3",
     "oscuro": "#0F1B26",
     "acento": "#FFC93C"
   },
-  "telefono": "2400-0000",
-  "whatsapp": "7000-0000",
-  "correo": "correo@ejemplo.com",
-  "direccion": "Dirección de ejemplo, Local 1, Ciudad",
+  "telefono": "",
+  "whatsapp": "6261 8455",
+  "correo": "orthoplacesv@gmail.com",
+  "direccion": "",
   "redes": {
     "facebook": "OrthoPlace",
-    "instagram": "@orthoplace"
+    "instagram": "@orthoplacesv"
   },
   "pagos": "Aceptamos efectivo, tarjeta y transferencia",
   "restricciones": "Restricciones aplican",
@@ -46,5 +46,6 @@
       3,
       5
     ]
-  }
+  },
+  "hashtags": "#OrthoPlacesv"
 }

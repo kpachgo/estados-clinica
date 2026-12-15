@@ -10,7 +10,7 @@ import {EMPRESAS, crearEmpresa, elegirEmpresa, listarEmpresas} from './empresa';
 import {CAMBIO_DE_EMPRESA} from './iniciar';
 import {servirArchivo} from './archivos';
 import {
-  MODOS_VIDEO,
+  MODOS_VIDEO, leerCapas, rutaCapas,
   archivoVideo,
   carpetaSalida,
   carpetaVideos,
@@ -24,9 +24,15 @@ import {
   videosDelMes,
 } from './exportar';
 import {Calendario, NOMBRES_MES, clinicaDelMes, piezaDeVideo, propsDeVideo} from '../src/lib/calendario';
-import {asegurarMusica, asegurarMusicaVideo} from './musica'; // clips: la música de fondo sintetizada · música: la de Resaltar y Guion
-import {asegurarNarracion, chatterboxDisponible, narracionesDe, sugerirNarracion, vocesDisponibles} from './narracion'; // clips: el narrador con voz (Chatterbox + DeepSeek)
+import {bibliotecaAudio, crearAudio, mezclaVideo, plan as planAudio, seleccionAnterior, validarBanda, faltantes} from './mezcla';
+import {asegurarMusica} from './musica'; // clips: la música de fondo sintetizada · música: la de Resaltar y Guion
+import {
+  asegurarNarracion, estadoVoz, guardarClaveVoz, narracionesDe, narradorDisponible, narrarGuion, RequiereGeneracion, sugerirGuion,
+  probarVoz, sugerirNarracion, vocesDisponibles,
+} from './narracion';
 import {revisarNarracion} from '../src/clips/guias'; // clips: alarga el cierre o detiene si la voz no cabe
+import {validarCapas} from '../src/video/capas';
+import {fraseInicial} from '../src/video/voz-guion';
 import {FPS, camposDe, cuadrosDe, escenasDe} from '../src/video/escenas';
 import {temas} from '../src/marca/temas';
 import {DISENOS_PROMO} from '../src/plantillas/disenos';
@@ -215,6 +221,20 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       if (typeof d?.nombre !== 'string' || typeof d?.colores !== 'object') return responder(res, 400, {error: 'Faltan el nombre o los colores'});
       escribirJson(CLINICA, d);
       return responder(res, 200, {ok: true});
+    }
+  }
+
+  // Una clave de ElevenLabs para todas las empresas de esta PC.
+  if (r === '/api/elevenlabs' || r === '/api/elevenlabs/probar') {
+    if (!deEstaPC(req)) return responder(res, 403, {error: 'Solo desde la computadora'});
+    if (r === '/api/elevenlabs/probar' && m === 'POST') return responder(res, 200, await probarVoz());
+    if (r === '/api/elevenlabs' && (m === 'GET' || m === 'PUT')) {
+      try {
+        if (m === 'PUT') guardarClaveVoz(await leerCuerpo(req));
+        return responder(res, 200, await estadoVoz());
+      } catch (e: any) {
+        return responder(res, 400, {error: e.message});
+      }
     }
   }
 
@@ -432,14 +452,26 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
   }
 
   // Las escenas del guion con sus textos (los campos del editor del panel) y el cuadro de cada una para su miniatura
-  if (r === '/api/guion' && m === 'POST') {
-    const {datos, cuenta, plantilla, ctaMes} = await leerCuerpo(req);
+  if ((r === '/api/guion' || r === '/api/guion/sugerir') && m === 'POST') {
+    const {datos, cuenta, plantilla, ctaMes, guion} = await leerCuerpo(req);
     const campos = camposDe(datos ?? {}, conCta(leerJson(CLINICA), ctaMes), Number(cuenta) || undefined, plantilla);
     const escenas = cuadrosDe(escenasDe(datos ?? {}, Number(cuenta) || undefined, plantilla), FPS).map((x) => ({
       ...x,
       cuadro: x.desde + x.dur - 12, // ya con todo adentro, antes de que empiece a irse
-      campos: campos[x.clave],
+      campos: campos[x.clave] ?? [],
+      frase: fraseInicial(x.clave, campos[x.clave] ?? [], guion),
     }));
+    if (r === '/api/guion/sugerir') {
+      try {
+        const frases = await sugerirGuion(escenas.map((e) => ({
+          clave: e.clave, segundos: e.segundos,
+          texto: e.campos.map((c) => guion?.[c.clave] ?? c.auto).filter(Boolean).join(' · '),
+        })));
+        return responder(res, 200, {frases});
+      } catch (e: any) {
+        return responder(res, 400, {error: 'No se pudo pedir la narración a Claude: ' + e.message});
+      }
+    }
     return responder(res, 200, {escenas});
   }
 
@@ -488,15 +520,56 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     return;
   }
 
+  // La primera consulta solo usa archivos existentes. Las rutas se resuelven en el servidor.
+  if ((r === '/api/audio-video' || r === '/api/biblioteca-audio') && m === 'POST') {
+    if (!req.headers['content-type']?.startsWith('application/json') ||
+        (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) {
+      return responder(res, 403, {error: 'Abre el panel local para preparar audio.'});
+    }
+    const {modo, datos, plantilla, cuenta, vozGuion, banda: seleccion, autorizar, tipo, estilo} = await leerCuerpo(req);
+    if (!MODOS_VIDEO.includes(modo) || !datos || !plantilla || plantilla === 'VideoClips') {
+      return responder(res, 400, {error: 'Elige una variación para escuchar la mezcla.'});
+    }
+    try {
+      const banda = validarBanda(seleccion);
+      const props: ReturnType<typeof propsDeVideo> = {modo, datos, plantilla, cuenta: Number(cuenta) || undefined, formato: 'estado', tema: ''};
+      if (r === '/api/biblioteca-audio') {
+        if (tipo && autorizar !== true) return responder(res, 400, {error: 'Confirma el consumo de créditos.'});
+        const id = tipo ? await crearAudio(props, tipo, estilo) : undefined;
+        return responder(res, 200, {id, lista: bibliotecaAudio(), segundos: planAudio(props).duracion});
+      }
+      const faltan = faltantes(props, banda);
+      if (modo === 'guion' && vozGuion?.activa && !(banda && 'origen' in banda && banda.voz === 0)) {
+        try {
+          props.audioGuion = await narrarGuion(props, vozGuion, () => {}, autorizar === true);
+        } catch (e) {
+          if (!(e instanceof RequiereGeneracion)) throw e;
+          faltan.push('frases de voz nuevas');
+        }
+      }
+      if (faltan.length && autorizar !== true) return responder(res, 200, {faltan});
+      return responder(res, 200, {ruta: await mezclaVideo(props, banda, autorizar === true)});
+    } catch (e: any) {
+      return responder(res, 400, {error: e.message});
+    }
+  }
+
   // Videos (paso 2): GET los hechos del mes y cómo va el que se está haciendo; POST hace uno con el calendario guardado
   if (r === '/api/videos') {
     const mes = url.searchParams.get('mes') ?? '';
     if (!MES.test(mes) || !fs.existsSync(rutaMes(mes))) return responder(res, 404, {error: 'Ese mes no existe'});
     const cal: Calendario = leerJson(rutaMes(mes));
     const clinica = clinicaDelMes(leerJson(CLINICA), cal);
-    if (m === 'GET') return responder(res, 200, {trabajo: grabacion?.mes === mes ? grabacion : null, videos: videosDelMes(mes, cal, clinica)});
+    if (m === 'GET') {
+      const videos = videosDelMes(mes, cal, clinica).map(v => {
+        if (!v.banda || 'origen' in v.banda) return v;
+        const pieza = piezaDeVideo(cal, v.slug, v.formato);
+        return pieza ? {...v, banda: seleccionAnterior(propsDeVideo(cal, pieza, v.modo), v.banda)} : v;
+      });
+      return responder(res, 200, {mezclaDisponible: true, bibliotecaDisponible: true, trabajo: grabacion?.mes === mes ? grabacion : null, videos});
+    }
     if (m === 'POST') {
-      const {slug, formato, modo, musica} = await leerCuerpo(req); // música: la casilla "🎵 Con música y efectos"
+      const {slug, formato, modo, musica, banda: seleccion} = await leerCuerpo(req); // música: la casilla "🎵 Con música y efectos"
       if (typeof slug !== 'string' || !/^[a-z0-9-]+$/.test(slug) || !MODOS_VIDEO.includes(modo) || !['estado', 'publicacion'].includes(formato)) {
         return responder(res, 400, {error: 'Faltan la pieza, el tamaño o el tipo de video'});
       }
@@ -506,19 +579,32 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       await motorListo;
       if (!motor) return responder(res, 503, {error: `El motor no arrancó: ${errorMotor}`});
       const archivo = archivoVideo(slug, modo, formato);
-      const firma = firmaVideo(cal, p, clinica, modo, musica === true ? true : undefined); // música: la firma lleva musica:true si se pidió
-      const props = propsDeVideo(cal, p, modo);
+      let banda;
+      try {
+        banda = musica === true && p.props.plantilla !== 'VideoClips' ? validarBanda(seleccion) : undefined;
+      } catch (e: any) {
+        return responder(res, 400, {error: e.message});
+      }
+      const firma = firmaVideo(cal, p, clinica, modo, musica === true, banda);
+      const props = {...propsDeVideo(cal, p, modo), capas: leerCapas(mes, archivo)};
+      if (faltantes(props, banda).length) return responder(res, 400, {error: 'Primero prepara la mezcla de ElevenLabs.'});
       const esVideoClips = props.plantilla === 'VideoClips'; // clips
-      // clips: se responde 202 enseguida (la voz puede tardar ~20 s en cargar el modelo) y la voz + el video se hacen después,
+      const muda = banda && 'origen' in banda && banda.voz === 0;
+      const comercial = modo === 'guion' && !esVideoClips && !muda ? cal.entradas[p.entrada]?.vozGuion : undefined;
+      // clips: se responde 202 enseguida y la voz + el video se hacen después,
       // sin esperar: el panel pregunta el avance y puede decir "frase 2 de 5" en vez de quedarse en 0 %.
-      const g: Grabacion = (grabacion = {mes, slug, formato, modo, corriendo: true, progreso: 0, paso: esVideoClips ? 'voz' : 'video'}); // clips
+      const g: Grabacion = (grabacion = {mes, slug, formato, modo, corriendo: true, progreso: 0, paso: esVideoClips || comercial?.activa ? 'voz' : 'video'}); // clips
       fs.mkdirSync(carpetaVideos(mes), {recursive: true});
       (async () => {
-        if (esVideoClips) { // clips: las voces del narrador (Chatterbox) y la música de fondo sintetizada
-          const falta = chatterboxDisponible(); // clips
+        if (comercial?.activa) {
+          props.audioGuion = await narrarGuion(props, comercial, (frase, frases) => Object.assign(g, {frase, frases}), !banda || ('origen' in banda && banda.origen === 'local'));
+          g.paso = 'video';
+        }
+        if (esVideoClips) { // clips: las voces del narrador (ElevenLabs) y la música de fondo sintetizada
+          const falta = narradorDisponible(); // clips
           const tieneFrases = Object.values(props.datos.clips ?? {}).some((c: any) => c?.narracion) || Boolean(props.datos.cierreNarracion); // clips
-          if (!falta.ok && tieneFrases) { // clips: sin Chatterbox y con frases, el video se hace sin voz (no falla)
-            g.aviso = 'Se hizo sin voz: el narrador no está instalado en esta PC.'; // clips
+          if (!falta.ok && tieneFrases) { // clips: sin clave y con frases, el video se hace sin voz (no falla)
+            g.aviso = 'Se hizo sin voz: falta la clave de ElevenLabs en esta PC.'; // clips
           } else { // clips
             props.datos = await narracionesDe(props.datos, (frase, frases) => Object.assign(g, {frase, frases})); // clips
             const rv = revisarNarracion(props.datos); // clips: si la voz no cabe, alarga el cierre o detiene con un mensaje
@@ -529,16 +615,16 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
           const m = asegurarMusica(props.datos); // clips
           if (m) props.datos = {...props.datos, musicaAudio: m.ruta}; // clips
           g.paso = 'video'; // clips
-        } else if (musica === true) { // música: la misma música sintetizada de los clips, para Resaltar y Guion completo
+        } else if (musica === true) {
           g.paso = 'musica'; // música
-          const m = asegurarMusicaVideo(props); // música
-          if (m) props.musicaAudio = m.ruta; // música
+          props.musicaAudio = await mezclaVideo(props, banda);
+          props.audioGuion = undefined; // La voz ya está en la mezcla.
           g.paso = 'video'; // música
         }
         await motor.grabar({...props, clinica}, path.join(carpetaVideos(mes), archivo), (x) => (g.progreso = x));
       })().then(
         () => {
-          guardarVideo(mes, archivo, {slug, modo, formato, firma, fecha: new Date().toISOString(), ...(musica === true ? {musica: true} : {})}); // música: solo true se guarda
+          guardarVideo(mes, archivo, {slug, modo, formato, firma, fecha: new Date().toISOString(), ...(musica === true ? {musica: true, banda} : {})}); // música: solo true se guarda
           g.corriendo = false;
         },
         (e) => {
@@ -559,21 +645,27 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     }
   }
 
-  // Narrador de "Video con clips" (clips): generar una frase con Chatterbox (▶ Escuchar) y pedir frases a DeepSeek
+  // Narrador de Video con clips
   if (r === '/api/narracion' && m === 'POST') {
-    const {texto, voz, maxSegundos} = await leerCuerpo(req);
+    const {texto, voz} = await leerCuerpo(req);
     if (typeof texto !== 'string' || !texto.trim()) return responder(res, 400, {error: 'Falta el texto de la narración'});
-    const n = await asegurarNarracion(texto.trim(), typeof voz === 'string' ? voz : 'neutra', Number(maxSegundos) || undefined);
-    return responder(res, 200, n);
+    try {
+      return responder(res, 200, await asegurarNarracion(texto.trim(), typeof voz === 'string' ? voz : undefined));
+    } catch (e: any) {
+      return responder(res, 400, {error: e.message});
+    }
   }
 
-  // Las voces del narrador (clips): 'neutra' primero y después cada <chatterbox>/voces/<id>.wav. Trae también si
-  // Chatterbox está instalado en esta PC y, si no, el motivo, para que el panel desactive la voz sin romper lo demás.
   if (r === '/api/voces' && m === 'GET') {
-    const falta = chatterboxDisponible(); // clips
-    return responder(res, 200, falta.ok
-      ? {voces: vocesDisponibles(), disponible: true} // clips
-      : {voces: vocesDisponibles(), disponible: false, motivo: falta.motivo}); // clips
+    try {
+      const estado = narradorDisponible();
+      if (!estado.ok) return responder(res, 200, {voces: [], disponible: false, motivo: estado.motivo});
+      const voces = await vocesDisponibles();
+      if (!voces.length) throw new Error('No hay voces en tu cuenta de ElevenLabs.');
+      return responder(res, 200, {voces, disponible: true});
+    } catch (e: any) {
+      return responder(res, 200, {voces: [], disponible: false, motivo: e.message});
+    }
   }
 
   if (r === '/api/sugerir-narracion' && m === 'POST') {
@@ -582,14 +674,60 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     return responder(res, 200, await sugerirNarracion(datos, typeof clave === 'string' ? clave : undefined));
   }
 
-  // Abre el estudio de Remotion si no está abierto y dice dónde está (el panel abre la pestaña)
-  if (r === '/api/estudio' && m === 'POST') {
-    if (!(await ocupado(PUERTO_ESTUDIO))) {
-      // ponytail: un estudio abierto a mano con otra empresa no se detecta; se cierra solo el que abrió este panel
-      estudio = spawn('npm', ['run', 'estudio', '--', '--no-open'], {cwd: RAIZ, shell: true, stdio: 'ignore', windowsHide: true});
-      for (let i = 0; i < 120 && !(await ocupado(PUERTO_ESTUDIO)); i++) await new Promise((ok) => setTimeout(ok, 500));
+  // Studio edita un archivo por video y formato, separado del borrador del calendario.
+  if (r === '/api/capas-video') {
+    const origen = req.headers.origin;
+    if (!deEstaPC(req) || !origen || !['http://localhost:3100', 'http://127.0.0.1:3100'].includes(origen)) {
+      return responder(res, 403, {error: 'Solo desde el estudio local.'});
     }
-    return responder(res, 200, {url: `http://localhost:${PUERTO_ESTUDIO}`});
+    res.setHeader('Access-Control-Allow-Origin', origen);
+    res.setHeader('Access-Control-Allow-Methods', 'PUT');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (m === 'OPTIONS') return responder(res, 200, {});
+    if (m !== 'PUT') return responder(res, 405, {error: 'Método no permitido.'});
+    const {empresa, mes, slug, modo, formato, capas, base} = await leerCuerpo(req);
+    if (empresa !== EMPRESA) return responder(res, 409, {error: 'Abre el panel de la misma empresa que el estudio.'});
+    if (!MES.test(mes) || !/^[a-z0-9-]+$/.test(slug) || !MODOS_VIDEO.includes(modo) ||
+        !['estado', 'publicacion'].includes(formato) || !fs.existsSync(rutaMes(mes)) ||
+        !piezaDeVideo(leerJson(rutaMes(mes)), slug, formato)) {
+      return responder(res, 400, {error: 'No se encontró la pieza.'});
+    }
+    const archivo = archivoVideo(slug, modo, formato);
+    if (JSON.stringify(leerCapas(mes, archivo)) !== JSON.stringify(base)) {
+      return responder(res, 409, {error: 'Otra ventana cambió este video. Recarga antes de editar.'});
+    }
+    let ajustes;
+    try { ajustes = validarCapas(capas); }
+    catch (e: any) { return responder(res, 400, {error: e.message}); }
+    const ruta = rutaCapas(mes, archivo);
+    fs.mkdirSync(path.dirname(ruta), {recursive: true});
+    escribirJson(ruta, ajustes);
+    return responder(res, 200, {ok: true});
+  }
+
+  if (r === '/api/estudio' && m === 'POST') {
+    const url = 'http://localhost:' + PUERTO_ESTUDIO;
+    const listo = async () => {
+      try {
+        const pagina = await fetch(url, {signal: AbortSignal.timeout(1500)});
+        return pagina.ok && (await pagina.text()).includes('__remotion_favicon');
+      } catch { return false; }
+    };
+    if (!(await listo())) {
+      if (!estudio || estudio.exitCode !== null) {
+        estudio = spawn('npm', ['run', 'estudio', '--', '--no-open'], {
+          cwd: RAIZ, shell: true, stdio: 'ignore', windowsHide: true,
+          env: {...process.env, EMPRESA, REMOTION_PUERTO_PANEL: String(req.socket.localPort)},
+        });
+        estudio.on('error', () => { estudio = null; });
+      }
+      for (let i = 0; i < 60 && estudio?.exitCode === null; i++) {
+        await new Promise((ok) => setTimeout(ok, 500));
+        if (await listo()) return responder(res, 200, {url});
+      }
+      return responder(res, 503, {error: 'Studio no arrancó en el puerto 3100. Revisa npm run estudio.'});
+    }
+    return responder(res, 200, {url});
   }
 
   // Abre la carpeta del mes en el Explorador de Windows
@@ -635,6 +773,9 @@ const servidor = http.createServer(async (req, res) => {
     if (url.pathname === '/clips.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'clips.js'); // clips
     if (url.pathname === '/hoy.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'hoy.js');
     if (url.pathname === '/portadas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'portadas.js');
+    if (url.pathname === '/biblioteca-audio.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'biblioteca-audio.js');
+    if (url.pathname === '/voz-guion.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'voz-guion.js');
+    if (url.pathname === '/elevenlabs.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'elevenlabs.js');
     if (url.pathname === '/meta.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'meta.js');
     if (url.pathname === '/empresas.js') return servirArchivo(res, path.join(RAIZ, 'panel'), 'empresas.js');
     responder(res, 404, {error: 'No existe'});

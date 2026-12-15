@@ -56,13 +56,12 @@ export const GUIAS: Guia[] = [
 ];
 
 // Los datos de una pieza con plantilla 'VideoClips' (entrada.datos)
-// La voz del narrador: el id de una voz de herramientas/chatterbox/voces/<id>.wav, o 'neutra' (la voz propia de
-// Chatterbox). Ya no es una lista fija: el usuario agrega voces poniendo el WAV en esa carpeta (panel/narracion.ts).
+// El voice_id de una voz de la cuenta de ElevenLabs.
 export type Voz = string;
 export type DatosClip = {
   texto?: string; // máx ~7 palabras, admite *x* en el color de la marca
   posicion?: 'arriba' | 'abajo'; // por defecto 'abajo'
-  narracion?: string; // lo que dice el narrador en este espacio (amplía el texto en pantalla); lo sugiere DeepSeek
+  narracion?: string; // lo que dice el narrador en este espacio (amplía el texto en pantalla); lo sugiere Claude
   audio?: string; // ruta del WAV generado (narraciones/<hash>.wav); la pone el servidor al grabar el video
   audioSeg?: number; // la duración del audio en segundos
 };
@@ -76,7 +75,7 @@ export type DatosVideoClips = {
   cierreTitulo?: string; // por defecto: src/lib/rubros.ts → videoClipsTitulo
   cta?: string; // por defecto: src/lib/rubros.ts → videoClipsCta
   fondo?: 'claro' | 'noche'; // el cierre y los huecos sin clip; por defecto 'noche'
-  voz?: Voz; // la voz del narrador (una voz de la carpeta de Chatterbox); por defecto 'neutra'
+  voz?: Voz; // voice_id de ElevenLabs; si falta, se usa la voz por defecto de la PC
   sonidoClip?: 'normal' | 'bajo' | 'mudo'; // el volumen del clip mientras habla el narrador; por defecto 'bajo'
   musica?: 'normal' | 'baja' | 'no'; // la música de fondo sintetizada; por defecto 'baja'
   musicaAudio?: string; // ruta del WAV de la música (musica/<hash>.wav); la pone el servidor al grabar el video

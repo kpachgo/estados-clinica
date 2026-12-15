@@ -1,10 +1,13 @@
 import React, {useState} from 'react';
-import {Audio, Sequence, staticFile, useVideoConfig} from 'remotion';
+import {EditorCapas} from './EditorCapas';
+import {AjustesVideo} from './capas';
+import {Audio, Sequence, staticFile, useVideoConfig, getRemotionEnvironment} from 'remotion';
 import {Pieza, PiezaProps} from '../Pieza';
 import {EnVideo, RegistroPartes} from './animacion';
 import {RevisionVideo} from './RevisionVideo';
 import {Guion, duracionGuion} from './Guion';
 import {GuionSoftware} from './GuionSoftware';
+import {volumenGuion, type AudioGuion} from './voz-guion';
 import {FPS, PLANTILLAS_SOFTWARE} from './escenas';
 import {VideoClipsVideo} from '../clips/VideoClips'; // clips
 import {duracionClips} from '../clips/guias'; // clips
@@ -17,20 +20,35 @@ export const duracionVideo = (p: PiezaProps) =>
   p.plantilla === 'VideoClips' ? duracionClips(p.datos) : // clips: el video de clips dura sus espacios
     p.modo === 'guion' ? duracionGuion(p.datos, FPS, p.cuenta, p.plantilla) : DURACION_RESALTAR;
 
-// La música de fondo sintetizada (panel/musica.ts) de Resaltar y Guion completo: suena todo el video a 0.9, como en
-// los clips. VideoClips ya tiene su música dentro de su propio componente; fuera de un video no hay musicaAudio.
-const MusicaVideo: React.FC<{musicaAudio?: string}> = ({musicaAudio}) => {
+// Resaltar mantiene la música a 0.9. En Guion completo baja mientras habla el narrador.
+// VideoClips mezcla su propio audio.
+const MusicaVideo: React.FC<{musicaAudio?: string; pistas?: AudioGuion[]}> = ({musicaAudio, pistas}) => {
   const {durationInFrames} = useVideoConfig();
   if (!musicaAudio) return null;
   return (
     <Sequence name="Música" from={0} durationInFrames={durationInFrames} layout="none">
-      <Audio src={staticFile(musicaAudio)} volume={0.9} />
+      <Audio src={staticFile(musicaAudio)} volume={pistas?.length ? (f) => volumenGuion(f, pistas) : 0.9} />
     </Sequence>
   );
 };
 
 // Con props.revisar (npm run revisar) no lleva las marcas de las imágenes: revisa el video (RevisionVideo)
-export const Video: React.FC<PiezaProps> = ({revisar, ...props}) => {
+export const Video: React.FC<PiezaProps> = (props) => {
+  const {edicion, capas = {}} = props;
+  const {isStudio, isRendering} = getRemotionEnvironment();
+  if (props.plantilla === 'VideoClips') return <ContenidoVideo {...props} />;
+  const contenido = <>
+    <ContenidoVideo {...props} />
+    {/* Studio usa solo el audio de la última exportación. El panel vuelve a mezclar los WAV al generar. */}
+    {edicion && <Audio src={staticFile(edicion.archivo)} name="Audio del MP4" />}
+  </>;
+  if (edicion && isStudio && !isRendering) {
+    return <EditorCapas key={edicion.archivo} video={edicion} inicial={capas}>{contenido}</EditorCapas>;
+  }
+  return <AjustesVideo.Provider value={capas}>{contenido}</AjustesVideo.Provider>;
+};
+
+const ContenidoVideo: React.FC<PiezaProps> = ({revisar, ...props}) => {
   const [partes] = useState(() => new Set<string>());
   if (props.plantilla === 'VideoClips') { // clips: su video es el de los clips, en cualquier modo
     return (
@@ -45,7 +63,12 @@ export const Video: React.FC<PiezaProps> = ({revisar, ...props}) => {
     return (
       <EnVideo.Provider value={true}>
         <GuionAUsar {...props} revisar={revisar} />
-        <MusicaVideo musicaAudio={props.musicaAudio} /> {/* música */}
+        <MusicaVideo musicaAudio={props.musicaAudio} pistas={props.audioGuion} />
+        {props.audioGuion?.map(({inicio, dur, ruta}) => (
+          <Sequence key={inicio} from={inicio} durationInFrames={dur} layout="none" name="Voz comercial">
+            <Audio src={staticFile(ruta)} volume={0.9} />
+          </Sequence>
+        ))}
       </EnVideo.Provider>
     );
   }

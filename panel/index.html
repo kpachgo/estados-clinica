@@ -152,6 +152,13 @@
   dialog.ampliada img { max-height: 94vh; max-width: 94vw; display: block; border-radius: 10px; }
   /* Videos (abrirVideo y Variaciones) */
   dialog.video { width: min(980px, 94vw); }
+  .biblioteca-audio { margin: 10px 0; padding: 14px; border: 1px solid var(--borde); border-radius: 12px; }
+  .biblioteca-audio .fila-video select { flex: 1; min-width: 130px; width: auto; }
+  .biblioteca-audio details { margin: 14px 0 8px; padding: 10px; background: #f2f7fb; border-radius: 8px; }
+  .biblioteca-audio summary { cursor: pointer; font-weight: 600; }
+  .biblioteca-audio .volumen-audio { display: grid; grid-template-columns: 62px 1fr 46px; align-items: center; gap: 10px; margin: 10px 0; }
+  .volumen-audio input { padding: 0; accent-color: #198dd0; width: 100%; }
+  .volumen-audio b { text-align: right; font-variant-numeric: tabular-nums; }
   .video-cuerpo { display: flex; gap: 26px; align-items: flex-start; flex-wrap: wrap; }
   .video-cuerpo > div:first-child { flex: 1; min-width: 300px; }
   .video-cuerpo video { max-height: 68vh; max-width: 100%; border-radius: 10px; background: #000; display: block; }
@@ -923,7 +930,7 @@ function ampliar(url) {
 // ---------- Videos (src/video) ----------
 const TIPOS_VIDEO = [
   ['resaltar', 'Resaltar', 'La misma pieza, con sus partes entrando animadas y luego saltando · 12 s'],
-  ['guion', 'Guion completo', 'Un comercial corto por escenas: gancho, la promo o la lista, el precio y el cierre · 15 s (la cuenta regresiva, 10 s)'],
+  ['guion', 'Guion completo', 'Comercial por escenas con voz opcional de ElevenLabs. La duración depende del guion.'],
 ];
 // Las plantillas de software tienen su propio "Guion completo" (src/video/GuionSoftware.tsx: dolor → beneficio → oferta → botón)
 const SOFTWARE_GUION = ['Beneficio', 'Comparativo', 'Opciones', 'Funcion', 'Lista', 'Mosaico', 'Demo', 'Consejo', 'Novedades'];
@@ -944,7 +951,7 @@ async function abrirEstudio(id) {
   if (w) w.document.body.textContent = 'Abriendo el estudio de Remotion…';
   try {
     const {url} = await api('/api/estudio', {method: 'POST'});
-    if (w) w.location = `${url}/${id}`;
+    if (w) w.location = `${url}/${id}?panel=${location.port}`;
   } catch (e) {
     if (w) w.close();
     avisar('No se pudo abrir el estudio: ' + e.message);
@@ -967,7 +974,7 @@ async function borrarVideo(mes, z) {
 // `alCambiar(videos)` avisa a la pantalla cuando hay uno nuevo. `guion` (opcional) deja editar los textos del guion:
 // {entrada (donde quedan, en entrada.guion), cuenta, pieza() (plantilla, tema y datos del borrador), cambio()}.
 async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, antes, alCambiar, guion, plantilla}) {
-  let {videos, trabajo} = await api(`/api/videos?mes=${mes}`);
+  let {videos, trabajo, bibliotecaDisponible} = await api(`/api/videos?mes=${mes}`);
   let tam = canales.includes(formato) ? formato : canales[0];
   // clips: VideoClips tiene un solo tipo, "Video con clips" (por dentro modo guion), y no edita los textos del guion
   const clipsTipos = TIPOS_VIDEO_PARA && plantilla ? TIPOS_VIDEO_PARA(plantilla) : null;
@@ -977,6 +984,10 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
   let modo = pedido ?? videoDe(videos, slug, tam)?.modo ?? (clipsTipos ? clipsTipos[0][0] : 'resaltar'); // abre en el que se pidió o en el que ya tiene
   if (!tipos.some((t) => t[0] === modo)) modo = tipos[0][0];
   let musica = videoDe(videos, slug, tam, modo)?.musica ?? false; // música: arranca con lo del video ya hecho de ese tamaño y tipo, o sin marcar
+  let banda = videoDe(videos, slug, tam, modo)?.banda;
+  let biblioteca;
+  let preparando = false;
+  const $previa = h('div', {role: 'status'});
   const dlg = h('dialog', {class: 'video'});
   const $opciones = h('div');
   const $accion = h('div', {class: 'fila-video', style: 'margin-top:18px'});
@@ -986,6 +997,40 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
   // Los textos del guion: plegados (casi siempre se deja como está), con una línea de lo que dirá el video. Abiertos,
   // cada escena con su miniatura y sus textos. Solo los textos: las escenas no cambian. Lo cambiado queda en
   // entrada.guion (solo lo que difiere del automático; "" = ese texto no sale) y se guarda con la variación.
+  const pedidoGuion = () => ({
+    datos: guion.pieza().datos, cuenta: guion.cuenta, plantilla: guion.pieza().plantilla,
+    ctaMes: enfoqueMes.cta || undefined, guion: guion.entrada.guion,
+  });
+  if (guion && !clipsTipos && typeof editorVozGuion !== 'function') {
+    avisar('Reinicia el panel con npm run dev y recarga la página para usar la voz comercial.');
+    return;
+  }
+  const comercial = guion && !clipsTipos ? editorVozGuion(guion, pedidoGuion, () => { limpiarPrevia(); pintarAccion(); }) : null;
+  const conVoz = () => modo === 'guion' && comercial?.activa() && !(musica && banda?.voz === 0);
+  if (comercial && bibliotecaDisponible && typeof bibliotecaDeVideo === 'function') {
+    const catalogo = await api('/api/biblioteca-audio', json('POST', {...pedidoGuion(), modo: tipos.length > 1 ? 'guion' : 'resaltar'}));
+    biblioteca = bibliotecaDeVideo({
+      catalogo, pedido: pedidoGuion, dialogo: dlg, previa: $previa, escuchar: escucharMezcla,
+      detener: () => { comercial.detener(); dlg.querySelector('video')?.pause(); },
+      seleccionar: (ajuste) => {
+        banda = ajuste;
+        limpiarPrevia();
+        pintarAccion();
+        const estado = $hecho.querySelector('.chip');
+        if (estado) {
+          const z = videoDe(videos, slug, tam, modo);
+          const coincide = z?.alDia && z.musica && JSON.stringify(z.banda) === JSON.stringify(banda);
+          estado.className = 'chip ' + (coincide ? 'ok' : 'aviso');
+          estado.textContent = coincide ? '✓ Al día con la pieza' : '⚠ El MP4 guardado es anterior a los cambios';
+        }
+      },
+      bloquear: (valor) => {
+        if (valor) { comercial.detener(); limpiarPrevia(); }
+        preparando = $opciones.inert = valor;
+        pintarAccion();
+      },
+    });
+  }
   const $textos = h('div');
   let textosAbiertos = false;
   let escenasGuion = null; // de /api/guion: [{clave, nombre, segundos, cuadro, campos: [{clave, etiqueta, auto}]}]
@@ -994,8 +1039,9 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
   async function pintarTextos() {
     if (modo !== 'guion' || !guion) return poner($textos);
     try {
-      escenasGuion ??= (await api('/api/guion', json('POST', {datos: guion.pieza().datos, cuenta: guion.cuenta, plantilla: guion.pieza().plantilla, ctaMes: enfoqueMes.cta || undefined}))).escenas;
+      escenasGuion ??= (await api('/api/guion', json('POST', pedidoGuion()))).escenas;
     } catch (e) { return poner($textos, h('p', {class: 'problema'}, 'No se pudieron leer los textos del guion: ' + e.message)); }
+    if (modo !== 'guion') return;
     const propios = guion.entrada.guion || {};
     const valor = (c) => propios[c.clave] ?? c.auto;
     const resumen = escenasGuion
@@ -1064,27 +1110,76 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
     }, espera);
   }
 
+  function limpiarPrevia() {
+    biblioteca?.parar();
+    $previa.querySelector('audio')?.pause();
+    poner($previa);
+  }
+  function recuperarAudio() {
+    const anterior = videoDe(videos, slug, tam, modo);
+    musica = anterior?.musica ?? false;
+    banda = anterior?.banda;
+    pintar();
+  }
+  async function escucharMezcla() {
+    if (preparando || comercial?.ocupada() || (conVoz() && !comercial.validar())) return;
+    comercial?.detener();
+    dlg.querySelector('video')?.pause();
+    limpiarPrevia();
+    preparando = $opciones.inert = true;
+    pintarAccion();
+    const pedido = {...pedidoGuion(), modo, banda, vozGuion: conVoz() ? guion.entrada.vozGuion : undefined};
+    try {
+      $previa.textContent = 'Revisando el audio guardado…';
+      let resultado = await api('/api/audio-video', json('POST', pedido));
+      if (!dlg.open) return;
+      if (resultado.faltan) {
+        if (!confirm('ElevenLabs usará créditos para generar ' + resultado.faltan.join(' y ') + '. El coste exacto depende de tu plan. ¿Continuar?')) {
+          $previa.textContent = 'Cancelado. No se usaron créditos.';
+          return;
+        }
+        $previa.textContent = 'Generando audio en ElevenLabs…';
+        resultado = await api('/api/audio-video', json('POST', {...pedido, autorizar: true}));
+      }
+      if (!dlg.open) return;
+      const audio = h('audio', {controls: true, src: '/datos/' + resultado.ruta, style: 'width:100%;margin-top:8px'});
+      audio.volume = 0.9;
+      poner($previa, audio);
+      await audio.play().catch(() => {});
+    } catch (e) {
+      poner($previa, h('p', {class: 'problema'}, e.message));
+    } finally {
+      preparando = $opciones.inert = false;
+      pintarAccion();
+    }
+  }
   function pintar() {
+    limpiarPrevia();
     poner($opciones,
       h('label', {}, 'Tamaño'),
-      segmentado(canales.map((c) => [c, c === 'estado' ? 'Historia 9:16' : 'Publicación 4:5']), tam, (x) => { tam = x; musica = videoDe(videos, slug, tam, modo)?.musica ?? false; pintar(); }), // música
+      segmentado(canales.map((c) => [c, c === 'estado' ? 'Historia 9:16' : 'Publicación 4:5']), tam, (x) => { tam = x; recuperarAudio(); }), // música
       h('label', {}, 'Tipo'),
       tipos.map(([clave, et, desc]) => h('label', {class: 'casilla opcion-video'},
-        h('input', {type: 'radio', name: 'tipo-video', checked: clave === modo, onchange: () => { modo = clave; musica = videoDe(videos, slug, tam, modo)?.musica ?? false; pintar(); }}), // música
+        h('input', {type: 'radio', name: 'tipo-video', checked: clave === modo, onchange: () => { modo = clave; recuperarAudio(); }}), // música
         h('span', {}, h('b', {}, et), h('div', {class: 'nota'}, desc)))),
       plantilla !== 'VideoClips' && h('label', {class: 'casilla', style: 'margin:10px 0 0'}, // música
         h('input', {type: 'checkbox', checked: musica, onchange: (ev) => { musica = ev.target.checked; pintar(); }}), // música
         h('span', {}, '🎵 Con música y efectos')), // música
+      comercial && musica && (biblioteca?.pintar(banda, modo) ||
+        h('p', {class: 'problema'}, 'Para usar la biblioteca, abre el panel actualizado.')),
+      modo === 'guion' && comercial?.elemento,
       h('label', {}, 'Calidad'),
       h('div', {class: 'nota', style: 'margin:0'}, '1080 de ancho: la que usan Instagram y WhatsApp.'));
+    if (modo === 'guion') comercial?.abrir();
+    else comercial?.detener();
     pintarTextos();
     pintarAccion();
     const z = videoDe(videos, slug, tam, modo);
     if (!z) { poner($hecho); poner($pantalla); return; }
-    const alDia = z.alDia && Boolean(z.musica) === musica; // música: si la casilla cambió, el video hecho es de antes de los cambios
+    const alDia = z.alDia && Boolean(z.musica) === musica && (!musica || JSON.stringify(z.banda) === JSON.stringify(banda)); // música: si la casilla cambió, el video hecho es de antes de los cambios
     const $v = h('video', {src: urlVideo(mes, z), controls: true, autoplay: true, loop: true});
     $v.muted = true; // sin sonido: así el navegador deja que empiece solo
-    poner($pantalla, $v);
+    poner($pantalla, $v, modo === 'guion' && guion && h('p', {class: 'nota'}, 'Activa el sonido para escuchar el último MP4 generado.'));
     poner($hecho,
       h('span', {class: 'chip' + (alDia ? ' ok' : ' aviso')}, alDia ? '✓ Al día con la pieza' : '⚠ Es de antes de los últimos cambios'),
       !alDia && h('p', {class: 'nota'}, 'La pieza cambió después de hacer el video (o se le quitó el día): genéralo de nuevo para que diga lo mismo.'),
@@ -1108,13 +1203,12 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
     let texto = 'Se está haciendo otro video; espera a que termine.'; // clips
     let sinValor = false; // clips: true = barra indeterminada (mientras se genera la voz no hay %)
     if (este) {
-      if (trabajo.paso === 'voz') { // clips
+      if (trabajo.paso === 'voz') {
         const f = trabajo.frase;
         const n = trabajo.frases;
         texto = n
           ? `🎙 Generando la voz del narrador… frase ${f} de ${n}`
           : '🎙 Preparando la voz del narrador…';
-        if (!f || f === 1) texto += ' (la 1.ª tarda ~20 s)'; // clips
         sinValor = true; // clips
       } else if (trabajo.paso === 'musica') { // clips
         texto = '🎵 Preparando la música…';
@@ -1124,18 +1218,23 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
       }
     }
     poner($accion,
-      h('button', {class: 'primario', disabled: corriendo, onclick: generar}, videoDe(videos, slug, tam, modo) ? '🎬 Generar de nuevo' : '🎬 Generar video'),
+      h('button', {class: 'primario', disabled: preparando || (musica && banda?.origen === 'eleven' && !$previa.querySelector('audio')) || corriendo || (modo === 'guion' && comercial?.ocupada()), onclick: generar},
+        conVoz() ? '🎬 Generar con voz' : videoDe(videos, slug, tam, modo) ? '🎬 Generar de nuevo' : '🎬 Generar video'),
       corriendo && h('progress', sinValor ? {max: 1} : {value: trabajo.progreso, max: 1}), // clips
       corriendo && h('span', {class: 'nota', style: 'margin:0'}, texto),
       trabajo && trabajo.error && !corriendo && h('span', {class: 'problema'}, 'No se pudo hacer: ' + trabajo.error));
   }
 
   async function generar() {
+    if (conVoz() && !comercial.validar()) return;
+    comercial?.detener();
+    biblioteca?.parar();
+    $previa.querySelector('audio')?.pause();
     try {
       if (!(await antes())) return;
-      await api(`/api/videos?mes=${mes}`, json('POST', {slug, formato: tam, modo, musica})); // música
+      await api(`/api/videos?mes=${mes}`, json('POST', {slug, formato: tam, modo, musica, banda: musica ? banda : undefined})); // música
     } catch (e) { return avisar(e.message); }
-    trabajo = {slug, formato: tam, modo, corriendo: true, progreso: 0, paso: plantilla === 'VideoClips' ? 'voz' : 'video'}; // clips
+    trabajo = {slug, formato: tam, modo, corriendo: true, progreso: 0, paso: plantilla === 'VideoClips' || conVoz() ? 'voz' : 'video'}; // clips
     pintarAccion();
     seguir();
   }
@@ -1161,7 +1260,7 @@ async function abrirVideo({mes, slug, nombre, canales, formato, modo: pedido, an
       h('button', {onclick: () => dlg.close()}, 'Cerrar')),
     h('p', {class: 'nota', style: 'margin:0 0 4px'}, 'Se hace con lo guardado. La imagen no cambia: el video queda a la par.'),
     h('div', {class: 'video-cuerpo'}, h('div', {}, $opciones, $textos, $accion, $hecho), $pantalla));
-  dlg.addEventListener('close', () => dlg.remove());
+  dlg.addEventListener('close', () => { limpiarPrevia(); comercial?.detener(); dlg.remove(); });
   document.body.append(dlg);
   dlg.showModal();
   pintar();
@@ -3475,6 +3574,9 @@ window.addEventListener('beforeunload', (e) => { if (pendiente && pendiente.hayC
 <script src="clips.js"></script><!-- clips -->
 <script src="portadas.js"></script>
 <script src="meta.js"></script>
+<script src="elevenlabs.js"></script>
+<script src="biblioteca-audio.js"></script>
+<script src="voz-guion.js"></script>
 <script src="hoy.js"></script>
 <script src="empresas.js"></script>
 </body>

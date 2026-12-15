@@ -4,7 +4,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const RAIZ = path.resolve(__dirname, '..');
+// Remotion empaqueta remotion.config.ts y sus imports en la misma carpeta temporal.
+const raizPanel = path.resolve(__dirname, '..');
+export const RAIZ = fs.existsSync(path.join(raizPanel, 'panel', 'empresa.ts')) ? raizPanel : process.cwd();
 export const EMPRESAS = path.join(RAIZ, 'empresas');
 const ACTIVA = path.join(EMPRESAS, 'activa.json');
 export const ID_EMPRESA = /^[a-z0-9][a-z0-9-]{0,40}$/;

@@ -4,7 +4,7 @@
   "global": {
     "dia": 2,
     "plantilla": "Beneficio",
-    "aprobada": false,
+    "aprobada": true,
     "datos": {
       "etiqueta": "Solo en diciembre",
       "titulo": "Del primer contacto al alta, todo queda en el [expediente]",
@@ -13,7 +13,8 @@
       "cta": "Escríbenos por WhatsApp",
       "pantalla": "odontograma",
       "fondo": "noche",
-      "tarjetas": []
+      "tarjetas": [],
+      "texto": ""
     }
   },
   "entradas": [

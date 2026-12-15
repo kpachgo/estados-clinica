@@ -1,10 +1,11 @@
 // Saca las imágenes finales de un mes a datos/meses/AAAA-MM/salida/ (paso 5 del panel y npm run render), con las
 // fotos originales: no pasa `vista` al motor. Lo que no cambió desde la última vez no se vuelve a dibujar: cada imagen
 // tiene su firma en salida/.firmas.json (sus datos, la clínica, las fechas de sus archivos y la versión de las plantillas).
+import {validarCapas, type Capas} from '../src/video/capas';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import {Calendario, PiezaMes, VideoGuardado, idVideo, piezaDeVideo, piezasDelMes} from '../src/lib/calendario';
+import {BandaEleven, Calendario, PiezaMes, VideoGuardado, idVideo, piezaDeVideo, piezasDelMes} from '../src/lib/calendario';
 import {DATOS, RAIZ, Motor} from './motor';
 import {textoAuto, textoFeed} from './textos';
 
@@ -42,13 +43,25 @@ export function firmaDe(p: Pick<PiezaMes, 'props'>, clinica: Record<string, any>
 export const MODOS_VIDEO = ['resaltar', 'guion'];
 export const carpetaVideos = (mes: string) => path.join(carpetaSalida(mes), 'videos');
 export const archivoVideo = (slug: string, modo: string, formato: string) => `${slug}_${modo}_${formato}.mp4`;
+export const rutaCapas = (mes: string, archivo: string) =>
+  path.join(DATOS, 'meses', mes, 'ajustes-video', archivo.replace(/\.mp4$/, '.json'));
+
+export function leerCapas(mes: string, archivo: string): Capas {
+  const ruta = rutaCapas(mes, archivo);
+  return fs.existsSync(ruta) ? validarCapas(JSON.parse(fs.readFileSync(ruta, 'utf8'))) : {};
+}
+
 // En el guion, la firma lleva también sus textos: cambiarlos deja viejo ese video y no el de Resaltar.
 // Sin textos cambiados es la misma de antes, así los videos ya hechos siguen al día.
 // Con `musica` true lleva `musica: true` (música); sin ella, idéntica a la de hoy para no dejar viejos los ya hechos.
-export const firmaVideo = (cal: Calendario, p: PiezaMes, clinica: Record<string, any>, modo: string, musica?: boolean) => {
+export const firmaVideo = (cal: Calendario, p: PiezaMes, clinica: Record<string, any>, modo: string, musica?: boolean, banda?: BandaEleven) => {
   const guion = modo === 'guion' ? cal.entradas[p.entrada]?.guion : undefined;
   const conGuion = guion && Object.keys(guion).length;
-  const props = conGuion || musica ? ({...p.props, ...(conGuion ? {guion} : {}), ...(musica ? {musica: true} : {})} as PiezaMes['props']) : p.props;
+  const vozGuion = modo === 'guion' && p.props.plantilla !== 'VideoClips' ? cal.entradas[p.entrada]?.vozGuion : undefined;
+  const entrada = cal.entradas[p.entrada];
+  const capas = entrada ? leerCapas(cal.mes, archivoVideo(entrada.slug, modo, p.formato)) : {};
+  const props = {...p.props, ...(Object.keys(capas).length ? {capas} : {}), ...(conGuion ? {guion} : {}), ...(musica ? {musica: true} : {}),
+    ...(musica && banda ? {banda} : {}), ...(vozGuion?.activa ? {vozGuion} : {})};
   return firmaDe({props}, clinica, 0);
 };
 const rutaVideos = (mes: string) => path.join(carpetaVideos(mes), 'videos.json');
@@ -72,7 +85,7 @@ export function videosDelMes(mes: string, cal: Calendario, clinica: Record<strin
     .filter(([archivo]) => fs.existsSync(path.join(carpetaVideos(mes), archivo)))
     .map(([archivo, v]) => {
       const p = piezaDeVideo(cal, v.slug, v.formato);
-      return {...v, archivo, musica: v.musica === true, alDia: Boolean(p) && v.firma === firmaVideo(cal, p!, clinica, v.modo, v.musica), estudio: p ? idVideo(mes, p, v.slug, v.modo) : null};
+      return {...v, archivo, musica: v.musica === true, alDia: Boolean(p) && v.firma === firmaVideo(cal, p!, clinica, v.modo, v.musica, v.banda), estudio: p ? idVideo(mes, p, v.slug, v.modo) : null};
     });
 }
 
@@ -93,7 +106,7 @@ export function piezasDeSalida(mes: string, cal: Calendario, clinica: Record<str
     const videos = MODOS_VIDEO.flatMap((modo) => {
       const archivo = slug && archivoVideo(slug, modo, p.formato);
       const v = archivo && hechos[archivo];
-      return v && v.firma === firmaVideo(cal, p, clinica, modo, v.musica) && fs.existsSync(path.join(carpetaVideos(mes), archivo))
+      return v && v.firma === firmaVideo(cal, p, clinica, modo, v.musica, v.banda) && fs.existsSync(path.join(carpetaVideos(mes), archivo))
         ? [{modo, archivo: `videos/${archivo}`, ruta: ruta.replace(/\.png$/, `_${modo}.mp4`)}]
         : [];
     });

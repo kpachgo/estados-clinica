@@ -1,3 +1,4 @@
+import {useCapa} from '../video/capas';
 import React from 'react';
 import {AbsoluteFill, Img, Sequence, staticFile} from 'remotion';
 import {Tema} from '../marca/temas';
@@ -56,7 +57,7 @@ export const Lienzo: React.FC<
         />
       ) : null}
       {recorte ? (
-        <Img
+        <Img showInTimeline={false}
           src={staticFile(foto)}
           style={{position: 'absolute', left: -40, bottom: compacto ? 60 : 300, height: compacto ? '62%' : '52%'}}
         />
@@ -88,16 +89,19 @@ export const FotoEncuadrada: React.FC<FotoProps & {caja: CajaFoto}> = ({
   fotoPosicionX: x = 50,
   fotoZoom = 100,
 }) => {
+  const capa = useCapa('Foto');
   const video = useFotoVideo(); // en un video: aparece y se aleja despacio; en una imagen no cambia nada
   if (!foto) return null;
   const recorte = fotoEstilo === 'recorte';
   const mascara = recorte ? undefined : caja.mascara;
   return (
     <>
-      {video.opacity === undefined ? null : <Sequence name="Foto" layout="none" />}
+      {video.opacity === undefined ? null : <Sequence name="Marco · Foto" layout="none" />}
       <div
+        {...capa.atributos}
         style={{
           position: 'absolute',
+          ...capa.style,
           left: caja.izq,
           top: caja.arriba,
           width: caja.ancho,
@@ -108,7 +112,7 @@ export const FotoEncuadrada: React.FC<FotoProps & {caja: CajaFoto}> = ({
           opacity: video.opacity,
         }}
       >
-        <Img
+        <Img showInTimeline={false}
           src={staticFile(foto)}
           style={
             recorte
