@@ -190,6 +190,7 @@ export async function iniciarMotor(): Promise<Motor> {
       codec: 'h264',
       crf: 18, // 1080 para Instagram y WhatsApp (como render:instagram en CONTEXTO_VIDEOS.md)
       colorSpace: 'bt709',
+      jpegQuality: 100, // los cuadros salen en JPG (80 por defecto): letras más nítidas antes de que Instagram comprima
       outputLocation: parcial,
       onProgress: ({progress}) => avance(progress),
     });
