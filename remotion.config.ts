@@ -1,10 +1,14 @@
 // El estudio (npm run estudio) y `npx remotion still` usan la carpeta de la empresa activa (panel/empresa.ts)
 import {Config} from '@remotion/cli/config';
+import {calidadVideo} from './panel/calidad-video';
 import {conAliasDatos, datosDe, empresaActiva} from './panel/empresa';
 
 const empresa = empresaActiva();
 const datos = datosDe(empresa);
 Config.setPublicDir(datos);
+Config.setVideoImageFormat(calidadVideo.imageFormat);
+Config.setColorSpace(calidadVideo.colorSpace);
+Config.setCrf(calidadVideo.crf);
 Config.overrideWebpackConfig((config) => ({
   ...conAliasDatos(datos)(config),
   plugins: [...(config.plugins ?? []), {

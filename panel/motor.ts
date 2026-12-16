@@ -12,6 +12,7 @@ import type {PortadaProps} from '../src/portadas/Portada';
 import type {Problema} from '../src/componentes/Revision';
 import type {RevisadoVideo} from '../src/video/RevisionVideo';
 import {dentro, servirArchivo} from './archivos';
+import {calidadVideo} from './calidad-video';
 
 import {RAIZ, conAliasDatos, datosDe, empresaActiva} from './empresa';
 export {RAIZ};
@@ -188,9 +189,7 @@ export async function iniciarMotor(): Promise<Motor> {
       inputProps: props,
       puppeteerInstance: navegador,
       codec: 'h264',
-      crf: 18, // 1080 para Instagram y WhatsApp (como render:instagram en CONTEXTO_VIDEOS.md)
-      colorSpace: 'bt709',
-      jpegQuality: 100, // los cuadros salen en JPG (80 por defecto): letras más nítidas antes de que Instagram comprima
+      ...calidadVideo,
       outputLocation: parcial,
       onProgress: ({progress}) => avance(progress),
     });

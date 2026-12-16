@@ -71,6 +71,8 @@ referencias/ piezas de modelo de estilo
   (`vista: true`). **La exportación final usa la foto original: mantenerlo así.**
 - Una plantilla o un tema que no existen lanzan un error (nunca se exporta una imagen rota).
 - Medidas: publicación 1080×1350, historia 1080×1920 con zona segura (sin texto en y < 250 ni y > 1670).
+- El panel y Studio comparten los ajustes de video en `panel/calidad-video.ts` (cuadros PNG, BT.709, CRF 14).
+  Los MP4 anteriores se conservan. Para aplicar la calidad nueva hay que volver a generarlos.
 
 ## El mes (pasos del panel)
 ① Promo/Campaña del mes (`global`) → ② Variaciones (copias de la promo: semana, "¡Aún estás a tiempo!", últimos días,
