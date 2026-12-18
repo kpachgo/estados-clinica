@@ -625,3 +625,13 @@ Un comercial corto por escenas, armado solo con los datos de la pieza y con las 
   como WAV de 24 kHz. La ruta es `<empresa>/narraciones/<sha1(el|modelo|idVoz|texto)>.wav`. Repetir una frase
   con la misma voz y modelo reutiliza el archivo. Se conserva la duración real para programar el video.
 - **Sugerir narración** usa `preguntarAClaude` de `panel/llenar.ts` con las instrucciones del rubro y de cada escena.
+
+## 18-12-2026 · Mezcla: EQ, reverb común y pistas sin silencio al final
+
+- La voz y la música no "pegaban". Medido en una prueba: la pista de ElevenLabs sonaba más fuerte que la voz y
+  ocupaba las mismas frecuencias. `mezclaVideo` ya igualaba niveles y bajaba la música al hablar; ahora además
+  baja 5 dB la música en 2.5 kHz, quita los graves (< 80 Hz) de las voces y aplica una reverb Schroeder corta
+  (10 %) a toda la mezcla. El FFmpeg de Remotion no trae ecualizador ni reverb: se hacen en JS sobre las muestras.
+- ElevenLabs terminaba las pistas 3–5 s antes de lo pedido y dejaba silencio. Se piden 5 s de sobra, que la mezcla
+  corta (`-t duracion`) con su fundido final. El hash del nombre usa el pedido sin la sobra.
+- Lo mismo se hizo en el proyecto RemotionVid (`audio/mezcla.mjs`).

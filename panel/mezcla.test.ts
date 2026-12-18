@@ -16,7 +16,7 @@ async function prueba(tmp: string) {
     llamadas.push(musica ? 'musica' : 'efecto');
     if (musica) {
       assert.equal(solicitud.force_instrumental, true);
-      assert.equal(solicitud.music_length_ms, 10000);
+      assert.equal(solicitud.music_length_ms, 15000); // 10 s del video + 5 de sobra
     } else assert.equal(solicitud.duration_seconds, 0.8);
     const mp3 = execFileSync('ffmpeg', ['-v','error','-f','lavfi','-i',
       'sine=frequency=300:duration=' + (musica ? 10 : 0.8), '-f','mp3','pipe:1']);

@@ -65,8 +65,11 @@ function pedidos(p: Video, banda: {estilo: keyof typeof estilos; variante: numbe
   };
   const efecto = {model_id: 'eleven_text_to_sound_v2', duration_seconds: 0.8,
     text: efectos.suave};
+  // ElevenLabs cierra la pista ~3 s antes y deja silencio: se piden 5 s de sobra que la mezcla corta.
+  // El nombre sale del pedido sin la sobra, para que las pistas ya generadas se sigan encontrando.
+  const conSobra = {...musica, music_length_ms: musica.music_length_ms + 5000};
   return [
-    {tipo: 'music' as const, cuerpo: musica, ruta: 'musica/el-' + hash([musica, banda.variante]) + '.mp3'},
+    {tipo: 'music' as const, cuerpo: conSobra, ruta: 'musica/el-' + hash([musica, banda.variante]) + '.mp3'},
     // Reutilizar un único efecto en las transiciones y entre versiones.
     {tipo: 'sound-generation' as const, cuerpo: efecto, ruta: 'musica/el-' + hash(efecto) + '.mp3'},
   ] as const;
@@ -112,7 +115,7 @@ export async function crearAudio(p: Video, tipo: 'pista' | 'efecto', estilo: str
   }
   const [musica, sonido] = pedidos(p, {estilo: tipo === 'pista' ? estilo as keyof typeof estilos : 'expectativa', variante: 1});
   const pedido = tipo === 'pista' ? musica : {...sonido, cuerpo: {...sonido.cuerpo, text: efectos[estilo as keyof typeof efectos]}};
-  const ms = tipo === 'pista' ? musica.cuerpo.music_length_ms : 800;
+  const ms = tipo === 'pista' ? Math.round(plan(p).duracion * 1000) : 800;
   const id = ['el', tipo, estilo, ms, Date.now(), crypto.randomBytes(4).toString('hex')].join('-') + '.mp3';
   fs.mkdirSync(carpeta, {recursive: true});
   await obtener({...pedido, ruta: 'musica/' + id}, true);
@@ -184,6 +187,48 @@ export function nivelFondo(t: number, voces: AudioGuion[]) {
   return volumen;
 }
 
+// Filtro de Robert Bristow-Johnson (Audio EQ Cookbook) sobre audio estéreo intercalado.
+function filtro(audio: Float32Array, tipo: 'graves' | 'campana', f: number, q: number, db = 0) {
+  const w = 2 * Math.PI * f / SR, cos = Math.cos(w), alfa = Math.sin(w) / (2 * q), A = 10 ** (db / 40);
+  const [b0, b1, b2, a0, a1, a2] = tipo === 'graves'
+    ? [(1 + cos) / 2, -(1 + cos), (1 + cos) / 2, 1 + alfa, -2 * cos, 1 - alfa]
+    : [1 + alfa * A, -2 * cos, 1 - alfa * A, 1 + alfa / A, -2 * cos, 1 - alfa / A];
+  for (let c = 0; c < 2; c++) {
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = c; i < audio.length; i += 2) {
+      const x = audio[i], y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+      x2 = x1; x1 = x; y2 = y1; y1 = y; audio[i] = y;
+    }
+  }
+}
+
+// ponytail: reverb Schroeder (4 peines + 2 pasa-todo) para que voz y música suenen en la misma sala;
+// una respuesta al impulso real si se queda corta.
+function reverb(audio: Float32Array, cuanto: number) {
+  for (let c = 0; c < 2; c++) {
+    const n = audio.length / 2, desfase = c * 23, sala = new Float32Array(n);
+    for (const d of [1116, 1188, 1277, 1356]) {
+      const buf = new Float32Array(d + desfase);
+      let filtrado = 0;
+      for (let i = 0; i < n; i++) {
+        const j = i % buf.length, y = buf[j];
+        filtrado = y * 0.7 + filtrado * 0.3; // la cola pierde agudos, como en una sala real
+        buf[j] = audio[2 * i + c] + filtrado * 0.72;
+        sala[i] += y / 4;
+      }
+    }
+    for (const d of [556, 441]) {
+      const buf = new Float32Array(d + desfase);
+      for (let i = 0; i < n; i++) {
+        const j = i % buf.length, b = buf[j], x = sala[i];
+        buf[j] = x + b * 0.5;
+        sala[i] = b - x;
+      }
+    }
+    for (let i = 0; i < n; i++) audio[2 * i + c] += sala[i] * cuanto;
+  }
+}
+
 function wav(audio: Float32Array) {
   const b = Buffer.alloc(44 + audio.length * 2);
   b.write('RIFF');
@@ -215,10 +260,11 @@ export async function mezclaVideo(p: Video, banda?: BandaEleven, autorizar = fal
   for (const pedido of fuentes) await obtener(pedido, autorizar);
   const fondo = ajuste?.pista ? 'musica/' + ajuste.pista : fuentes[0]?.ruta || asegurarMusicaVideo(p, local ? 'musica' : undefined).ruta;
   const efecto = local ? asegurarMusicaVideo(p, 'efectos').ruta : ajuste?.efecto ? 'musica/' + ajuste.efecto : fuentes[1]?.ruta;
-  const ruta = 'musica/mezcla-' + hash([2, fondo, efecto, duracion, cambios, voces, ajuste]) + '.wav';
+  const ruta = 'musica/mezcla-' + hash([3, fondo, efecto, duracion, cambios, voces, ajuste]) + '.wav';
   const archivo = path.join(DATOS, ruta);
   if (fs.existsSync(archivo)) return ruta;
   const musica = await leer(fondo, duracion);
+  filtro(musica, 'campana', 2500, 0.7, -5); // deja libre la zona de 1–4 kHz donde se entiende la voz
   const salida = new Float32Array(Math.round(duracion * SR) * 2);
   const g = ganancia(musica, voces.length ? 0.075 : 0.14) * ((ajuste?.musica ?? 75) / 75);
   // Repetir las pistas cortas con un fundido cruzado de 250 ms. El MP3 original se conserva.
@@ -239,7 +285,12 @@ export async function mezclaVideo(p: Video, banda?: BandaEleven, autorizar = fal
     if (local) sumar(salida, sonido, 0, nivel);
     else for (const t of cambios) sumar(salida, sonido, t - 0.65, nivel);
   }
-  for (const voz of voces) sumar(salida, await leer(voz.ruta, duracion), voz.inicio / FPS, 0.17 * ((ajuste?.voz ?? 85) / 85));
+  for (const voz of voces) {
+    const audio = await leer(voz.ruta, duracion);
+    filtro(audio, 'graves', 80, 0.707); // sin golpes ni retumbe de menos de 80 Hz
+    sumar(salida, audio, voz.inicio / FPS, 0.17 * ((ajuste?.voz ?? 85) / 85));
+  }
+  reverb(salida, 0.1);
   fs.writeFileSync(archivo + '.tmp', wav(salida));
   fs.renameSync(archivo + '.tmp', archivo);
   return ruta;

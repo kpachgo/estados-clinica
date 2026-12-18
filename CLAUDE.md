@@ -110,6 +110,11 @@ formato de `calendario.json`: HISTORIA.md.
   otra vez. `videos.json` y la firma incluyen `banda` cuando se usa ElevenLabs. La exportación con esa opción
   solo usa pistas guardadas. Studio sigue leyendo el audio del último MP4. Prueba sin créditos con
   `npx tsx panel/mezcla.test.ts` (requiere ffmpeg en PATH para simular las respuestas).
+- La mezcla (`mezclaVideo`) también ecualiza: a la música le baja 5 dB en 2.5 kHz (donde se entiende la voz), a las
+  voces les quita lo de menos de 80 Hz, y aplica una sola reverb corta a todo para que suene en la misma sala.
+  Al cambiar la mezcla, subir el número de versión del `hash([3, …])` para que las mezclas guardadas se rehagan.
+- Las pistas de ElevenLabs se piden con 5 s de sobra (ElevenLabs las cierra ~3 s antes y deja silencio); el nombre
+  del archivo sale del pedido sin la sobra, para no perder las pistas ya generadas.
 
 ## Editar capas en Studio
 - **Abrir en el estudio → Editar capas** en Guion completo y Resaltar. Mantener `--disable-interactivity` para
